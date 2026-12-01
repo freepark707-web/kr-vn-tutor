@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=4.0" />
+  <link rel="stylesheet" href="./styles.css?v=4.1" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -295,15 +295,32 @@
           <!-- 채팅 로그 -->
           <div id="aiChatStream" class="chat-stream ai-chat-stream"></div>
 
-          <!-- 입력 영역 -->
+          <!-- 원탭 추천 답변 칩 (초보자 말문 트기) -->
+          <div id="aiSuggestionsWrap" class="ai-suggestions-wrap hidden">
+            <div id="labelAiSuggestions" class="ai-suggestions-label">💬 이렇게 답해 보세요 (🔊 듣기 · 탭하면 즉시 전송)</div>
+            <div id="aiSuggestionsBar" class="ai-suggestions-bar"></div>
+          </div>
+
+          <!-- 스픽(Speak) 스타일 원탭 초고속 음성 대화 바 -->
+          <div class="ai-voice-dock">
+            <div id="aiVoiceLiveText" class="ai-voice-live hidden"></div>
+            <div class="ai-voice-btn-row">
+              <button id="btnAiVoiceHero" class="btn ai-voice-hero" type="button">
+                <span id="aiVoiceHeroIcon">🎙️</span>
+                <span id="aiVoiceHeroText">탭해서 말하기 (말 끝나면 한 번 더 탭 → 즉시 전송!)</span>
+              </button>
+              <button id="btnAiVoiceCancel" class="btn btn-mini ai-voice-cancel hidden" type="button">✕ 취소</button>
+            </div>
+          </div>
+
+          <!-- 직접 타이핑 입력 영역 -->
           <form id="aiChatForm" class="ai-input-bar">
-            <button id="btnAiMic" class="btn btn-soft ai-mic-btn" type="button" title="음성 입력">🎤</button>
             <input
               id="aiUserInput"
               class="ai-text-input"
               type="text"
               autocomplete="off"
-              placeholder="베트남어나 한국어로 편하게 말해 보세요... (예: Xin chào, cho tôi một cốc cà phê)"
+              placeholder="직접 입력하거나 위 음성 버튼을 눌러 말해보세요..."
             />
             <button id="btnAiSend" class="btn btn-primary" type="submit">전송</button>
           </form>
@@ -432,6 +449,6 @@
 
   <audio id="audioPlayer" playsinline preload="none"></audio>
   <script src="./data.js?v=4.0"></script>
-  <script src="./app.js?v=4.0"></script>
+  <script src="./app.js?v=4.1"></script>
 </body>
 </html>

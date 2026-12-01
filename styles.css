@@ -739,13 +739,55 @@ body {
 }
 
 .ai-chat-stream {
-  min-height: 240px;
-  max-height: 460px;
+  min-height: 220px;
+  max-height: 440px;
   overflow-y: auto;
   padding: 12px 4px;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
-  margin-bottom: 12px;
+  margin-bottom: 10px;
+}
+
+.ai-speed-badge {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #059669;
+  background: #ecfdf5;
+  padding: 1px 6px;
+  border-radius: 999px;
+}
+
+.ai-correction-box {
+  margin-top: 8px;
+  padding: 9px 11px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+}
+
+.ai-corr-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #1d4ed8;
+  margin-bottom: 4px;
+}
+
+.ai-corr-target {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.ai-corr-pron {
+  font-size: 0.82rem;
+  color: #475569;
+  margin-top: 2px;
 }
 
 .ai-feedback-note {
@@ -754,9 +796,143 @@ body {
   background: #fefce8;
   border: 1px solid #fde68a;
   border-radius: 10px;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   color: #713f12;
   font-weight: 700;
+}
+
+.ai-suggestions-wrap {
+  margin-bottom: 10px;
+}
+
+.ai-suggestions-label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.ai-suggestions-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ai-sug-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.ai-sug-chip {
+  flex: 1;
+  text-align: left;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.ai-sug-chip:hover,
+.ai-sug-chip:active {
+  background: #eff6ff;
+  border-color: var(--primary);
+}
+
+.ai-sug-target {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.ai-sug-meta {
+  display: block;
+  font-size: 0.78rem;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.ai-sug-speak {
+  flex-shrink: 0;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.ai-voice-dock {
+  margin-bottom: 10px;
+}
+
+.ai-voice-live {
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  border-radius: 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.ai-voice-btn-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-voice-hero {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: none;
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.28);
+  transition: transform 0.12s, box-shadow 0.15s, background 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ai-voice-hero:active {
+  transform: scale(0.98);
+}
+
+.ai-voice-hero.recording {
+  background: linear-gradient(135deg, #dc2626, #e11d48);
+  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.22);
+  animation: aiPulse 1.1s infinite;
+}
+
+.ai-voice-hero.transcribing {
+  background: linear-gradient(135deg, #0ea5e9, #2563eb);
+  opacity: 0.9;
+}
+
+@keyframes aiPulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.25); }
+  50% { box-shadow: 0 0 0 9px rgba(220, 38, 38, 0.1); }
+}
+
+.ai-voice-cancel {
+  flex-shrink: 0;
+  padding: 12px 12px;
+  border-radius: 14px;
+  background: #f1f5f9;
+  color: #475569;
+  font-weight: 800;
 }
 
 .ai-input-bar {
@@ -765,21 +941,10 @@ body {
   align-items: center;
 }
 
-.ai-mic-btn {
-  padding: 11px 14px;
-  font-size: 1.1rem;
-  flex-shrink: 0;
-}
-
-.ai-mic-btn.listening {
-  background: #fee2e2;
-  border-color: var(--danger);
-}
-
 .ai-text-input {
   flex: 1;
   min-width: 0;
-  padding: 11px 14px;
+  padding: 10px 14px;
   border: 2px solid var(--border);
   border-radius: 14px;
   font-size: 16px;
@@ -794,6 +959,10 @@ body {
 @media (max-width: 720px) {
   .ai-settings-grid {
     grid-template-columns: 1fr;
+  }
+  .ai-voice-hero {
+    font-size: 0.94rem;
+    padding: 14px 12px;
   }
 }
 

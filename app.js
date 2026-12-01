@@ -12,14 +12,230 @@
   };
 
   const AI_SCENARIOS = [
-    { id: "free", ko: "💬 자유 주제 대화", vi: "💬 Trò chuyện tự do", prompt: "Friendly everyday free conversation" },
-    { id: "restaurant", ko: "🍜 하노이 식당 주문", vi: "🍜 Gọi món nhà hàng", prompt: "Ordering pho or bun cha at a local restaurant" },
-    { id: "cafe", ko: "☕ 카페에서 대화", vi: "☕ Quán cà phê", prompt: "Ordering coffee and chatting at a cafe" },
-    { id: "factory", ko: "🏭 공장 품질·납기 회의", vi: "🏭 Họp nhà máy & tiến độ", prompt: "Factory production quality check and delivery schedule meeting" },
-    { id: "hospital", ko: "🏥 병원·약국 상담", vi: "🏥 Bệnh viện & nhà thuốc", prompt: "Explaining symptoms at a clinic or pharmacy" },
-    { id: "taxi", ko: "🚕 택시·길 묻기", vi: "🚕 Đi taxi & hỏi đường", prompt: "Taking a taxi and asking for directions" },
-    { id: "shopping", ko: "🛍️ 쇼핑·흥정", vi: "🛍️ Mua sắm", prompt: "Shopping for clothes or gifts and asking prices" },
-    { id: "kids", ko: "🐣 어린이 쉬운 인사·놀이", vi: "🐣 Bé tập chào hỏi", prompt: "Very simple, cheerful conversation with a young child about animals and fruits" },
+    {
+      id: "free",
+      ko: "💬 자유 주제 대화",
+      vi: "💬 Trò chuyện tự do",
+      prompt: "Friendly everyday free conversation with a Hanoi friend",
+      opener: {
+        ko_to_vi: {
+          reply_target: "Chào anh! Hôm nay ở Hà Nội thời tiết đẹp quá, anh đã ăn cơm chưa ạ?",
+          reply_pron: "짜오 안! 홈 나이 어 하노이 터이 띠엣 뎁 꽈, 안 다 안 껌 쯔어 아?",
+          reply_translation: "안녕하세요! 오늘 하노이 날씨가 정말 좋은데, 식사하셨어요?",
+          suggestions: [
+            { target: "Tôi ăn rồi, còn bạn?", pron: "또이 안 조이, 꼰 반?", meaning: "먹었어요, 당신은요?" },
+            { target: "Chưa, tôi hơi đói.", pron: "쯔어, 또이 허이 도이.", meaning: "아직요, 좀 배고파요." },
+            { target: "Hôm nay tôi hơi bận nhưng vẫn vui.", pron: "홈 나이 또이 허이 번 능 번 부이.", meaning: "오늘 좀 바쁘지만 즐거워요." },
+          ],
+        },
+        vi_to_ko: {
+          reply_target: "안녕하세요! 오늘 하루 잘 보내고 계세요? 식사는 하셨어요?",
+          reply_pron: "Annyeonghaseyo! Oneul haru jal bonaego gyeseyo? Siksaneun hasyeosseoyo?",
+          reply_translation: "Xin chào! Hôm nay bạn có khỏe không? Bạn đã ăn cơm chưa?",
+          suggestions: [
+            { target: "네, 방금 점심 먹었어요!", pron: "Ne, banggeum jeomsim meogeosseoyo!", meaning: "Vâng, mình vừa ăn trưa rồi!" },
+            { target: "아직 안 먹어서 좀 배고파요.", pron: "Ajik an meogeoseo jom baegopayo.", meaning: "Mình chưa ăn nên hơi đói." },
+            { target: "오늘 날씨가 좋아서 기분이 좋아요.", pron: "Oneul nalssiga joaseo gibuni joayo.", meaning: "Hôm nay trời đẹp nên tâm trạng rất tốt." },
+          ],
+        },
+      },
+    },
+    {
+      id: "cafe",
+      ko: "☕ 카페에서 대화",
+      vi: "☕ Quán cà phê",
+      prompt: "Barista taking a drink order at a Hanoi cafe",
+      opener: {
+        ko_to_vi: {
+          reply_target: "Em chào anh ạ! Hôm nay anh muốn uống gì ạ? Quán có cà phê sữa đá và cà phê trứng ngon lắm ạ!",
+          reply_pron: "엠 짜오 안 아! 홈 나이 안 무온 우옹 지 아? 꽌 꼬 까페 스어 다 바 까페 쯩 응온 람 아!",
+          reply_translation: "어서 오세요! 오늘 뭐 드시겠어요? 연유 아이스커피랑 에그커피가 아주 맛있어요!",
+          suggestions: [
+            { target: "Cho tôi một cốc cà phê sữa đá ít ngọt.", pron: "쪼 또이 못 꼭 까페 스어 다 잇 응옷.", meaning: "연유 아이스커피 덜 달게 한 잔 주세요." },
+            { target: "Cho tôi một cốc cà phê trứng nóng nhé.", pron: "쪼 또이 못 꼭 까페 쯩 농 녜.", meaning: "따뜻한 에그커피 한 잔 주세요." },
+            { target: "Ở đây có trà đào không em?", pron: "어 더이 꼬 짜 다오 콩 엠?", meaning: "여기 복숭아 아이스티 있어요?" },
+          ],
+        },
+        vi_to_ko: {
+          reply_target: "어서 오세요! 어떤 음료로 주문하시겠어요? 매장에서 드시고 가시나요?",
+          reply_pron: "Eoseo oseyo! Eotteon eumnyoro jumunhasigesseoyo? Maejangeseo deusigo gasinayo?",
+          reply_translation: "Xin chào quý khách! Bạn muốn gọi đồ uống gì ạ? Bạn dùng tại quán hay mang đi ạ?",
+          suggestions: [
+            { target: "아이스 아메리카노 한 잔 주세요.", pron: "Aiseu amerikano han jan juseyo.", meaning: "Cho tôi một cốc Americano đá." },
+            { target: "따뜻한 카페라떼 포장해 주세요.", pron: "Ttatteutan kaperatte pojanghae juseyo.", meaning: "Cho tôi một cốc latte nóng mang đi." },
+            { target: "안 달고 시원한 음료 추천해 주세요.", pron: "An dalgo siwonhan eumnyo chucheonhae juseyo.", meaning: "Hãy gợi ý đồ uống mát và không ngọt." },
+          ],
+        },
+      },
+    },
+    {
+      id: "restaurant",
+      ko: "🍜 하노이 식당 주문",
+      vi: "🍜 Gọi món nhà hàng",
+      prompt: "Friendly server at a Hanoi pho and bun cha restaurant",
+      opener: {
+        ko_to_vi: {
+          reply_target: "Em chào anh! Quán hôm nay có phở bò tái chín và bún chả Hà Nội. Anh dùng món gì ạ?",
+          reply_pron: "엠 짜오 안! 꽌 홈 나이 꼬 퍼 보 따이 찐 바 분짜 하노이. 안 중 몬 지 아?",
+          reply_translation: "어서 오세요! 오늘 소고기 쌀국수랑 하노이 분짜 있어요. 어떤 메뉴로 하시겠어요?",
+          suggestions: [
+            { target: "Cho tôi một bát phở bò tái chín nhé.", pron: "쪼 또이 못 밧 퍼 보 따이 찐 녜.", meaning: "소고기 쌀국수 한 그릇 주세요." },
+            { target: "Cho tôi một suất bún chả, đừng cho rau mùi.", pron: "쪼 또이 못 쑤엇 분짜, 등 쪼 자우 무이.", meaning: "분짜 1인분 주시고 고수는 빼주세요." },
+            { target: "Món nào ngon nhất ở đây ạ?", pron: "몬 나오 응온 녓 어 더이 아?", meaning: "여기 제일 맛있는 메뉴가 뭐예요?" },
+          ],
+        },
+        vi_to_ko: {
+          reply_target: "어서 오세요, 몇 분이세요? 오늘 삼겹살이랑 김치찌개가 아주 잘 나가요!",
+          reply_pron: "Eoseo oseyo, myeot buniseyo? Oneul samgyeopsarirang gimchijjigaega aju jal nagayo!",
+          reply_translation: "Xin chào, đoàn mình đi mấy người ạ? Hôm nay thịt ba chỉ nướng và canh kim chi rất ngon!",
+          suggestions: [
+            { target: "두 명이에요. 김치찌개 하나 주세요.", pron: "Du myeongieyo. Gimchijjigae hana juseyo.", meaning: "Hai người ạ. Cho tôi một canh kim chi." },
+            { target: "덜 맵게 해 주실 수 있어요?", pron: "Deol maepge hae jusil su isseoyo?", meaning: "Có thể làm ít cay được không ạ?" },
+            { target: "물 좀 더 주세요.", pron: "Mul jom deo juseyo.", meaning: "Cho tôi thêm chút nước ạ." },
+          ],
+        },
+      },
+    },
+    {
+      id: "factory",
+      ko: "🏭 공장 품질·납기 회의",
+      vi: "🏭 Họp nhà máy & tiến độ",
+      prompt: "Vietnamese factory production manager reporting quality and delivery schedule",
+      opener: {
+        ko_to_vi: {
+          reply_target: "Chào anh! Chuyền sản xuất hôm nay chạy ổn, nhưng có một lô hàng cần kiểm tra lại chất lượng ạ.",
+          reply_pron: "짜오 안! 쭈옌 산 쑤엇 홈 나이 짜이 온, 능 꼬 못 로 항 껀 끼엠 짜 라이 쩟 르엉 아.",
+          reply_translation: "안녕하세요! 오늘 생산 라인은 잘 돌아가는데, 품질 재검사가 필요한 로트가 하나 있습니다.",
+          suggestions: [
+            { target: "Tỷ lệ lỗi hôm nay là bao nhiêu phần trăm?", pron: "띠 레 로이 홈 나이 라 바오 니에우 펀 짬?", meaning: "오늘 불량률이 몇 퍼센트예요?" },
+            { target: "Tiến độ giao hàng tuần này có kịp không?", pron: "띠엔 도 자오 항 뚜언 나이 꼬 낍 콩?", meaning: "이번 주 납기 일정 맞출 수 있나요?" },
+            { target: "Hãy tìm nguyên nhân và báo cáo trước 4 giờ nhé.", pron: "하이 띰 응우옌 년 바 바오 까오 쯔억 본 저 녜.", meaning: "원인을 찾아서 4시 전에 보고해 주세요." },
+          ],
+        },
+        vi_to_ko: {
+          reply_target: "안녕하세요, 팀장님! 오늘 생산 목표 달성 현황이랑 불량 건 보고드리려고 합니다.",
+          reply_pron: "Annyeonghaseyo, timjangnim! Oneul saengsan mokpyo dalseong hyeonhwangirang bullyang geon bogodeuriryeogo hamnida.",
+          reply_translation: "Chào trưởng nhóm! Tôi xin báo cáo tiến độ sản xuất hôm nay và vấn đề hàng lỗi ạ.",
+          suggestions: [
+            { target: "불량 원인이 정확히 무엇인가요?", pron: "Bullyang wonini jeonghwakhi mueosingayo?", meaning: "Nguyên nhân lỗi chính xác là gì vậy?" },
+            { target: "이번 주 납기일에 문제없이 출하 가능한가요?", pron: "Ibeon ju napgiire munjeeopsi chulha ganeunghangayo?", meaning: "Tuần này có xuất hàng đúng hạn được không?" },
+            { target: "안전 수칙을 철저히 지켜 주세요.", pron: "Anjeon suchigeul cheoljeohi jikyeo juseyo.", meaning: "Hãy tuân thủ nghiêm quy định an toàn." },
+          ],
+        },
+      },
+    },
+    {
+      id: "hospital",
+      ko: "🏥 병원·약국 상담",
+      vi: "🏥 Bệnh viện & nhà thuốc",
+      prompt: "Kind doctor or pharmacist in Hanoi asking about symptoms",
+      opener: {
+        ko_to_vi: {
+          reply_target: "Chào anh ạ! Hôm nay anh cảm thấy trong người thế nào? Bị đau ở đâu ạ?",
+          reply_pron: "짜오 안 아! 홈 나이 안 깜 터이 쫑 응으어이 테 나오? 비 다우 어 더우 아?",
+          reply_translation: "안녕하세요! 오늘 몸이 어디가 불편하세요? 어디가 아프신가요?",
+          suggestions: [
+            { target: "Tôi bị đau đầu và hơi sốt từ hôm qua.", pron: "또이 비 다우 더우 바 허이 솟 뜨 홈 꽈.", meaning: "어제부터 머리가 아프고 미열이 있어요." },
+            { target: "Tôi bị đau bụng, cho tôi thuốc đau bụng nhé.", pron: "또이 비 다우 붕, 쪼 또이 투옥 다우 붕 녜.", meaning: "배가 아파요, 배탈약 주세요." },
+            { target: "Thuốc này uống sau khi ăn đúng không ạ?", pron: "투옥 나이 우옹 사우 키 안 둥 콩 아?", meaning: "이 약은 식후에 먹는 게 맞죠?" },
+          ],
+        },
+        vi_to_ko: {
+          reply_target: "안녕하세요! 어디가 불편해서 오셨어요? 언제부터 증상이 시작됐나요?",
+          reply_pron: "Annyeonghaseyo! Eodiga bulpyeonhaeseo osyeosseoyo? Eonjebuteo jeungsangi sijakdwaennayo?",
+          reply_translation: "Xin chào! Bạn thấy khó chịu ở đâu? Triệu chứng bắt đầu từ khi nào?",
+          suggestions: [
+            { target: "어제부터 목이 아프고 기침이 나요.", pron: "Eojebuteo mogi apeugo gichimi nayo.", meaning: "Từ hôm qua tôi bị đau họng và ho." },
+            { target: "열이 좀 있어서 해열제 주세요.", pron: "Yeori jom isseoseo haeyeolje juseyo.", meaning: "Tôi hơi sốt nên cho tôi thuốc hạ sốt." },
+            { target: "하루에 몇 번 먹어야 하나요?", pron: "Harue myeot beon meogeoya hanayo?", meaning: "Một ngày phải uống mấy lần ạ?" },
+          ],
+        },
+      },
+    },
+    {
+      id: "taxi",
+      ko: "🚕 택시·길 묻기",
+      vi: "🚕 Đi taxi & hỏi đường",
+      prompt: "Friendly Hanoi taxi driver asking destination",
+      opener: {
+        ko_to_vi: {
+          reply_target: "Chào anh! Mời anh lên xe, anh muốn đi đến đâu ạ?",
+          reply_pron: "짜오 안! 머이 안 렌 쎄, 안 무온 디 덴 더우 아?",
+          reply_translation: "안녕하세요! 타세요, 어디로 가실 건가요?",
+          suggestions: [
+            { target: "Cho tôi đến Hồ Hoàn Kiếm nhé.", pron: "쪼 또이 덴 호 호안 끼엠 녜.", meaning: "호안끼엠 호수로 가 주세요." },
+            { target: "Từ đây đến sân bay mất bao lâu ạ?", pron: "뜨 더이 덴 선 바이 멋 바오 러우 아?", meaning: "여기서 공항까지 얼마나 걸려요?" },
+            { target: "Bật điều hòa mát hơn một chút giúp tôi nhé.", pron: "벗 디에우 호아 맛 헌 못 쭛 줍 또이 녜.", meaning: "에어컨 좀 더 시원하게 틀어 주세요." },
+          ],
+        },
+        vi_to_ko: {
+          reply_target: "어서 타세요! 목적지가 어디세요?",
+          reply_pron: "Eoseo taseyo! Mokjeokjiga eodiseyo?",
+          reply_translation: "Mời lên xe! Điểm đến của bạn ở đâu ạ?",
+          suggestions: [
+            { target: "명동역으로 가 주세요.", pron: "Myeongdongyeogeuro ga juseyo.", meaning: "Cho tôi đến ga Myeongdong." },
+            { target: "여기서 얼마나 걸려요?", pron: "Yeogiseo eolmana geollyeoyo?", meaning: "Từ đây mất bao lâu ạ?" },
+            { target: "여기서 내려 주세요. 카드 결제 되나요?", pron: "Yeogiseo naeryeo juseyo. Kadeu gyeolje doenayo?", meaning: "Cho tôi xuống đây. Có thanh toán thẻ được không?" },
+          ],
+        },
+      },
+    },
+    {
+      id: "shopping",
+      ko: "🛍️ 쇼핑·흥정",
+      vi: "🛍️ Mua sắm",
+      prompt: "Friendly shopkeeper at a Hanoi boutique or market",
+      opener: {
+        ko_to_vi: {
+          reply_target: "Em chào anh ạ! Anh đang tìm mua gì ạ? Cứ xem thoải mái nhé!",
+          reply_pron: "엠 짜오 안 아! 안 당 띰 무어 지 아? 끄 쎔 토아이 마이 녜!",
+          reply_translation: "어서 오세요! 뭐 찾으시는 거 있으세요? 편하게 구경하세요!",
+          suggestions: [
+            { target: "Cái này bao nhiêu tiền ạ?", pron: "까이 나이 바오 니에우 띠엔 아?", meaning: "이거 얼마예요?" },
+            { target: "Có màu khác hay cỡ lớn hơn không em?", pron: "꼬 마우 칵 하이 꺼 런 헌 콩 엠?", meaning: "다른 색이나 더 큰 사이즈 있어요?" },
+            { target: "Bớt cho tôi một chút được không?", pron: "벗 쪼 또이 못 쭛 드억 콩?", meaning: "조금만 깎아 주실 수 있어요?" },
+          ],
+        },
+        vi_to_ko: {
+          reply_target: "어서 오세요! 찾으시는 물건 있으시면 편하게 말씀해 주세요.",
+          reply_pron: "Eoseo oseyo! Chajeusineun mulgeon isseusimyeon pyeonhage malsseumhae juseyo.",
+          reply_translation: "Xin chào! Nếu bạn tìm món đồ nào cứ thoải mái nói nhé.",
+          suggestions: [
+            { target: "이거 얼마예요?", pron: "Igeo eolmayeyo?", meaning: "Cái này bao nhiêu tiền ạ?" },
+            { target: "한 번 입어 봐도 될까요?", pron: "Han beon ibeo bwado doelkkayo?", meaning: "Tôi mặc thử một chút được không?" },
+            { target: "이걸로 포장해 주세요.", pron: "Igeollo pojanghae juseyo.", meaning: "Gói cho tôi cái này nhé." },
+          ],
+        },
+      },
+    },
+    {
+      id: "kids",
+      ko: "🐣 어린이 쉬운 인사·놀이",
+      vi: "🐣 Bé tập chào hỏi",
+      prompt: "Cheerful kindergarten teacher talking simply about animals and fruits",
+      opener: {
+        ko_to_vi: {
+          reply_target: "Chào bạn nhỏ! Hôm nay bạn thích ăn quả gì nào?",
+          reply_pron: "짜오 반 뇨! 홈 나이 반 틱 안 꽈 지 나오?",
+          reply_translation: "안녕 꼬마 친구! 오늘 무슨 과일이 먹고 싶니?",
+          suggestions: [
+            { target: "Con thích ăn quả táo!", pron: "꼰 틱 안 꽈 따오!", meaning: "사과 먹는 거 좋아해요!" },
+            { target: "Con thích quả dứa và quả chuối!", pron: "꼰 틱 꽈 즈어 바 꽈 쭈오이!", meaning: "파인애플이랑 바나나 좋아해요!" },
+            { target: "Con thích con mèo dễ thương!", pron: "꼰 틱 꼰 메오 제 트엉!", meaning: "귀여운 고양이가 좋아요!" },
+          ],
+        },
+        vi_to_ko: {
+          reply_target: "안녕 친구야! 오늘 어떤 동물이랑 과일이 제일 좋아?",
+          reply_pron: "Annyeong chinguya! Oneul eotteon dongmurirang gwairi jeil joa?",
+          reply_translation: "Chào bạn nhỏ! Hôm nay con thích con vật và quả nào nhất nào?",
+          suggestions: [
+            { target: "강아지가 제일 좋아요!", pron: "Gangajiga jeil joayo!", meaning: "Con thích cún con nhất!" },
+            { target: "달콤한 딸기 먹고 싶어요!", pron: "Dalkomhan ttalgi meokgo sipeoyo!", meaning: "Con muốn ăn dâu tây ngọt!" },
+            { target: "같이 놀아요!", pron: "Gachi norayo!", meaning: "Cùng chơi nào!" },
+          ],
+        },
+      },
+    },
   ];
 
   const SRS_DAYS = { 0: 0, 1: 1, 2: 3, 3: 7, 4: 14, 5: 30 };
@@ -129,7 +345,13 @@
       btnAiTestConn: "🔌 연결 테스트",
       btnAiHideSettings: "🙈 숨기기",
       btnAiSend: "전송",
-      aiPlaceholder: "베트남어나 한국어로 편하게 말해 보세요... (예: Xin chào, cho tôi một cốc cà phê)",
+      labelAiSuggestions: "💬 이렇게 답해 보세요 (🔊 듣기 · 탭하면 즉시 전송)",
+      aiVoiceIdle: "탭해서 말하기 (말 끝나면 한 번 더 탭 → 즉시 전송!)",
+      aiVoiceStopSend: "말 끝! 지금 바로 전송",
+      aiVoiceTranscribing: "⚡ 초고속 음성 인식 중...",
+      aiVoiceCancel: "✕ 취소",
+      aiCorrTitle: "✏️ 더 자연스러운 원어민 표현",
+      aiPlaceholder: "직접 입력하거나 위 음성 버튼을 눌러 말해보세요...",
       aiWelcome: "안녕하세요! 하노이 북부 원어민 AI 선생님이에요. 위에서 상황을 고르고 편하게 말을 걸어 보세요!",
       aiStatusProxy: "🟢 공용 무료 서버 연결됨",
       aiStatusDirectGroq: "🟢 내 Groq 무료 키 연결됨",
@@ -244,7 +466,13 @@
       btnAiTestConn: "🔌 Kiểm tra kết nối",
       btnAiHideSettings: "🙈 Ẩn",
       btnAiSend: "Gửi",
-      aiPlaceholder: "Hãy nhắn bằng tiếng Hàn hoặc tiếng Việt... (VD: 안녕하세요! 오늘 날씨 어때요?)",
+      labelAiSuggestions: "💬 Gợi ý trả lời (🔊 Nghe thử · Bấm để gửi ngay)",
+      aiVoiceIdle: "Bấm để nói (Nói xong bấm lại → Gửi ngay lập tức!)",
+      aiVoiceStopSend: "Nói xong! Gửi ngay",
+      aiVoiceTranscribing: "⚡ Đang nhận diện giọng nói siêu tốc...",
+      aiVoiceCancel: "✕ Hủy",
+      aiCorrTitle: "✏️ Cách nói tự nhiên như người bản xứ",
+      aiPlaceholder: "Nhập tin nhắn hoặc bấm nút giọng nói ở trên...",
       aiWelcome: "Xin chào! Mình là gia sư AI tiếng Hàn chuẩn Seoul. Chọn tình huống ở trên và bắt đầu trò chuyện tự do nhé!",
       aiStatusProxy: "🟢 Đã kết nối máy chủ miễn phí",
       aiStatusDirectGroq: "🟢 Đã kết nối Groq Key cá nhân",
@@ -289,6 +517,17 @@
       scenarioId: "free",
       history: [],
       busy: false,
+      recording: false,
+      transcribing: false,
+      recorder: null,
+      mediaStream: null,
+      chunks: [],
+      recTimerId: null,
+      recStartMs: 0,
+      speechRec: null,
+      liveText: "",
+      silenceTimerId: null,
+      voiceCancelled: false,
     },
     sequenceAbort: false,
     builtinItems: rawData.items.map((x) => Object.assign({}, x, { is_custom: false })),
@@ -399,12 +638,43 @@
     };
   }
 
+  let ttsUnlocked = false;
+  function unlockSpeechSynthesis() {
+    if (ttsUnlocked || !("speechSynthesis" in window)) return;
+    try {
+      const silent = new SpeechSynthesisUtterance("");
+      silent.volume = 0;
+      window.speechSynthesis.speak(silent);
+      ttsUnlocked = true;
+    } catch (_e) {
+      // Ignore
+    }
+  }
+
+  function pickBestVoice(lang) {
+    if (!("speechSynthesis" in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    const prefix = lang === "vi" ? "vi" : "ko";
+    const preferred = lang === "vi"
+      ? ["hoaimy", "namminh", "linh", "google", "an"]
+      : ["sunhi", "injoon", "yuna", "sora", "google"];
+    const matching = voices.filter((v) => (v.lang || "").toLowerCase().startsWith(prefix));
+    if (!matching.length) return null;
+    for (const kw of preferred) {
+      const hit = matching.find((v) => (v.name || "").toLowerCase().includes(kw));
+      if (hit) return hit;
+    }
+    return matching[0];
+  }
+
   function speakViaBrowserTTS(text, lang, slow = false) {
     if (!text || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = lang === "vi" ? "vi-VN" : "ko-KR";
-    utter.rate = slow ? 0.72 : 1.0;
+    const best = pickBestVoice(lang);
+    if (best) utter.voice = best;
+    utter.rate = slow ? 0.75 : 1.02;
     window.speechSynthesis.speak(utter);
   }
 
@@ -534,12 +804,16 @@
       "btnRpSwapRetry", "btnRpReplay",
       "labelAiTitle", "labelAiAutoSpeak", "btnAiReset", "btnAiToggleSettings",
       "labelAiSettingsDesc", "labelAiProxyUrl", "labelAiDirectKey",
-      "btnAiSaveSettings", "btnAiTestConn", "btnAiHideSettings", "btnAiSend",
+      "btnAiSaveSettings", "btnAiTestConn", "btnAiHideSettings", "btnAiSend", "labelAiSuggestions",
     ];
     idMap.forEach((id) => {
       if ($(id)) $(id).textContent = t(id);
     });
     $("aiUserInput").placeholder = t("aiPlaceholder");
+    if ($("btnAiVoiceCancel")) $("btnAiVoiceCancel").textContent = t("aiVoiceCancel");
+    if ($("aiVoiceHeroText") && !state.ai.recording && !state.ai.transcribing) {
+      $("aiVoiceHeroText").textContent = t("aiVoiceIdle");
+    }
     $("btnRpHideCue").textContent = state.rp.hideCue ? t("btnRpShowCue") : t("btnRpHideCue");
     $("btnPrevCard").textContent = t("btnPrev");
     $("btnNextCard").textContent = t("btnNext");
@@ -1151,6 +1425,28 @@
     }
   }
 
+  function getActiveAiScenario() {
+    return AI_SCENARIOS.find((s) => s.id === state.ai.scenarioId) || AI_SCENARIOS[0];
+  }
+
+  function ensureAiScenarioOpener(speakOpener = false) {
+    if (state.ai.history.length) return;
+    const sc = getActiveAiScenario();
+    const opener = sc.opener && sc.opener[state.direction];
+    if (!opener) return;
+    state.ai.history = [
+      {
+        role: "assistant",
+        content: opener.reply_target,
+        parsed: opener,
+        isOpener: true,
+      },
+    ];
+    if (speakOpener && $("chkAiAutoSpeak") && $("chkAiAutoSpeak").checked) {
+      speakViaBrowserTTS(opener.reply_target, getTargetLang(), false);
+    }
+  }
+
   function renderAiChatPanel() {
     updateAiConnStatus();
     $("inputAiProxyUrl").value = state.ai.proxyUrl || "";
@@ -1164,32 +1460,77 @@
       btn.className = `cat-chip ${state.ai.scenarioId === sc.id ? "active" : ""}`;
       btn.textContent = state.direction === "ko_to_vi" ? sc.ko : sc.vi;
       btn.addEventListener("click", () => {
+        unlockSpeechSynthesis();
+        cancelAiVoice();
         state.ai.scenarioId = sc.id;
         state.ai.history = [];
+        ensureAiScenarioOpener(true);
         renderAiChatPanel();
       });
       chips.appendChild(btn);
     });
 
+    ensureAiScenarioOpener(false);
     renderAiChatMessages();
+    updateAiVoiceButtonUI();
+  }
+
+  function renderAiSuggestions() {
+    const wrap = $("aiSuggestionsWrap");
+    const bar = $("aiSuggestionsBar");
+    if (!wrap || !bar) return;
+
+    const lastAi = [...state.ai.history].reverse().find((m) => m.role === "assistant" && m.parsed && Array.isArray(m.parsed.suggestions) && m.parsed.suggestions.length);
+    if (!lastAi || state.ai.busy) {
+      wrap.classList.add("hidden");
+      bar.innerHTML = "";
+      return;
+    }
+
+    const targetLang = getTargetLang();
+    wrap.classList.remove("hidden");
+    bar.innerHTML = "";
+    lastAi.parsed.suggestions.slice(0, 3).forEach((sug) => {
+      const target = typeof sug === "string" ? sug : (sug.target || "");
+      const pron = typeof sug === "object" ? (sug.pron || "") : "";
+      const meaning = typeof sug === "object" ? (sug.meaning || "") : "";
+      if (!target) return;
+
+      const row = document.createElement("div");
+      row.className = "ai-sug-row";
+
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "ai-sug-chip";
+      const metaParts = [pron, meaning].filter(Boolean).join(" · ");
+      chip.innerHTML = `<span class="ai-sug-target"></span>${metaParts ? '<span class="ai-sug-meta"></span>' : ""}`;
+      chip.querySelector(".ai-sug-target").textContent = target;
+      if (metaParts) chip.querySelector(".ai-sug-meta").textContent = metaParts;
+      chip.addEventListener("click", () => {
+        unlockSpeechSynthesis();
+        sendAiMessage(target);
+      });
+
+      const spk = document.createElement("button");
+      spk.type = "button";
+      spk.className = "ai-sug-speak";
+      spk.textContent = "🔊";
+      spk.title = t("dlgPlayLine");
+      spk.addEventListener("click", (e) => {
+        e.stopPropagation();
+        unlockSpeechSynthesis();
+        speakViaBrowserTTS(target, targetLang, false);
+      });
+
+      row.appendChild(chip);
+      row.appendChild(spk);
+      bar.appendChild(row);
+    });
   }
 
   function renderAiChatMessages() {
     const stream = $("aiChatStream");
     stream.innerHTML = "";
-
-    if (!state.ai.history.length) {
-      const row = document.createElement("div");
-      row.className = "chat-row speaker-a";
-      row.innerHTML = `
-        <div class="chat-speaker">🤖 AI</div>
-        <div class="chat-bubble">
-          <div class="chat-target">${t("aiWelcome")}</div>
-        </div>
-      `;
-      stream.appendChild(row);
-      return;
-    }
 
     const targetLang = getTargetLang();
     state.ai.history.forEach((msg) => {
@@ -1203,13 +1544,25 @@
         row.querySelector(".chat-target").textContent = msg.content;
       } else {
         row.className = "chat-row speaker-a";
-        const parsed = msg.parsed || { reply_target: msg.content, reply_pron: "", reply_translation: "", feedback: "" };
+        const parsed = msg.parsed || { reply_target: msg.content, reply_pron: "", reply_translation: "", better_way: "", better_pron: "", feedback: "" };
+        const speedHtml = msg.latencySec ? `<span class="ai-speed-badge">⚡ ${msg.latencySec}s</span>` : "";
+        const hasCorr = Boolean(parsed.better_way && parsed.better_way.trim());
         row.innerHTML = `
-          <div class="chat-speaker">🤖 AI</div>
+          <div class="chat-speaker">🤖 AI ${speedHtml}</div>
           <div class="chat-bubble">
             <div class="chat-target"></div>
             ${parsed.reply_pron ? '<div class="chat-pron"></div>' : ""}
             ${parsed.reply_translation ? '<div class="chat-source"></div>' : ""}
+            ${hasCorr ? `
+              <div class="ai-correction-box">
+                <div class="ai-corr-header">
+                  <span>${t("aiCorrTitle")}</span>
+                  <button type="button" class="btn btn-mini btn-ai-corr-play">🔊</button>
+                </div>
+                <div class="ai-corr-target"></div>
+                ${parsed.better_pron ? '<div class="ai-corr-pron"></div>' : ""}
+              </div>
+            ` : ""}
             ${parsed.feedback ? '<div class="ai-feedback-note"></div>' : ""}
             <div class="chat-actions">
               <button type="button" class="btn btn-mini btn-ai-play">${t("dlgPlayLine")}</button>
@@ -1220,13 +1573,23 @@
         row.querySelector(".chat-target").textContent = parsed.reply_target;
         if (parsed.reply_pron) row.querySelector(".chat-pron").textContent = parsed.reply_pron;
         if (parsed.reply_translation) row.querySelector(".chat-source").textContent = parsed.reply_translation;
+        if (hasCorr) {
+          row.querySelector(".ai-corr-target").textContent = parsed.better_way;
+          if (parsed.better_pron) row.querySelector(".ai-corr-pron").textContent = parsed.better_pron;
+          row.querySelector(".btn-ai-corr-play").addEventListener("click", () => {
+            unlockSpeechSynthesis();
+            speakViaBrowserTTS(parsed.better_way, targetLang, false);
+          });
+        }
         if (parsed.feedback) row.querySelector(".ai-feedback-note").textContent = `💡 ${parsed.feedback}`;
-        row.querySelector(".btn-ai-play").addEventListener("click", () =>
-          speakViaBrowserTTS(parsed.reply_target, targetLang, false)
-        );
-        row.querySelector(".btn-ai-slow").addEventListener("click", () =>
-          speakViaBrowserTTS(parsed.reply_target, targetLang, true)
-        );
+        row.querySelector(".btn-ai-play").addEventListener("click", () => {
+          unlockSpeechSynthesis();
+          speakViaBrowserTTS(parsed.reply_target, targetLang, false);
+        });
+        row.querySelector(".btn-ai-slow").addEventListener("click", () => {
+          unlockSpeechSynthesis();
+          speakViaBrowserTTS(parsed.reply_target, targetLang, true);
+        });
       }
       stream.appendChild(row);
     });
@@ -1234,11 +1597,12 @@
     if (state.ai.busy) {
       const loading = document.createElement("div");
       loading.className = "chat-row speaker-a";
-      loading.innerHTML = `<div class="chat-bubble"><span class="subtitle">${t("aiThinking")}</span></div>`;
+      loading.innerHTML = `<div class="chat-bubble"><span class="subtitle">⚡ ${t("aiThinking")}</span></div>`;
       stream.appendChild(loading);
     }
 
     stream.scrollTop = stream.scrollHeight;
+    renderAiSuggestions();
   }
 
   function parseClientTutorJson(raw) {
@@ -1250,19 +1614,60 @@
     if (s !== -1 && e > s) {
       try {
         const obj = JSON.parse(cleaned.slice(s, e + 1));
-        if (obj && obj.reply_target) return obj;
+        if (obj && obj.reply_target) {
+          return {
+            reply_target: String(obj.reply_target || ""),
+            reply_pron: String(obj.reply_pron || ""),
+            reply_translation: String(obj.reply_translation || ""),
+            better_way: String(obj.better_way || ""),
+            better_pron: String(obj.better_pron || ""),
+            feedback: String(obj.feedback || ""),
+            suggestions: Array.isArray(obj.suggestions) ? obj.suggestions.slice(0, 3) : [],
+          };
+        }
       } catch (_err) {
         // Fallback below
       }
     }
-    return { reply_target: cleaned, reply_pron: "", reply_translation: "", feedback: "" };
+    return { reply_target: cleaned, reply_pron: "", reply_translation: "", better_way: "", better_pron: "", feedback: "", suggestions: [] };
   }
 
   function buildClientSystemPrompt(scenarioPrompt) {
     if (state.direction === "ko_to_vi") {
-      return `You are a friendly native Vietnamese conversation partner from Hanoi (Northern standard: cốc, bát, quả, lạc, lợn, điều hòa, Vâng ạ). Level: ${state.level}. Scenario: ${scenarioPrompt}. Reply ONLY with valid JSON: {"reply_target":"1-2 short Hanoi Vietnamese sentences","reply_pron":"Korean pronunciation hint","reply_translation":"Korean translation","feedback":"1 short Korean coaching tip"}`;
+      return `You are a lively native Vietnamese roleplay partner & coach from Hanoi (STRICT Northern Hanoi vocabulary: cốc, bát, quả, lạc, lợn, dứa, điều hòa, mũ, Vâng ạ). Level: ${state.level}. Scene: ${scenarioPrompt}. Stay in character and keep the conversation engaging with a short follow-up question. If the user speaks Korean or awkward Vietnamese, fill "better_way" with how a Hanoi native would say what they meant (otherwise ""). Return ONLY strict JSON: {"reply_target":"1-2 short natural Hanoi Vietnamese sentences","reply_pron":"Hangul pronunciation","reply_translation":"Korean translation","better_way":"natural Hanoi phrasing of user's message or empty string","better_pron":"Hangul pronunciation of better_way or empty","feedback":"1 very short Korean coaching tip or empty","suggestions":[{"target":"short Hanoi reply 1","pron":"Hangul pron","meaning":"short Korean meaning"},{"target":"short Hanoi reply 2","pron":"Hangul pron","meaning":"short Korean meaning"}]}`;
     }
-    return `You are a friendly native Korean conversation partner from Seoul. Level: ${state.level}. Scenario: ${scenarioPrompt}. Reply ONLY with valid JSON: {"reply_target":"1-2 short Seoul Korean sentences","reply_pron":"Romanization","reply_translation":"Northern Vietnamese translation","feedback":"1 short Vietnamese coaching tip"}`;
+    return `You are a lively native Korean roleplay partner & coach from Seoul. Level: ${state.level}. Scene: ${scenarioPrompt}. Stay in character with a short follow-up question. If the user speaks Vietnamese or awkward Korean, fill "better_way" with natural Seoul Korean for what they meant (otherwise ""). Return ONLY strict JSON: {"reply_target":"1-2 short natural Seoul Korean sentences","reply_pron":"Romanization","reply_translation":"Northern Vietnamese translation","better_way":"natural Seoul Korean phrasing of user's message or empty string","better_pron":"Romanization of better_way or empty","feedback":"1 very short Vietnamese tip or empty","suggestions":[{"target":"short Korean reply 1","pron":"Romanization","meaning":"short Vietnamese meaning"},{"target":"short Korean reply 2","pron":"Romanization","meaning":"short Vietnamese meaning"}]}`;
+  }
+
+  async function callGroqChatFast(key, systemPrompt, messagesPayload) {
+    const models = [
+      "meta-llama/llama-4-scout-17b-16e-instruct",
+      "llama-3.3-70b-versatile",
+      "llama-3.1-8b-instant",
+    ];
+    let lastStatus = 500;
+    for (const model of models) {
+      const resp = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model,
+          temperature: 0.55,
+          max_tokens: 340,
+          response_format: { type: "json_object" },
+          messages: [{ role: "system", content: systemPrompt }].concat(messagesPayload),
+        }),
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        return parseClientTutorJson(data?.choices?.[0]?.message?.content || "");
+      }
+      lastStatus = resp.status;
+      // Retry next fast model on 400/404/429/503
+      if (![400, 404, 429, 503].includes(resp.status)) break;
+    }
+    if (lastStatus === 429) throw new Error("DAILY_QUOTA_REACHED");
+    throw new Error(`Groq HTTP ${lastStatus}`);
   }
 
   async function requestAiReply(messagesPayload, scenarioPrompt) {
@@ -1289,20 +1694,7 @@
     }
 
     if (key.startsWith("gsk_")) {
-      const resp = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: "llama-3.3-70b-versatile",
-          temperature: 0.6,
-          max_tokens: 450,
-          messages: [{ role: "system", content: buildClientSystemPrompt(scenarioPrompt) }].concat(messagesPayload),
-        }),
-      });
-      if (resp.status === 429) throw new Error("DAILY_QUOTA_REACHED");
-      if (!resp.ok) throw new Error(`Groq HTTP ${resp.status}`);
-      const data = await resp.json();
-      return parseClientTutorJson(data?.choices?.[0]?.message?.content || "");
+      return await callGroqChatFast(key, buildClientSystemPrompt(scenarioPrompt), messagesPayload);
     }
 
     if (key.startsWith("AIza")) {
@@ -1318,7 +1710,7 @@
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: buildClientSystemPrompt(scenarioPrompt) }] },
             contents,
-            generationConfig: { temperature: 0.6, maxOutputTokens: 450, responseMimeType: "application/json" },
+            generationConfig: { temperature: 0.55, maxOutputTokens: 340, responseMimeType: "application/json" },
           }),
         }
       );
@@ -1345,15 +1737,19 @@
     state.ai.busy = true;
     renderAiChatMessages();
 
-    const sc = AI_SCENARIOS.find((s) => s.id === state.ai.scenarioId) || AI_SCENARIOS[0];
-    const payload = state.ai.history.slice(-10).map((m) => ({ role: m.role, content: m.content }));
+    const sc = getActiveAiScenario();
+    // Send compact recent history (6 turns) for sub-second speed
+    const payload = state.ai.history.slice(-6).map((m) => ({ role: m.role, content: m.content }));
+    const t0 = performance.now();
 
     try {
       const reply = await requestAiReply(payload, sc.prompt);
+      const latencySec = ((performance.now() - t0) / 1000).toFixed(1);
       state.ai.history.push({
         role: "assistant",
         content: reply.reply_target || "",
         parsed: reply,
+        latencySec,
       });
       if ($("chkAiAutoSpeak").checked && reply.reply_target) {
         speakViaBrowserTTS(reply.reply_target, getTargetLang(), false);
@@ -1363,7 +1759,7 @@
       state.ai.history.push({
         role: "assistant",
         content: errMsg,
-        parsed: { reply_target: errMsg, reply_pron: "", reply_translation: "", feedback: "" },
+        parsed: { reply_target: errMsg, reply_pron: "", reply_translation: "", better_way: "", better_pron: "", feedback: "", suggestions: [] },
       });
     } finally {
       state.ai.busy = false;
@@ -1395,28 +1791,293 @@
     }
   }
 
-  function startAiMicInput() {
+  // ==================== Dual-Engine Zero-Latency Voice Capture ====================
+  function updateAiVoiceButtonUI() {
+    const btn = $("btnAiVoiceHero");
+    const icon = $("aiVoiceHeroIcon");
+    const txt = $("aiVoiceHeroText");
+    const cancelBtn = $("btnAiVoiceCancel");
+    const liveBox = $("aiVoiceLiveText");
+    if (!btn) return;
+
+    btn.classList.toggle("recording", state.ai.recording);
+    btn.classList.toggle("transcribing", state.ai.transcribing);
+    cancelBtn.classList.toggle("hidden", !state.ai.recording);
+
+    if (state.ai.transcribing) {
+      icon.textContent = "⚡";
+      txt.textContent = t("aiVoiceTranscribing");
+      liveBox.classList.add("hidden");
+    } else if (state.ai.recording) {
+      const sec = ((Date.now() - state.ai.recStartMs) / 1000).toFixed(1);
+      icon.textContent = "📤";
+      txt.textContent = `${t("aiVoiceStopSend")} (${sec}s)`;
+      liveBox.classList.remove("hidden");
+      if (state.ai.liveText) {
+        liveBox.textContent = `🗣️ "${state.ai.liveText}"`;
+      } else {
+        liveBox.textContent = state.direction === "ko_to_vi"
+          ? "🔴 듣는 중... 베트남어나 한국어로 말하고 끝나면 바로 위 빨간 버튼을 누르세요!"
+          : "🔴 Đang nghe... Hãy nói tiếng Hàn hoặc tiếng Việt rồi bấm nút đỏ để gửi ngay!";
+      }
+    } else {
+      icon.textContent = "🎙️";
+      txt.textContent = t("aiVoiceIdle");
+      liveBox.classList.add("hidden");
+      liveBox.textContent = "";
+    }
+  }
+
+  function cleanupAiVoiceTimers() {
+    if (state.ai.recTimerId) {
+      clearInterval(state.ai.recTimerId);
+      state.ai.recTimerId = null;
+    }
+    if (state.ai.silenceTimerId) {
+      clearTimeout(state.ai.silenceTimerId);
+      state.ai.silenceTimerId = null;
+    }
+    if (state.ai.mediaStream) {
+      state.ai.mediaStream.getTracks().forEach((tr) => tr.stop());
+      state.ai.mediaStream = null;
+    }
+  }
+
+  function cancelAiVoice() {
+    state.ai.voiceCancelled = true;
+    state.ai.recording = false;
+    state.ai.transcribing = false;
+    state.ai.liveText = "";
+    if (state.ai.recorder && state.ai.recorder.state !== "inactive") {
+      try { state.ai.recorder.stop(); } catch (_e) { /* ignore */ }
+    }
+    state.ai.recorder = null;
+    if (state.ai.speechRec) {
+      try { state.ai.speechRec.abort(); } catch (_e) { /* ignore */ }
+      state.ai.speechRec = null;
+    }
+    cleanupAiVoiceTimers();
+    updateAiVoiceButtonUI();
+  }
+
+  async function transcribeWithGroqWhisper(blob, mimeType) {
+    const key = (state.ai.directKey || "").trim();
+    const ext = (mimeType || "").includes("mp4") ? "m4a" : (mimeType || "").includes("ogg") ? "ogg" : "webm";
+    const fd = new FormData();
+    fd.append("file", blob, `speech.${ext}`);
+    fd.append("model", "whisper-large-v3-turbo");
+    fd.append("temperature", "0");
+    fd.append("response_format", "json");
+    // Hint both languages without locking out Korean/Vietnamese code-switching
+    fd.append("prompt", state.direction === "ko_to_vi" ? "Xin chào, cảm ơn, Hà Nội, 안녕하세요" : "안녕하세요, 감사합니다, Xin chào");
+
+    const resp = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}` },
+      body: fd,
+    });
+    if (!resp.ok) throw new Error(`Whisper HTTP ${resp.status}`);
+    const data = await resp.json();
+    return (data.text || "").trim();
+  }
+
+  async function startGroqWhisperRecording() {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    state.ai.mediaStream = stream;
+    state.ai.chunks = [];
+    state.ai.voiceCancelled = false;
+    state.ai.liveText = "";
+
+    const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", ""];
+    let chosenMime = "";
+    for (const m of candidates) {
+      if (!m || (window.MediaRecorder && MediaRecorder.isTypeSupported(m))) {
+        chosenMime = m;
+        break;
+      }
+    }
+    const recorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+    state.ai.recorder = recorder;
+
+    recorder.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size > 0) state.ai.chunks.push(ev.data);
+    };
+
+    recorder.onstop = async () => {
+      const wasCancelled = state.ai.voiceCancelled;
+      const mime = recorder.mimeType || chosenMime || "audio/webm";
+      const chunks = state.ai.chunks.slice();
+      state.ai.recorder = null;
+      cleanupAiVoiceTimers();
+
+      if (wasCancelled || !chunks.length) {
+        state.ai.recording = false;
+        state.ai.transcribing = false;
+        updateAiVoiceButtonUI();
+        return;
+      }
+
+      const blob = new Blob(chunks, { type: mime });
+      if (blob.size < 400) {
+        state.ai.recording = false;
+        state.ai.transcribing = false;
+        updateAiVoiceButtonUI();
+        return;
+      }
+
+      state.ai.recording = false;
+      state.ai.transcribing = true;
+      updateAiVoiceButtonUI();
+
+      try {
+        const text = await transcribeWithGroqWhisper(blob, mime);
+        state.ai.transcribing = false;
+        updateAiVoiceButtonUI();
+        if (text) {
+          sendAiMessage(text);
+        } else {
+          const liveBox = $("aiVoiceLiveText");
+          liveBox.classList.remove("hidden");
+          liveBox.textContent = "⚠️ 소리가 너무 작아요. 한 번 더 또렷하게 말씀해 주세요!";
+        }
+      } catch (err) {
+        state.ai.transcribing = false;
+        updateAiVoiceButtonUI();
+        const liveBox = $("aiVoiceLiveText");
+        liveBox.classList.remove("hidden");
+        liveBox.textContent = `⚠️ 음성 인식 오류: ${err.message}`;
+      }
+    };
+
+    state.ai.recording = true;
+    state.ai.recStartMs = Date.now();
+    recorder.start(250);
+    updateAiVoiceButtonUI();
+    state.ai.recTimerId = setInterval(updateAiVoiceButtonUI, 200);
+  }
+
+  function startFastWebSpeech() {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
-      $("aiSettingsMsg").textContent = t("micUnsupported");
+      const liveBox = $("aiVoiceLiveText");
+      liveBox.classList.remove("hidden");
+      liveBox.textContent = t("micUnsupported");
       return;
     }
+
     const rec = new SpeechRec();
     rec.lang = getTargetLang() === "vi" ? "vi-VN" : "ko-KR";
-    rec.interimResults = false;
-    $("btnAiMic").classList.add("listening");
-    rec.onresult = (e) => {
-      const spoken = e.results[0][0].transcript;
-      $("aiUserInput").value = spoken;
-      sendAiMessage(spoken);
+    rec.interimResults = true;
+    rec.continuous = true;
+    state.ai.speechRec = rec;
+    state.ai.voiceCancelled = false;
+    state.ai.liveText = "";
+    state.ai.recording = true;
+    state.ai.recStartMs = Date.now();
+    updateAiVoiceButtonUI();
+    state.ai.recTimerId = setInterval(updateAiVoiceButtonUI, 200);
+
+    const commitSpeechNow = () => {
+      const spoken = (state.ai.liveText || "").trim();
+      state.ai.recording = false;
+      state.ai.liveText = "";
+      cleanupAiVoiceTimers();
+      if (state.ai.speechRec) {
+        try { state.ai.speechRec.stop(); } catch (_e) { /* ignore */ }
+        state.ai.speechRec = null;
+      }
+      updateAiVoiceButtonUI();
+      if (spoken && !state.ai.voiceCancelled) {
+        sendAiMessage(spoken);
+      }
     };
-    rec.onend = () => $("btnAiMic").classList.remove("listening");
-    rec.onerror = () => $("btnAiMic").classList.remove("listening");
+
+    rec.onresult = (e) => {
+      let full = "";
+      for (let i = 0; i < e.results.length; i++) {
+        full += e.results[i][0].transcript;
+      }
+      state.ai.liveText = full.trim();
+      updateAiVoiceButtonUI();
+      // Auto-send 1.1s after pause so user never waits 4-5s!
+      if (state.ai.silenceTimerId) clearTimeout(state.ai.silenceTimerId);
+      if (state.ai.liveText) {
+        state.ai.silenceTimerId = setTimeout(commitSpeechNow, 1100);
+      }
+    };
+
+    rec.onerror = () => {
+      if (state.ai.liveText && !state.ai.voiceCancelled) {
+        commitSpeechNow();
+      } else {
+        cancelAiVoice();
+      }
+    };
+
+    rec.onend = () => {
+      if (state.ai.recording && state.ai.liveText && !state.ai.voiceCancelled) {
+        commitSpeechNow();
+      } else if (state.ai.recording) {
+        state.ai.recording = false;
+        cleanupAiVoiceTimers();
+        updateAiVoiceButtonUI();
+      }
+    };
+
     try {
       rec.start();
     } catch (_e) {
-      $("btnAiMic").classList.remove("listening");
+      cancelAiVoice();
     }
+  }
+
+  async function handleAiVoiceHeroTap() {
+    unlockSpeechSynthesis();
+    if (state.ai.busy || state.ai.transcribing) return;
+
+    if (!state.ai.proxyUrl && !state.ai.directKey) {
+      $("aiSettingsBox").classList.remove("hidden");
+      $("aiSettingsMsg").textContent = t("aiNeedConfig");
+      return;
+    }
+
+    // If currently recording -> STOP & SEND IMMEDIATELY (0.0s delay!)
+    if (state.ai.recording) {
+      if (state.ai.recorder && state.ai.recorder.state !== "inactive") {
+        state.ai.recorder.stop();
+        return;
+      }
+      if (state.ai.speechRec) {
+        const spoken = (state.ai.liveText || "").trim();
+        state.ai.recording = false;
+        state.ai.liveText = "";
+        cleanupAiVoiceTimers();
+        try { state.ai.speechRec.stop(); } catch (_e) { /* ignore */ }
+        state.ai.speechRec = null;
+        updateAiVoiceButtonUI();
+        if (spoken) sendAiMessage(spoken);
+        return;
+      }
+      cancelAiVoice();
+      return;
+    }
+
+    // Stop any AI audio playing so mic stays crystal clear
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+
+    // Use ultra-fast Groq Whisper v3 Turbo when Groq key is present + MediaRecorder supported!
+    const hasGroqKey = (state.ai.directKey || "").trim().startsWith("gsk_");
+    const canRecord = Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+    if (hasGroqKey && canRecord) {
+      try {
+        await startGroqWhisperRecording();
+        return;
+      } catch (_err) {
+        // Fall through to Web Speech API if mic/MediaRecorder fails
+        cancelAiVoice();
+      }
+    }
+    startFastWebSpeech();
   }
 
   // ==================== Review & Custom ====================
@@ -1719,6 +2380,10 @@
       state.direction = dir;
       state.selectedCategory = "ALL";
       state.basicsSubtab = dir === "ko_to_vi" ? "vi" : "ko";
+      cancelAiVoice();
+      if (state.ai.history.length === 1 && state.ai.history[0].isOpener) {
+        state.ai.history = [];
+      }
       savePrefs();
       applyStaticLabels();
       renderAll();
@@ -1812,12 +2477,17 @@
     });
     $("btnAiTestConn").addEventListener("click", testAiConnection);
     $("btnAiReset").addEventListener("click", () => {
+      unlockSpeechSynthesis();
+      cancelAiVoice();
       state.ai.history = [];
+      ensureAiScenarioOpener(true);
       renderAiChatMessages();
     });
-    $("btnAiMic").addEventListener("click", startAiMicInput);
+    $("btnAiVoiceHero").addEventListener("click", handleAiVoiceHeroTap);
+    $("btnAiVoiceCancel").addEventListener("click", cancelAiVoice);
     $("aiChatForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      unlockSpeechSynthesis();
       const val = $("aiUserInput").value;
       $("aiUserInput").value = "";
       sendAiMessage(val);
