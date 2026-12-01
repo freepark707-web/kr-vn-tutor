@@ -531,6 +531,118 @@ body {
   margin-top: 8px;
 }
 
+/* Interactive Tiki-Taka Roleplay */
+.dlg-mode-switch {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dlg-mode-switch .subtab-btn {
+  flex: 0 1 auto;
+  padding: 8px 14px;
+  font-size: 0.88rem;
+}
+
+.rp-setup-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 14px;
+}
+
+.rp-role-btns,
+.rp-setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.rp-role-btn {
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.rp-role-btn.active {
+  border-color: var(--primary);
+  background: var(--surface-soft);
+  color: var(--primary-dark);
+}
+
+.rp-log {
+  margin-bottom: 14px;
+  min-height: 60px;
+}
+
+.rp-turn-box {
+  background: linear-gradient(135deg, #eff6ff, #f5f3ff);
+  border: 2px solid var(--primary);
+  border-radius: 18px;
+  padding: 18px 16px;
+  text-align: center;
+}
+
+.rp-turn-label {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+  margin-bottom: 8px;
+}
+
+.rp-cue-meaning {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.rp-cue-target {
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: var(--primary);
+  margin-top: 6px;
+}
+
+.rp-cue-pron {
+  font-size: 0.9rem;
+  color: var(--muted);
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.rp-turn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.rp-mic-btn {
+  padding: 12px 22px;
+  font-size: 1rem;
+}
+
+.rp-done-box {
+  background: #f0fdf4;
+  border: 2px solid var(--success);
+  border-radius: 18px;
+  padding: 20px 16px;
+  text-align: center;
+}
+
 /* Panels */
 .main-stage {
   margin-top: 14px;

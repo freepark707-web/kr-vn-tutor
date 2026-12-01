@@ -12,14 +12,14 @@
   const UI_TEXT = {
     ko_to_vi: {
       appTitle: "한·베 무료 양방향 학습실",
-      appSubtitle: "500개 표현 · 한글/6성조 기초 · 16개 실전 대화 · 평생 무료",
+      appSubtitle: "600개 표현 · 하노이 북부 신경망 음성 · 32개 티키타카 역할극 · 평생 무료",
       labelStudied: "학습 완료",
       labelMastered: "완전 익힘",
       labelDue: "복습 필요",
-      badgeFree: "💰 0원 · 500개 + 기초 + 실전대화",
+      badgeFree: "💰 0원 · 600개 + 32개 역할극",
       tabLearn: "📖 배우기",
       tabBasics: "🔤 한글·성조 기초",
-      tabDialogue: "💬 실전 대화",
+      tabDialogue: "💬 실전 역할극",
       tabSpeak: "🎤 따라 말하기",
       tabQuiz: "🎯 퀴즈",
       tabReview: "⭐ 복습·추가",
@@ -74,29 +74,45 @@
       labelFormPron: "발음 메모 (선택)",
       btnAddCustom: "💾 내 학습장에 저장하기",
       customSaved: "✅ 저장 완료! 선택한 단계 목록에 바로 추가되었습니다.",
-      footerFree: "💰 100% 무료 순수 웹앱 v2.0 (500개 + 기초 + 실전대화 · 토큰 0원)",
+      footerFree: "💰 100% 무료 순수 웹앱 v3.0 (600개 + 32개 티키타카 역할극 · 하노이 북부 신경망 음성)",
       footerIosTip: "📱 아이폰: Safari 공유 → '홈 화면에 추가'로 앱처럼 사용!",
       speakGreat: "🌟 완벽에 가까워요! 원어민처럼 자연스러워요.",
       speakGood: "👍 아주 좋아요! 한 번 더 듣고 말하면 더 정확해져요.",
       speakTry: "💪 좋아요! '천천히'로 다시 듣고 따라 해볼까요?",
       deleteLabel: "삭제",
       allCategory: "전체",
-      searchPlaceholder: "🔍 500개 표현 검색 (예: 병원, 품질, 커피, xin chào)",
+      searchPlaceholder: "🔍 600개 표현 검색 (예: 병원, 품질, 커피, xin chào)",
       noSearchResult: "검색 결과가 없어요. 다른 단어로 검색해 보세요.",
       quizCountUnit: "문제",
       dlgPlayLine: "🔊 듣기",
       dlgSlowLine: "🐢 천천히",
+      btnDlgModeStudy: "🎧 전체 듣기·보기",
+      btnDlgModeRoleplay: "🎭 티키타카 역할극",
+      rpRolePrefix: "👤 내가 ",
+      btnRpHideCue: "🙈 내 대사 가리기",
+      btnRpShowCue: "👀 내 대사 보기",
+      btnRpStart: "▶ 역할극 시작",
+      rpTurnLabel: "🎤 내 차례! 아래 의미를 보고 직접 말해 보세요",
+      rpMicText: "누르고 말하기",
+      btnRpHintAudio: "🔊 모범 발음",
+      btnRpSelfPass: "👍 말했어요 → 다음",
+      rpDoneTitle: "🎉 역할극 완주!",
+      btnRpSwapRetry: "🔄 역할 바꿔서 다시 도전 (A ↔ B)",
+      btnRpReplay: "🔁 같은 역할 다시 하기",
+      rpPartnerWait: "🔊 상대방이 말하고 있어요...",
+      rpDoneSummaryText: "대화를 끝까지 주고받았어요! 역할을 바꿔서도 도전해 보세요.",
+      rpScoreMsg: "발음 일치도: ",
     },
     vi_to_ko: {
       appTitle: "Phòng Học Hàn - Việt Miễn Phí",
-      appSubtitle: "500 câu · Hangul/6 thanh điệu · 16 hội thoại thực tế · Miễn phí trọn đời",
+      appSubtitle: "600 câu · Giọng bản xứ chuẩn Hà Nội & Seoul · 32 hội thoại nhập vai · 0đ",
       labelStudied: "Đã học",
       labelMastered: "Đã thuộc",
       labelDue: "Cần ôn tập",
-      badgeFree: "💰 0đ · 500 câu + Cơ bản + Hội thoại",
+      badgeFree: "💰 0đ · 600 câu + 32 nhập vai",
       tabLearn: "📖 Học bài",
       tabBasics: "🔤 Hangul & Thanh điệu",
-      tabDialogue: "💬 Hội thoại",
+      tabDialogue: "💬 Hội thoại nhập vai",
       tabSpeak: "🎤 Luyện nói",
       tabQuiz: "🎯 Trắc nghiệm",
       tabReview: "⭐ Ôn tập & Thêm",
@@ -151,18 +167,34 @@
       labelFormPron: "Ghi chú phát âm (tùy chọn)",
       btnAddCustom: "💾 Lưu vào sổ học",
       customSaved: "✅ Đã lưu! Từ mới đã xuất hiện trong cấp độ bạn chọn.",
-      footerFree: "💰 Web App miễn phí v2.0 (500 câu + Cơ bản + Hội thoại · 0đ token)",
+      footerFree: "💰 Web App miễn phí v3.0 (600 câu + 32 nhập vai · Giọng bản xứ Hà Nội & Seoul)",
       footerIosTip: "📱 iPhone: Bấm Chia sẻ trên Safari → 'Thêm vào MH chính'!",
       speakGreat: "🌟 Phát âm rất chuẩn! Tự nhiên như người bản xứ.",
       speakGood: "👍 Khá tốt rồi! Nghe lại và đọc thêm một lần nữa nhé.",
       speakTry: "💪 Cố lên! Hãy bấm 'Nghe chậm' rồi thử đọc lại nhé.",
       deleteLabel: "Xóa",
       allCategory: "Tất cả",
-      searchPlaceholder: "🔍 Tìm trong 500 câu (VD: bệnh viện, cà phê, 안녕)",
+      searchPlaceholder: "🔍 Tìm trong 600 câu (VD: bệnh viện, cà phê, 안녕)",
       noSearchResult: "Không tìm thấy kết quả phù hợp. Hãy thử từ khóa khác.",
       quizCountUnit: " câu",
       dlgPlayLine: "🔊 Nghe",
       dlgSlowLine: "🐢 Chậm",
+      btnDlgModeStudy: "🎧 Nghe & Xem toàn bộ",
+      btnDlgModeRoleplay: "🎭 Nhập vai đối thoại",
+      rpRolePrefix: "👤 Tôi đóng vai ",
+      btnRpHideCue: "🙈 Ẩn lời thoại",
+      btnRpShowCue: "👀 Hiện lời thoại",
+      btnRpStart: "▶ Bắt đầu nhập vai",
+      rpTurnLabel: "🎤 Đến lượt bạn! Hãy nhìn nghĩa và nói to câu trả lời",
+      rpMicText: "Bấm để nói",
+      btnRpHintAudio: "🔊 Nghe mẫu",
+      btnRpSelfPass: "👍 Đã nói → Tiếp",
+      rpDoneTitle: "🎉 Hoàn thành nhập vai!",
+      btnRpSwapRetry: "🔄 Đổi vai luyện lại (A ↔ B)",
+      btnRpReplay: "🔁 Luyện lại vai này",
+      rpPartnerWait: "🔊 Đối phương đang nói...",
+      rpDoneSummaryText: "Bạn đã hoàn thành toàn bộ đoạn hội thoại! Hãy thử đổi vai nhé.",
+      rpScoreMsg: "Độ chính xác: ",
     },
   };
 
@@ -183,7 +215,15 @@
     dialogues: rawData.dialogues || [],
     dialogueFilterLevel: "all",
     activeDialogueId: (rawData.dialogues && rawData.dialogues[0] && rawData.dialogues[0].id) || null,
+    dlgSubMode: "study", // "study" | "roleplay"
     hideDlgTrans: false,
+    rp: {
+      userRole: "A", // "A" | "B"
+      hideCue: false,
+      running: false,
+      stepIndex: 0,
+      scores: [],
+    },
     sequenceAbort: false,
     builtinItems: rawData.items.map((x) => Object.assign({}, x, { is_custom: false })),
     customItems: [],
@@ -297,6 +337,7 @@
 
   function stopSequence() {
     state.sequenceAbort = true;
+    state.rp.running = false;
     audioPlayer.pause();
     $("btnDlgStop").classList.add("hidden");
     $("btnDlgPlayAll").classList.remove("hidden");
@@ -305,14 +346,22 @@
   }
 
   function playMp3ById(audioId, lang, fallbackText, slow = false) {
-    const mp3Url = `./audio/${lang}/${audioId}.mp3`;
+    const mp3Url = `./audio/${lang}/${audioId}.mp3?v=3.0`;
     return new Promise((resolve) => {
+      let settled = false;
+      const done = (ok) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(safetyTimer);
+        resolve(ok);
+      };
+      const safetyTimer = setTimeout(() => done(false), 12000);
       try {
         audioPlayer.pause();
-        audioPlayer.onended = () => resolve(true);
+        audioPlayer.onended = () => done(true);
         audioPlayer.onerror = () => {
           speakViaBrowserTTS(fallbackText, lang, slow);
-          resolve(false);
+          done(false);
         };
         audioPlayer.src = mp3Url;
         audioPlayer.playbackRate = slow ? 0.72 : 1.0;
@@ -320,12 +369,12 @@
         if (p && typeof p.catch === "function") {
           p.catch(() => {
             speakViaBrowserTTS(fallbackText, lang, slow);
-            resolve(false);
+            done(false);
           });
         }
       } catch (_e) {
         speakViaBrowserTTS(fallbackText, lang, slow);
-        resolve(false);
+        done(false);
       }
     });
   }
@@ -407,10 +456,14 @@
       "btnRestartQuiz", "btnQuizAudio", "btnQuizNext", "labelDueList", "labelAddCustom",
       "labelFormLevel", "labelFormKo", "labelFormVi", "labelFormPron", "btnAddCustom",
       "footerFree", "footerIosTip",
+      "btnDlgModeStudy", "btnDlgModeRoleplay", "btnRpStart", "rpTurnLabel",
+      "rpMicText", "btnRpHintAudio", "btnRpSelfPass", "rpDoneTitle",
+      "btnRpSwapRetry", "btnRpReplay",
     ];
     idMap.forEach((id) => {
       if ($(id)) $(id).textContent = t(id);
     });
+    $("btnRpHideCue").textContent = state.rp.hideCue ? t("btnRpShowCue") : t("btnRpHideCue");
     $("btnPrevCard").textContent = t("btnPrev");
     $("btnNextCard").textContent = t("btnNext");
     $("btnSpeakPrev").textContent = t("btnPrev");
@@ -774,6 +827,194 @@
       });
       linesEl.appendChild(row);
     });
+
+    renderRoleplaySetup(activeDlg);
+  }
+
+  function setDlgSubMode(subMode) {
+    stopSequence();
+    state.dlgSubMode = subMode;
+    $("btnDlgModeStudy").classList.toggle("active", subMode === "study");
+    $("btnDlgModeRoleplay").classList.toggle("active", subMode === "roleplay");
+    $("dlgStudyWrap").classList.toggle("hidden", subMode !== "study");
+    $("dlgRoleplayWrap").classList.toggle("hidden", subMode !== "roleplay");
+    const activeDlg = state.dialogues.find((d) => d.id === state.activeDialogueId);
+    if (activeDlg && subMode === "roleplay") {
+      renderRoleplaySetup(activeDlg);
+    }
+  }
+
+  function renderRoleplaySetup(activeDlg) {
+    if (!activeDlg) return;
+    const lineA = activeDlg.lines.find((l) => l.speaker === "A");
+    const lineB = activeDlg.lines.find((l) => l.speaker === "B");
+    const nameA = lineA ? (state.direction === "ko_to_vi" ? lineA.name_ko : lineA.name_vi) : "A";
+    const nameB = lineB ? (state.direction === "ko_to_vi" ? lineB.name_ko : lineB.name_vi) : "B";
+
+    $("btnRpRoleA").textContent = `${t("rpRolePrefix")}${nameA} (A)`;
+    $("btnRpRoleB").textContent = `${t("rpRolePrefix")}${nameB} (B)`;
+    $("btnRpRoleA").classList.toggle("active", state.rp.userRole === "A");
+    $("btnRpRoleB").classList.toggle("active", state.rp.userRole === "B");
+    $("btnRpHideCue").textContent = state.rp.hideCue ? t("btnRpShowCue") : t("btnRpHideCue");
+
+    if (!state.rp.running) {
+      $("rpLog").innerHTML = "";
+      $("rpTurnBox").classList.add("hidden");
+      $("rpDoneBox").classList.add("hidden");
+    }
+  }
+
+  function appendRoleplayBubble(line, isUser, extraBadge = "") {
+    const logEl = $("rpLog");
+    const row = document.createElement("div");
+    row.className = `chat-row ${isUser ? "speaker-b" : "speaker-a"}`;
+    const speakerName = state.direction === "ko_to_vi" ? line.name_ko : line.name_vi;
+    const targetText = state.direction === "ko_to_vi" ? line.vi : line.ko;
+    const sourceText = state.direction === "ko_to_vi" ? line.ko : line.vi;
+    const pronText = state.direction === "ko_to_vi" ? line.vi_pron_ko : line.ko_rom;
+    const targetLang = getTargetLang();
+
+    row.innerHTML = `
+      <div class="chat-speaker">${isUser ? "🙋 " : "🗣️ "}${speakerName}${extraBadge ? ` · ${extraBadge}` : ""}</div>
+      <div class="chat-bubble">
+        <div class="chat-target">${targetText}</div>
+        <div class="chat-pron">${pronText}</div>
+        <div class="chat-source">${sourceText}</div>
+        <div class="chat-actions">
+          <button type="button" class="btn btn-mini btn-rp-replay-line">${t("dlgPlayLine")}</button>
+        </div>
+      </div>
+    `;
+    row.querySelector(".btn-rp-replay-line").addEventListener("click", () => {
+      playMp3ById(line.id, targetLang, targetText, false);
+    });
+    logEl.appendChild(row);
+    row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    return row.querySelector(".chat-bubble");
+  }
+
+  async function startRoleplay() {
+    const activeDlg = state.dialogues.find((d) => d.id === state.activeDialogueId);
+    if (!activeDlg) return;
+    stopSequence();
+    state.sequenceAbort = false;
+    state.rp.running = true;
+    state.rp.stepIndex = 0;
+    state.rp.scores = [];
+    $("rpLog").innerHTML = "";
+    $("rpTurnBox").classList.add("hidden");
+    $("rpDoneBox").classList.add("hidden");
+    await advanceRoleplayStep();
+  }
+
+  async function advanceRoleplayStep() {
+    const activeDlg = state.dialogues.find((d) => d.id === state.activeDialogueId);
+    if (!activeDlg || !state.rp.running) return;
+
+    if (state.rp.stepIndex >= activeDlg.lines.length) {
+      // Finished!
+      state.rp.running = false;
+      $("rpTurnBox").classList.add("hidden");
+      $("rpDoneBox").classList.remove("hidden");
+      const scores = state.rp.scores;
+      const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
+      $("rpDoneSummary").textContent = avg !== null
+        ? `${t("rpScoreMsg")}${avg}% · ${t("rpDoneSummaryText")}`
+        : t("rpDoneSummaryText");
+      return;
+    }
+
+    const line = activeDlg.lines[state.rp.stepIndex];
+    const targetLang = getTargetLang();
+    const targetText = state.direction === "ko_to_vi" ? line.vi : line.ko;
+    const sourceText = state.direction === "ko_to_vi" ? line.ko : line.vi;
+    const pronText = state.direction === "ko_to_vi" ? line.vi_pron_ko : line.ko_rom;
+
+    if (line.speaker !== state.rp.userRole) {
+      // Partner's turn: speak automatically with Neural MP3!
+      $("rpTurnBox").classList.add("hidden");
+      const bubble = appendRoleplayBubble(line, false);
+      bubble.classList.add("speaking");
+      await playMp3ById(line.id, targetLang, targetText, false);
+      bubble.classList.remove("speaking");
+      if (state.sequenceAbort || !state.rp.running) return;
+      await new Promise((r) => setTimeout(r, 350));
+      state.rp.stepIndex += 1;
+      await advanceRoleplayStep();
+    } else {
+      // User's turn!
+      $("rpTurnBox").classList.remove("hidden");
+      $("rpCueMeaning").textContent = sourceText;
+      $("rpCueTarget").textContent = targetText;
+      $("rpCuePron").textContent = pronText;
+      $("rpCueTarget").classList.toggle("hidden", state.rp.hideCue);
+      $("rpCuePron").classList.toggle("hidden", state.rp.hideCue);
+      $("rpTurnFeedback").textContent = "";
+      $("rpTurnBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+  function completeUserRoleplayTurn(score = null) {
+    const activeDlg = state.dialogues.find((d) => d.id === state.activeDialogueId);
+    if (!activeDlg || !state.rp.running) return;
+    const line = activeDlg.lines[state.rp.stepIndex];
+    if (!line) return;
+    if (score !== null) state.rp.scores.push(score);
+    const badge = score !== null ? `${score}%` : "✅";
+    appendRoleplayBubble(line, true, badge);
+    $("rpTurnBox").classList.add("hidden");
+    state.rp.stepIndex += 1;
+    // Call synchronously inside user tap so iPhone Safari allows partner MP3 playback!
+    advanceRoleplayStep();
+  }
+
+  function runRoleplayMic() {
+    const activeDlg = state.dialogues.find((d) => d.id === state.activeDialogueId);
+    if (!activeDlg || !state.rp.running) return;
+    const line = activeDlg.lines[state.rp.stepIndex];
+    if (!line) return;
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      $("rpTurnFeedback").textContent = t("micUnsupported");
+      return;
+    }
+
+    const targetText = state.direction === "ko_to_vi" ? line.vi : line.ko;
+    const rec = new SpeechRec();
+    rec.lang = getTargetLang() === "vi" ? "vi-VN" : "ko-KR";
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+
+    $("btnRpMic").classList.add("listening");
+    $("rpMicText").textContent = t("micListening");
+    $("rpTurnFeedback").textContent = "";
+
+    rec.onresult = (event) => {
+      const spoken = event.results[0][0].transcript;
+      const score = similarityScore(spoken, targetText);
+      $("rpTurnFeedback").textContent = `${t("rpScoreMsg")}${score}% ("${spoken}")`;
+      if (score >= 45) {
+        completeUserRoleplayTurn(score);
+      }
+    };
+
+    rec.onerror = () => {
+      $("rpTurnFeedback").textContent = t("micUnsupported");
+    };
+
+    rec.onend = () => {
+      $("btnRpMic").classList.remove("listening");
+      $("rpMicText").textContent = t("rpMicText");
+    };
+
+    try {
+      rec.start();
+    } catch (_e) {
+      $("btnRpMic").classList.remove("listening");
+      $("rpMicText").textContent = t("rpMicText");
+      $("rpTurnFeedback").textContent = t("micUnsupported");
+    }
   }
 
   async function playActiveDialogueAll() {
@@ -1132,6 +1373,41 @@
       state.hideDlgTrans = !state.hideDlgTrans;
       $("btnDlgToggleTrans").textContent = state.hideDlgTrans ? t("btnDlgShowTrans") : t("btnDlgHideTrans");
       renderDialogues();
+    });
+
+    $("btnDlgModeStudy").addEventListener("click", () => setDlgSubMode("study"));
+    $("btnDlgModeRoleplay").addEventListener("click", () => setDlgSubMode("roleplay"));
+    $("btnRpRoleA").addEventListener("click", () => {
+      state.rp.userRole = "A";
+      state.rp.running = false;
+      renderRoleplaySetup(state.dialogues.find((d) => d.id === state.activeDialogueId));
+    });
+    $("btnRpRoleB").addEventListener("click", () => {
+      state.rp.userRole = "B";
+      state.rp.running = false;
+      renderRoleplaySetup(state.dialogues.find((d) => d.id === state.activeDialogueId));
+    });
+    $("btnRpHideCue").addEventListener("click", () => {
+      state.rp.hideCue = !state.rp.hideCue;
+      $("btnRpHideCue").textContent = state.rp.hideCue ? t("btnRpShowCue") : t("btnRpHideCue");
+      $("rpCueTarget").classList.toggle("hidden", state.rp.hideCue);
+      $("rpCuePron").classList.toggle("hidden", state.rp.hideCue);
+    });
+    $("btnRpStart").addEventListener("click", startRoleplay);
+    $("btnRpReplay").addEventListener("click", startRoleplay);
+    $("btnRpSwapRetry").addEventListener("click", () => {
+      state.rp.userRole = state.rp.userRole === "A" ? "B" : "A";
+      renderRoleplaySetup(state.dialogues.find((d) => d.id === state.activeDialogueId));
+      startRoleplay();
+    });
+    $("btnRpMic").addEventListener("click", runRoleplayMic);
+    $("btnRpSelfPass").addEventListener("click", () => completeUserRoleplayTurn(null));
+    $("btnRpHintAudio").addEventListener("click", () => {
+      const activeDlg = state.dialogues.find((d) => d.id === state.activeDialogueId);
+      const line = activeDlg && activeDlg.lines[state.rp.stepIndex];
+      if (!line) return;
+      const targetText = state.direction === "ko_to_vi" ? line.vi : line.ko;
+      playMp3ById(line.id, getTargetLang(), targetText, false);
     });
 
     const playCurrent = (slow) => {

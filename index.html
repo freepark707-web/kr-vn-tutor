@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=2.0" />
+  <link rel="stylesheet" href="./styles.css?v=3.0" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -172,7 +172,7 @@
         </div>
       </section>
 
-      <!-- 3. 실전 상황 대화문 모드 -->
+      <!-- 3. 실전 상황 대화문 & 티키타카 역할극 모드 -->
       <section id="panelDialogue" class="panel">
         <div class="dialogue-selector-wrap">
           <div class="dialogue-filter-row" id="dialogueLevelFilter"></div>
@@ -185,14 +185,65 @@
               <span id="dlgBadge" class="badge">💼 성인·실전</span>
               <h2 id="dlgTitle" class="dlg-title"></h2>
             </div>
-            <div class="dialogue-controls">
+            <div class="dlg-mode-switch">
+              <button id="btnDlgModeStudy" class="subtab-btn active" type="button">🎧 전체 듣기·보기</button>
+              <button id="btnDlgModeRoleplay" class="subtab-btn" type="button">🎭 티키타카 역할극</button>
+            </div>
+          </div>
+
+          <!-- 3-A. 전체 듣기·보기 -->
+          <div id="dlgStudyWrap">
+            <div class="dialogue-controls" style="margin-bottom: 14px;">
               <button id="btnDlgPlayAll" class="btn btn-primary" type="button">▶ 전체 연속 듣기</button>
               <button id="btnDlgStop" class="btn btn-soft hidden" type="button">⏹ 멈추기</button>
               <button id="btnDlgToggleTrans" class="btn btn-soft" type="button">🙈 번역 가리기</button>
             </div>
+            <div id="dlgLines" class="chat-stream"></div>
           </div>
 
-          <div id="dlgLines" class="chat-stream"></div>
+          <!-- 3-B. 🎭 티키타카 역할극 (실전 주고받기) -->
+          <div id="dlgRoleplayWrap" class="hidden">
+            <div class="rp-setup-bar">
+              <div class="rp-role-btns">
+                <button id="btnRpRoleA" class="rp-role-btn active" type="button">👤 내가 A 역할</button>
+                <button id="btnRpRoleB" class="rp-role-btn" type="button">👤 내가 B 역할</button>
+              </div>
+              <div class="rp-setup-actions">
+                <button id="btnRpHideCue" class="btn btn-mini" type="button">🙈 내 대사 가리기</button>
+                <button id="btnRpStart" class="btn btn-primary" type="button">▶ 역할극 시작</button>
+              </div>
+            </div>
+
+            <div id="rpLog" class="chat-stream rp-log"></div>
+
+            <!-- 내 차례 입력 박스 -->
+            <div id="rpTurnBox" class="rp-turn-box hidden">
+              <div class="rp-turn-label" id="rpTurnLabel">🎤 내 차례! 아래 의미를 보고 말해 보세요</div>
+              <div class="rp-cue-meaning" id="rpCueMeaning"></div>
+              <div class="rp-cue-target" id="rpCueTarget"></div>
+              <div class="rp-cue-pron" id="rpCuePron"></div>
+
+              <div class="rp-turn-actions">
+                <button id="btnRpMic" class="mic-btn rp-mic-btn" type="button">
+                  <span>🎤</span>
+                  <span id="rpMicText">누르고 말하기</span>
+                </button>
+                <button id="btnRpHintAudio" class="btn btn-soft" type="button">🔊 모범 발음</button>
+                <button id="btnRpSelfPass" class="btn btn-success" type="button">👍 말했어요 → 다음</button>
+              </div>
+              <div id="rpTurnFeedback" class="inline-feedback"></div>
+            </div>
+
+            <!-- 역할극 완료 배너 -->
+            <div id="rpDoneBox" class="rp-done-box hidden">
+              <div class="score-badge" id="rpDoneTitle">🎉 역할극 완주!</div>
+              <p id="rpDoneSummary" class="speak-comment"></p>
+              <div class="audio-actions">
+                <button id="btnRpSwapRetry" class="btn btn-primary" type="button">🔄 역할 바꿔서 다시 도전 (A ↔ B)</button>
+                <button id="btnRpReplay" class="btn btn-soft" type="button">🔁 같은 역할 다시 하기</button>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -317,7 +368,7 @@
   </div>
 
   <audio id="audioPlayer" playsinline preload="none"></audio>
-  <script src="./data.js?v=2.0"></script>
-  <script src="./app.js?v=2.0"></script>
+  <script src="./data.js?v=3.0"></script>
+  <script src="./app.js?v=3.0"></script>
 </body>
 </html>
