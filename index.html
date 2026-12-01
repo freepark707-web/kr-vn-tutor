@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=3.0" />
+  <link rel="stylesheet" href="./styles.css?v=3.1" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -55,11 +55,12 @@
     <!-- 연령/단계 선택 -->
     <nav class="level-bar" id="levelBar" aria-label="Level Selector"></nav>
 
-    <!-- 학습 모드 탭 (6개) -->
+    <!-- 학습 모드 탭 (7개) -->
     <nav class="mode-tabs" role="tablist">
       <button class="mode-tab active" data-mode="learn" type="button" id="tabLearn">📖 배우기</button>
-      <button class="mode-tab" data-mode="basics" type="button" id="tabBasics">🔤 한글·성조 기초</button>
-      <button class="mode-tab" data-mode="dialogue" type="button" id="tabDialogue">💬 실전 대화</button>
+      <button class="mode-tab" data-mode="basics" type="button" id="tabBasics">🔤 한글·성조</button>
+      <button class="mode-tab" data-mode="dialogue" type="button" id="tabDialogue">🎭 실전 역할극</button>
+      <button class="mode-tab" data-mode="aichat" type="button" id="tabAiChat">🤖 AI 자유회화</button>
       <button class="mode-tab" data-mode="speak" type="button" id="tabSpeak">🎤 따라 말하기</button>
       <button class="mode-tab" data-mode="quiz" type="button" id="tabQuiz">🎯 퀴즈</button>
       <button class="mode-tab" data-mode="review" type="button" id="tabReview">⭐ 복습·추가</button>
@@ -247,7 +248,68 @@
         </div>
       </section>
 
-      <!-- 4. 따라 말하기 모드 -->
+      <!-- 4. 🤖 AI 1:1 자유 회화 모드 (Cloudflare 무료 프록시 + Groq/Gemini BYOK) -->
+      <section id="panelAiChat" class="panel">
+        <div class="subcard ai-card">
+          <div class="ai-topbar">
+            <div>
+              <h3 id="labelAiTitle" style="margin:0;">🤖 AI 하노이/서울 1:1 자유 회화 선생님</h3>
+              <span id="aiConnStatus" class="ai-status-pill">🟡 연결 설정 필요</span>
+            </div>
+            <div class="ai-top-actions">
+              <label class="ai-auto-speak">
+                <input id="chkAiAutoSpeak" type="checkbox" checked />
+                <span id="labelAiAutoSpeak">🔊 자동 읽기</span>
+              </label>
+              <button id="btnAiReset" class="btn btn-mini" type="button">🔄 새 대화</button>
+              <button id="btnAiToggleSettings" class="btn btn-mini" type="button">⚙️ 서버/키 설정</button>
+            </div>
+          </div>
+
+          <!-- 접이식 서버/키 설정 -->
+          <div id="aiSettingsBox" class="ai-settings-box hidden">
+            <p id="labelAiSettingsDesc" class="subtitle" style="margin-top:0;">
+              Cloudflare 무료 공용 서버 주소를 넣으면 지인 누구나 키 없이 바로 대화할 수 있고, 개인 무료 키(Groq/Gemini)를 직접 입력할 수도 있습니다. (본인 기기에만 저장)
+            </p>
+            <div class="ai-settings-grid">
+              <label>
+                <span id="labelAiProxyUrl">🌐 공용 중계 서버 URL (Cloudflare Workers)</span>
+                <input id="inputAiProxyUrl" type="url" placeholder="https://kr-vn-ai.xxxxxx.workers.dev" />
+              </label>
+              <label>
+                <span id="labelAiDirectKey">🔑 개인 무료 API 키 (선택: Groq gsk_... 또는 Gemini AIza...)</span>
+                <input id="inputAiDirectKey" type="password" placeholder="gsk_... 또는 AIza..." />
+              </label>
+            </div>
+            <div class="ai-settings-footer">
+              <button id="btnAiSaveSettings" class="btn btn-primary btn-mini" type="button">💾 설정 저장</button>
+              <button id="btnAiTestConn" class="btn btn-soft btn-mini" type="button">🔌 연결 테스트</button>
+              <span id="aiSettingsMsg" class="ai-settings-msg"></span>
+            </div>
+          </div>
+
+          <!-- 상황 선택 칩 -->
+          <div id="aiScenarioChips" class="category-chips" style="margin: 12px 0;"></div>
+
+          <!-- 채팅 로그 -->
+          <div id="aiChatStream" class="chat-stream ai-chat-stream"></div>
+
+          <!-- 입력 영역 -->
+          <form id="aiChatForm" class="ai-input-bar">
+            <button id="btnAiMic" class="btn btn-soft ai-mic-btn" type="button" title="음성 입력">🎤</button>
+            <input
+              id="aiUserInput"
+              class="ai-text-input"
+              type="text"
+              autocomplete="off"
+              placeholder="베트남어나 한국어로 편하게 말해 보세요... (예: Xin chào, cho tôi một cốc cà phê)"
+            />
+            <button id="btnAiSend" class="btn btn-primary" type="submit">전송</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 5. 따라 말하기 모드 -->
       <section id="panelSpeak" class="panel">
         <div class="speak-card">
           <div class="card-emoji" id="speakEmoji">👋</div>
@@ -368,7 +430,7 @@
   </div>
 
   <audio id="audioPlayer" playsinline preload="none"></audio>
-  <script src="./data.js?v=3.0"></script>
-  <script src="./app.js?v=3.0"></script>
+  <script src="./data.js?v=3.1"></script>
+  <script src="./app.js?v=3.1"></script>
 </body>
 </html>

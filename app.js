@@ -1,11 +1,26 @@
 (() => {
   "use strict";
 
+  // Cloudflare Workers 무료 공용 중계 서버 주소 (배포 후 주소 입력 시 지인 누구나 무설정 즉시 사용)
+  const DEFAULT_AI_PROXY_URL = "";
+
   const STORAGE_KEYS = {
     PROGRESS: "kr_vn_free_progress_v1",
     CUSTOM: "kr_vn_free_custom_v1",
     PREFS: "kr_vn_free_prefs_v1",
+    AI_CONFIG: "kr_vn_free_ai_cfg_v1",
   };
+
+  const AI_SCENARIOS = [
+    { id: "free", ko: "💬 자유 주제 대화", vi: "💬 Trò chuyện tự do", prompt: "Friendly everyday free conversation" },
+    { id: "restaurant", ko: "🍜 하노이 식당 주문", vi: "🍜 Gọi món nhà hàng", prompt: "Ordering pho or bun cha at a local restaurant" },
+    { id: "cafe", ko: "☕ 카페에서 대화", vi: "☕ Quán cà phê", prompt: "Ordering coffee and chatting at a cafe" },
+    { id: "factory", ko: "🏭 공장 품질·납기 회의", vi: "🏭 Họp nhà máy & tiến độ", prompt: "Factory production quality check and delivery schedule meeting" },
+    { id: "hospital", ko: "🏥 병원·약국 상담", vi: "🏥 Bệnh viện & nhà thuốc", prompt: "Explaining symptoms at a clinic or pharmacy" },
+    { id: "taxi", ko: "🚕 택시·길 묻기", vi: "🚕 Đi taxi & hỏi đường", prompt: "Taking a taxi and asking for directions" },
+    { id: "shopping", ko: "🛍️ 쇼핑·흥정", vi: "🛍️ Mua sắm", prompt: "Shopping for clothes or gifts and asking prices" },
+    { id: "kids", ko: "🐣 어린이 쉬운 인사·놀이", vi: "🐣 Bé tập chào hỏi", prompt: "Very simple, cheerful conversation with a young child about animals and fruits" },
+  ];
 
   const SRS_DAYS = { 0: 0, 1: 1, 2: 3, 3: 7, 4: 14, 5: 30 };
 
@@ -18,8 +33,9 @@
       labelDue: "복습 필요",
       badgeFree: "💰 0원 · 600개 + 32개 역할극",
       tabLearn: "📖 배우기",
-      tabBasics: "🔤 한글·성조 기초",
-      tabDialogue: "💬 실전 역할극",
+      tabBasics: "🔤 한글·성조",
+      tabDialogue: "🎭 실전 역할극",
+      tabAiChat: "🤖 AI 자유회화",
       tabSpeak: "🎤 따라 말하기",
       tabQuiz: "🎯 퀴즈",
       tabReview: "⭐ 복습·추가",
@@ -102,6 +118,26 @@
       rpPartnerWait: "🔊 상대방이 말하고 있어요...",
       rpDoneSummaryText: "대화를 끝까지 주고받았어요! 역할을 바꿔서도 도전해 보세요.",
       rpScoreMsg: "발음 일치도: ",
+      labelAiTitle: "🤖 AI 하노이/서울 1:1 자유 회화 선생님",
+      labelAiAutoSpeak: "🔊 자동 읽기",
+      btnAiReset: "🔄 새 대화",
+      btnAiToggleSettings: "⚙️ 서버/키 설정",
+      labelAiSettingsDesc: "Cloudflare 무료 공용 서버 주소를 넣으면 지인 누구나 키 없이 바로 대화할 수 있고, 개인 무료 키(Groq/Gemini)를 직접 입력할 수도 있습니다. (본인 기기에만 저장)",
+      labelAiProxyUrl: "🌐 공용 중계 서버 URL (Cloudflare Workers)",
+      labelAiDirectKey: "🔑 개인 무료 API 키 (선택: Groq gsk_... 또는 Gemini AIza...)",
+      btnAiSaveSettings: "💾 설정 저장",
+      btnAiTestConn: "🔌 연결 테스트",
+      btnAiSend: "전송",
+      aiPlaceholder: "베트남어나 한국어로 편하게 말해 보세요... (예: Xin chào, cho tôi một cốc cà phê)",
+      aiWelcome: "안녕하세요! 하노이 북부 원어민 AI 선생님이에요. 위에서 상황을 고르고 편하게 말을 걸어 보세요!",
+      aiStatusProxy: "🟢 공용 무료 서버 연결됨",
+      aiStatusDirectGroq: "🟢 내 Groq 무료 키 연결됨",
+      aiStatusDirectGemini: "🟢 내 Gemini 무료 키 연결됨",
+      aiStatusUnset: "🟡 설정 필요 — ⚙️ 버튼에서 서버 URL 또는 무료 키 입력",
+      aiThinking: "선생님이 답변을 생각하고 있어요...",
+      aiQuotaErr: "오늘 공용 무료 AI 한도가 마감되었어요! 내일 다시 이용하시거나 ⚙️에서 본인 무료 Groq 키를 입력해 바로 이어갈 수 있어요.",
+      aiSavedMsg: "✅ 저장되었습니다!",
+      aiNeedConfig: "먼저 오른쪽 위 '⚙️ 서버/키 설정'에서 Cloudflare 서버 URL 또는 무료 Groq/Gemini 키를 입력해 주세요.",
     },
     vi_to_ko: {
       appTitle: "Phòng Học Hàn - Việt Miễn Phí",
@@ -111,8 +147,9 @@
       labelDue: "Cần ôn tập",
       badgeFree: "💰 0đ · 600 câu + 32 nhập vai",
       tabLearn: "📖 Học bài",
-      tabBasics: "🔤 Hangul & Thanh điệu",
-      tabDialogue: "💬 Hội thoại nhập vai",
+      tabBasics: "🔤 Hangul & Thanh",
+      tabDialogue: "🎭 Nhập vai",
+      tabAiChat: "🤖 AI Tự do",
       tabSpeak: "🎤 Luyện nói",
       tabQuiz: "🎯 Trắc nghiệm",
       tabReview: "⭐ Ôn tập & Thêm",
@@ -195,6 +232,26 @@
       rpPartnerWait: "🔊 Đối phương đang nói...",
       rpDoneSummaryText: "Bạn đã hoàn thành toàn bộ đoạn hội thoại! Hãy thử đổi vai nhé.",
       rpScoreMsg: "Độ chính xác: ",
+      labelAiTitle: "🤖 Gia sư AI Hội thoại Tự do 1:1 (Seoul & Hà Nội)",
+      labelAiAutoSpeak: "🔊 Tự động đọc",
+      btnAiReset: "🔄 Hội thoại mới",
+      btnAiToggleSettings: "⚙️ Cài đặt Server/Key",
+      labelAiSettingsDesc: "Nhập URL máy chủ miễn phí Cloudflare (mọi người dùng ngay không cần key) hoặc nhập key miễn phí Groq/Gemini của riêng bạn (chỉ lưu trên máy bạn).",
+      labelAiProxyUrl: "🌐 URL Máy chủ Trung gian (Cloudflare Workers)",
+      labelAiDirectKey: "🔑 API Key miễn phí cá nhân (Tùy chọn: Groq gsk_... hoặc Gemini AIza...)",
+      btnAiSaveSettings: "💾 Lưu cài đặt",
+      btnAiTestConn: "🔌 Kiểm tra kết nối",
+      btnAiSend: "Gửi",
+      aiPlaceholder: "Hãy nhắn bằng tiếng Hàn hoặc tiếng Việt... (VD: 안녕하세요! 오늘 날씨 어때요?)",
+      aiWelcome: "Xin chào! Mình là gia sư AI tiếng Hàn chuẩn Seoul. Chọn tình huống ở trên và bắt đầu trò chuyện tự do nhé!",
+      aiStatusProxy: "🟢 Đã kết nối máy chủ miễn phí",
+      aiStatusDirectGroq: "🟢 Đã kết nối Groq Key cá nhân",
+      aiStatusDirectGemini: "🟢 Đã kết nối Gemini Key cá nhân",
+      aiStatusUnset: "🟡 Chưa cài đặt — Bấm ⚙️ để nhập URL Server hoặc Key miễn phí",
+      aiThinking: "Gia sư AI đang trả lời...",
+      aiQuotaErr: "Hạn mức miễn phí hôm nay đã hết! Hãy thử lại vào ngày mai hoặc nhập Groq Key cá nhân trong ⚙️.",
+      aiSavedMsg: "✅ Đã lưu cài đặt!",
+      aiNeedConfig: "Vui lòng bấm '⚙️ Cài đặt Server/Key' để nhập URL Cloudflare Worker hoặc Key Groq/Gemini miễn phí.",
     },
   };
 
@@ -223,6 +280,13 @@
       running: false,
       stepIndex: 0,
       scores: [],
+    },
+    ai: {
+      proxyUrl: DEFAULT_AI_PROXY_URL,
+      directKey: "",
+      scenarioId: "free",
+      history: [],
+      busy: false,
     },
     sequenceAbort: false,
     builtinItems: rawData.items.map((x) => Object.assign({}, x, { is_custom: false })),
@@ -280,6 +344,13 @@
     }
     if (["kinder", "elementary", "teen", "adult"].includes(prefs.level)) {
       state.level = prefs.level;
+    }
+    const aiCfg = readJson(STORAGE_KEYS.AI_CONFIG, {});
+    if (typeof aiCfg.proxyUrl === "string" && aiCfg.proxyUrl.trim()) {
+      state.ai.proxyUrl = aiCfg.proxyUrl.trim().replace(/\/+$/, "");
+    }
+    if (typeof aiCfg.directKey === "string") {
+      state.ai.directKey = aiCfg.directKey.trim();
     }
     state.basicsSubtab = state.direction === "ko_to_vi" ? "vi" : "ko";
   }
@@ -447,7 +518,7 @@
     document.documentElement.lang = state.direction === "ko_to_vi" ? "ko" : "vi";
     const idMap = [
       "appTitle", "appSubtitle", "labelStudied", "labelMastered", "labelDue", "badgeFree",
-      "tabLearn", "tabBasics", "tabDialogue", "tabSpeak", "tabQuiz", "tabReview",
+      "tabLearn", "tabBasics", "tabDialogue", "tabAiChat", "tabSpeak", "tabQuiz", "tabReview",
       "btnPlayNormal", "btnPlaySlow", "labelExample", "btnPlayExample", "btnNeedReview",
       "btnKnown", "labelQuickList", "btnBasicsVi", "btnBasicsKo", "labelViTonesTitle",
       "labelViTonesDesc", "btnPlayAllTones", "labelViSpecialTitle", "labelKoConsTitle",
@@ -459,10 +530,14 @@
       "btnDlgModeStudy", "btnDlgModeRoleplay", "btnRpStart", "rpTurnLabel",
       "rpMicText", "btnRpHintAudio", "btnRpSelfPass", "rpDoneTitle",
       "btnRpSwapRetry", "btnRpReplay",
+      "labelAiTitle", "labelAiAutoSpeak", "btnAiReset", "btnAiToggleSettings",
+      "labelAiSettingsDesc", "labelAiProxyUrl", "labelAiDirectKey",
+      "btnAiSaveSettings", "btnAiTestConn", "btnAiSend",
     ];
     idMap.forEach((id) => {
       if ($(id)) $(id).textContent = t(id);
     });
+    $("aiUserInput").placeholder = t("aiPlaceholder");
     $("btnRpHideCue").textContent = state.rp.hideCue ? t("btnRpShowCue") : t("btnRpHideCue");
     $("btnPrevCard").textContent = t("btnPrev");
     $("btnNextCard").textContent = t("btnNext");
@@ -1044,6 +1119,294 @@
     $("btnDlgPlayAll").classList.remove("hidden");
   }
 
+  // ==================== AI Free Chat (Cloudflare Proxy + Groq/Gemini BYOK) ====================
+  function updateAiConnStatus() {
+    const pill = $("aiConnStatus");
+    const proxy = (state.ai.proxyUrl || "").trim();
+    const key = (state.ai.directKey || "").trim();
+    if (proxy) {
+      pill.textContent = t("aiStatusProxy");
+      pill.classList.add("connected");
+    } else if (key.startsWith("gsk_")) {
+      pill.textContent = t("aiStatusDirectGroq");
+      pill.classList.add("connected");
+    } else if (key.startsWith("AIza")) {
+      pill.textContent = t("aiStatusDirectGemini");
+      pill.classList.add("connected");
+    } else {
+      pill.textContent = t("aiStatusUnset");
+      pill.classList.remove("connected");
+    }
+  }
+
+  function renderAiChatPanel() {
+    updateAiConnStatus();
+    $("inputAiProxyUrl").value = state.ai.proxyUrl || "";
+    $("inputAiDirectKey").value = state.ai.directKey || "";
+
+    const chips = $("aiScenarioChips");
+    chips.innerHTML = "";
+    AI_SCENARIOS.forEach((sc) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `cat-chip ${state.ai.scenarioId === sc.id ? "active" : ""}`;
+      btn.textContent = state.direction === "ko_to_vi" ? sc.ko : sc.vi;
+      btn.addEventListener("click", () => {
+        state.ai.scenarioId = sc.id;
+        state.ai.history = [];
+        renderAiChatPanel();
+      });
+      chips.appendChild(btn);
+    });
+
+    renderAiChatMessages();
+  }
+
+  function renderAiChatMessages() {
+    const stream = $("aiChatStream");
+    stream.innerHTML = "";
+
+    if (!state.ai.history.length) {
+      const row = document.createElement("div");
+      row.className = "chat-row speaker-a";
+      row.innerHTML = `
+        <div class="chat-speaker">🤖 AI</div>
+        <div class="chat-bubble">
+          <div class="chat-target">${t("aiWelcome")}</div>
+        </div>
+      `;
+      stream.appendChild(row);
+      return;
+    }
+
+    const targetLang = getTargetLang();
+    state.ai.history.forEach((msg) => {
+      const row = document.createElement("div");
+      if (msg.role === "user") {
+        row.className = "chat-row speaker-b";
+        row.innerHTML = `
+          <div class="chat-speaker">🙋</div>
+          <div class="chat-bubble"><div class="chat-target"></div></div>
+        `;
+        row.querySelector(".chat-target").textContent = msg.content;
+      } else {
+        row.className = "chat-row speaker-a";
+        const parsed = msg.parsed || { reply_target: msg.content, reply_pron: "", reply_translation: "", feedback: "" };
+        row.innerHTML = `
+          <div class="chat-speaker">🤖 AI</div>
+          <div class="chat-bubble">
+            <div class="chat-target"></div>
+            ${parsed.reply_pron ? '<div class="chat-pron"></div>' : ""}
+            ${parsed.reply_translation ? '<div class="chat-source"></div>' : ""}
+            ${parsed.feedback ? '<div class="ai-feedback-note"></div>' : ""}
+            <div class="chat-actions">
+              <button type="button" class="btn btn-mini btn-ai-play">${t("dlgPlayLine")}</button>
+              <button type="button" class="btn btn-mini btn-ai-slow">${t("dlgSlowLine")}</button>
+            </div>
+          </div>
+        `;
+        row.querySelector(".chat-target").textContent = parsed.reply_target;
+        if (parsed.reply_pron) row.querySelector(".chat-pron").textContent = parsed.reply_pron;
+        if (parsed.reply_translation) row.querySelector(".chat-source").textContent = parsed.reply_translation;
+        if (parsed.feedback) row.querySelector(".ai-feedback-note").textContent = `💡 ${parsed.feedback}`;
+        row.querySelector(".btn-ai-play").addEventListener("click", () =>
+          speakViaBrowserTTS(parsed.reply_target, targetLang, false)
+        );
+        row.querySelector(".btn-ai-slow").addEventListener("click", () =>
+          speakViaBrowserTTS(parsed.reply_target, targetLang, true)
+        );
+      }
+      stream.appendChild(row);
+    });
+
+    if (state.ai.busy) {
+      const loading = document.createElement("div");
+      loading.className = "chat-row speaker-a";
+      loading.innerHTML = `<div class="chat-bubble"><span class="subtitle">${t("aiThinking")}</span></div>`;
+      stream.appendChild(loading);
+    }
+
+    stream.scrollTop = stream.scrollHeight;
+  }
+
+  function parseClientTutorJson(raw) {
+    let cleaned = String(raw || "").trim();
+    cleaned = cleaned.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+    cleaned = cleaned.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+    const s = cleaned.indexOf("{");
+    const e = cleaned.lastIndexOf("}");
+    if (s !== -1 && e > s) {
+      try {
+        const obj = JSON.parse(cleaned.slice(s, e + 1));
+        if (obj && obj.reply_target) return obj;
+      } catch (_err) {
+        // Fallback below
+      }
+    }
+    return { reply_target: cleaned, reply_pron: "", reply_translation: "", feedback: "" };
+  }
+
+  function buildClientSystemPrompt(scenarioPrompt) {
+    if (state.direction === "ko_to_vi") {
+      return `You are a friendly native Vietnamese conversation partner from Hanoi (Northern standard: cốc, bát, quả, lạc, lợn, điều hòa, Vâng ạ). Level: ${state.level}. Scenario: ${scenarioPrompt}. Reply ONLY with valid JSON: {"reply_target":"1-2 short Hanoi Vietnamese sentences","reply_pron":"Korean pronunciation hint","reply_translation":"Korean translation","feedback":"1 short Korean coaching tip"}`;
+    }
+    return `You are a friendly native Korean conversation partner from Seoul. Level: ${state.level}. Scenario: ${scenarioPrompt}. Reply ONLY with valid JSON: {"reply_target":"1-2 short Seoul Korean sentences","reply_pron":"Romanization","reply_translation":"Northern Vietnamese translation","feedback":"1 short Vietnamese coaching tip"}`;
+  }
+
+  async function requestAiReply(messagesPayload, scenarioPrompt) {
+    const proxy = (state.ai.proxyUrl || "").trim().replace(/\/+$/, "");
+    const key = (state.ai.directKey || "").trim();
+
+    if (proxy) {
+      const resp = await fetch(proxy, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          direction: state.direction,
+          level: state.level,
+          scenario: scenarioPrompt,
+          messages: messagesPayload,
+        }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (resp.status === 429 || data.error === "DAILY_QUOTA_REACHED") {
+        throw new Error("DAILY_QUOTA_REACHED");
+      }
+      if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+      return data;
+    }
+
+    if (key.startsWith("gsk_")) {
+      const resp = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "llama-3.3-70b-versatile",
+          temperature: 0.6,
+          max_tokens: 450,
+          messages: [{ role: "system", content: buildClientSystemPrompt(scenarioPrompt) }].concat(messagesPayload),
+        }),
+      });
+      if (resp.status === 429) throw new Error("DAILY_QUOTA_REACHED");
+      if (!resp.ok) throw new Error(`Groq HTTP ${resp.status}`);
+      const data = await resp.json();
+      return parseClientTutorJson(data?.choices?.[0]?.message?.content || "");
+    }
+
+    if (key.startsWith("AIza")) {
+      const contents = messagesPayload.map((m) => ({
+        role: m.role === "assistant" ? "model" : "user",
+        parts: [{ text: m.content }],
+      }));
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: buildClientSystemPrompt(scenarioPrompt) }] },
+            contents,
+            generationConfig: { temperature: 0.6, maxOutputTokens: 450, responseMimeType: "application/json" },
+          }),
+        }
+      );
+      if (resp.status === 429) throw new Error("DAILY_QUOTA_REACHED");
+      if (!resp.ok) throw new Error(`Gemini HTTP ${resp.status}`);
+      const data = await resp.json();
+      return parseClientTutorJson(data?.candidates?.[0]?.content?.parts?.[0]?.text || "");
+    }
+
+    throw new Error("NO_AI_CONFIG");
+  }
+
+  async function sendAiMessage(userText) {
+    const clean = (userText || "").trim();
+    if (!clean || state.ai.busy) return;
+
+    if (!state.ai.proxyUrl && !state.ai.directKey) {
+      $("aiSettingsBox").classList.remove("hidden");
+      $("aiSettingsMsg").textContent = t("aiNeedConfig");
+      return;
+    }
+
+    state.ai.history.push({ role: "user", content: clean });
+    state.ai.busy = true;
+    renderAiChatMessages();
+
+    const sc = AI_SCENARIOS.find((s) => s.id === state.ai.scenarioId) || AI_SCENARIOS[0];
+    const payload = state.ai.history.slice(-10).map((m) => ({ role: m.role, content: m.content }));
+
+    try {
+      const reply = await requestAiReply(payload, sc.prompt);
+      state.ai.history.push({
+        role: "assistant",
+        content: reply.reply_target || "",
+        parsed: reply,
+      });
+      if ($("chkAiAutoSpeak").checked && reply.reply_target) {
+        speakViaBrowserTTS(reply.reply_target, getTargetLang(), false);
+      }
+    } catch (err) {
+      const errMsg = err.message === "DAILY_QUOTA_REACHED" ? t("aiQuotaErr") : `⚠️ ${err.message}`;
+      state.ai.history.push({
+        role: "assistant",
+        content: errMsg,
+        parsed: { reply_target: errMsg, reply_pron: "", reply_translation: "", feedback: "" },
+      });
+    } finally {
+      state.ai.busy = false;
+      renderAiChatMessages();
+    }
+  }
+
+  async function testAiConnection() {
+    const proxy = $("inputAiProxyUrl").value.trim().replace(/\/+$/, "");
+    const key = $("inputAiDirectKey").value.trim();
+    $("aiSettingsMsg").textContent = "⏳ 확인 중...";
+    try {
+      if (proxy) {
+        const r = await fetch(`${proxy}/health`);
+        const j = await r.json();
+        if (r.ok && j.status === "ok") {
+          $("aiSettingsMsg").textContent = `✅ 연결 성공! (Groq: ${j.groq_configured ? "ON" : "OFF"}, Gemini: ${j.gemini_configured ? "ON" : "OFF"})`;
+          return;
+        }
+        throw new Error(`HTTP ${r.status}`);
+      }
+      if (key.startsWith("gsk_") || key.startsWith("AIza")) {
+        $("aiSettingsMsg").textContent = "✅ 개인 키 형식 정상! 저장 후 바로 대화해 보세요.";
+        return;
+      }
+      $("aiSettingsMsg").textContent = "⚠️ URL 또는 Groq(gsk_...)/Gemini(AIza...) 키를 입력해 주세요.";
+    } catch (e) {
+      $("aiSettingsMsg").textContent = `❌ 연결 실패: ${e.message}`;
+    }
+  }
+
+  function startAiMicInput() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      $("aiSettingsMsg").textContent = t("micUnsupported");
+      return;
+    }
+    const rec = new SpeechRec();
+    rec.lang = getTargetLang() === "vi" ? "vi-VN" : "ko-KR";
+    rec.interimResults = false;
+    $("btnAiMic").classList.add("listening");
+    rec.onresult = (e) => {
+      const spoken = e.results[0][0].transcript;
+      $("aiUserInput").value = spoken;
+      sendAiMessage(spoken);
+    };
+    rec.onend = () => $("btnAiMic").classList.remove("listening");
+    rec.onerror = () => $("btnAiMic").classList.remove("listening");
+    try {
+      rec.start();
+    } catch (_e) {
+      $("btnAiMic").classList.remove("listening");
+    }
+  }
+
   // ==================== Review & Custom ====================
   function renderDueList(stats) {
     const container = $("dueList");
@@ -1111,6 +1474,7 @@
     applyFilters();
     renderBasics();
     renderDialogues();
+    renderAiChatPanel();
     renderDueList(stats);
   }
 
@@ -1135,6 +1499,7 @@
       learn: "panelLearn",
       basics: "panelBasics",
       dialogue: "panelDialogue",
+      aichat: "panelAiChat",
       speak: "panelSpeak",
       quiz: "panelQuiz",
       review: "panelReview",
@@ -1408,6 +1773,33 @@
       if (!line) return;
       const targetText = state.direction === "ko_to_vi" ? line.vi : line.ko;
       playMp3ById(line.id, getTargetLang(), targetText, false);
+    });
+
+    // AI Free Chat events
+    $("btnAiToggleSettings").addEventListener("click", () => {
+      $("aiSettingsBox").classList.toggle("hidden");
+    });
+    $("btnAiSaveSettings").addEventListener("click", () => {
+      state.ai.proxyUrl = $("inputAiProxyUrl").value.trim().replace(/\/+$/, "");
+      state.ai.directKey = $("inputAiDirectKey").value.trim();
+      writeJson(STORAGE_KEYS.AI_CONFIG, {
+        proxyUrl: state.ai.proxyUrl,
+        directKey: state.ai.directKey,
+      });
+      updateAiConnStatus();
+      $("aiSettingsMsg").textContent = t("aiSavedMsg");
+    });
+    $("btnAiTestConn").addEventListener("click", testAiConnection);
+    $("btnAiReset").addEventListener("click", () => {
+      state.ai.history = [];
+      renderAiChatMessages();
+    });
+    $("btnAiMic").addEventListener("click", startAiMicInput);
+    $("aiChatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = $("aiUserInput").value;
+      $("aiUserInput").value = "";
+      sendAiMessage(val);
     });
 
     const playCurrent = (slow) => {
