@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=4.1" />
+  <link rel="stylesheet" href="./styles.css?v=4.2" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -49,7 +49,17 @@
         <span id="labelDue">복습 필요</span>
         <strong id="statDue">0</strong>
       </div>
-      <div class="free-pill" id="badgeFree">💰 0원 · 500개 + 기초 + 실전대화</div>
+      <div class="free-pill" id="badgeFree">💰 0원 · 1,000개 + 기초 + 실전대화</div>
+      <div class="speed-pill" role="group" aria-label="Audio Playback Speed">
+        <span id="labelAudioSpeed" class="speed-label">🔊 속도</span>
+        <div class="speed-btns" id="speedBtns">
+          <button type="button" class="speed-btn" data-rate="0.6">0.6x</button>
+          <button type="button" class="speed-btn" data-rate="0.75">0.75x</button>
+          <button type="button" class="speed-btn active" data-rate="0.85">0.85x</button>
+          <button type="button" class="speed-btn" data-rate="1.0">1.0x</button>
+          <button type="button" class="speed-btn" data-rate="1.15">1.15x</button>
+        </div>
+      </div>
     </section>
 
     <!-- 연령/단계 선택 -->
@@ -449,6 +459,6 @@
 
   <audio id="audioPlayer" playsinline preload="none"></audio>
   <script src="./data.js?v=4.0"></script>
-  <script src="./app.js?v=4.1"></script>
+  <script src="./app.js?v=4.2"></script>
 </body>
 </html>

@@ -247,6 +247,7 @@
       labelStudied: "학습 완료",
       labelMastered: "완전 익힘",
       labelDue: "복습 필요",
+      labelAudioSpeed: "🔊 속도",
       badgeFree: "💰 0원 · 1,000개 + 32개 역할극",
       tabLearn: "📖 배우기",
       tabBasics: "🔤 한글·성조",
@@ -368,6 +369,7 @@
       labelStudied: "Đã học",
       labelMastered: "Đã thuộc",
       labelDue: "Cần ôn tập",
+      labelAudioSpeed: "🔊 Tốc độ",
       badgeFree: "💰 0đ · 1.000 câu + 32 nhập vai",
       tabLearn: "📖 Học bài",
       tabBasics: "🔤 Hangul & Thanh",
@@ -530,6 +532,7 @@
       voiceCancelled: false,
     },
     sequenceAbort: false,
+    playbackRate: 0.85,
     builtinItems: rawData.items.map((x) => Object.assign({}, x, { is_custom: false })),
     customItems: [],
     progressMap: {},
@@ -586,6 +589,9 @@
     if (["kinder", "elementary", "teen", "adult"].includes(prefs.level)) {
       state.level = prefs.level;
     }
+    if (typeof prefs.playbackRate === "number" && prefs.playbackRate >= 0.5 && prefs.playbackRate <= 1.3) {
+      state.playbackRate = prefs.playbackRate;
+    }
     const aiCfg = readJson(STORAGE_KEYS.AI_CONFIG, {});
     if (typeof aiCfg.proxyUrl === "string" && aiCfg.proxyUrl.trim()) {
       state.ai.proxyUrl = aiCfg.proxyUrl.trim().replace(/\/+$/, "");
@@ -600,6 +606,19 @@
     writeJson(STORAGE_KEYS.PREFS, {
       direction: state.direction,
       level: state.level,
+      playbackRate: state.playbackRate,
+    });
+  }
+
+  function getEffectiveRate(slow = false) {
+    const base = state.playbackRate || 0.85;
+    return slow ? Math.max(0.5, Number((base * 0.78).toFixed(2))) : base;
+  }
+
+  function renderSpeedButtons() {
+    document.querySelectorAll("#speedBtns .speed-btn").forEach((btn) => {
+      const rate = parseFloat(btn.dataset.rate);
+      btn.classList.toggle("active", Math.abs(rate - state.playbackRate) < 0.01);
     });
   }
 
@@ -674,7 +693,7 @@
     utter.lang = lang === "vi" ? "vi-VN" : "ko-KR";
     const best = pickBestVoice(lang);
     if (best) utter.voice = best;
-    utter.rate = slow ? 0.75 : 1.02;
+    utter.rate = getEffectiveRate(slow);
     window.speechSynthesis.speak(utter);
   }
 
@@ -700,14 +719,24 @@
       };
       const safetyTimer = setTimeout(() => done(false), 12000);
       try {
+        const rate = getEffectiveRate(slow);
         audioPlayer.pause();
+        audioPlayer.preservesPitch = true;
+        audioPlayer.webkitPreservesPitch = true;
+        audioPlayer.defaultPlaybackRate = rate;
+        audioPlayer.onloadedmetadata = () => {
+          audioPlayer.playbackRate = rate;
+        };
+        audioPlayer.onplay = () => {
+          audioPlayer.playbackRate = rate;
+        };
         audioPlayer.onended = () => done(true);
         audioPlayer.onerror = () => {
           speakViaBrowserTTS(fallbackText, lang, slow);
           done(false);
         };
         audioPlayer.src = mp3Url;
-        audioPlayer.playbackRate = slow ? 0.72 : 1.0;
+        audioPlayer.playbackRate = rate;
         const p = audioPlayer.play();
         if (p && typeof p.catch === "function") {
           p.catch(() => {
@@ -789,7 +818,7 @@
   function applyStaticLabels() {
     document.documentElement.lang = state.direction === "ko_to_vi" ? "ko" : "vi";
     const idMap = [
-      "appTitle", "appSubtitle", "labelStudied", "labelMastered", "labelDue", "badgeFree",
+      "appTitle", "appSubtitle", "labelStudied", "labelMastered", "labelDue", "labelAudioSpeed", "badgeFree",
       "tabLearn", "tabBasics", "tabDialogue", "tabAiChat", "tabSpeak", "tabQuiz", "tabReview",
       "btnPlayNormal", "btnPlaySlow", "labelExample", "btnPlayExample", "btnNeedReview",
       "btnKnown", "labelQuickList", "btnBasicsVi", "btnBasicsKo", "labelViTonesTitle",
@@ -2392,6 +2421,20 @@
 
     $("dirKoToVi").addEventListener("click", () => switchDir("ko_to_vi"));
     $("dirViToKo").addEventListener("click", () => switchDir("vi_to_ko"));
+
+    document.querySelectorAll("#speedBtns .speed-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const rate = parseFloat(btn.dataset.rate);
+        if (!Number.isFinite(rate)) return;
+        state.playbackRate = rate;
+        savePrefs();
+        renderSpeedButtons();
+        if (!audioPlayer.paused) {
+          audioPlayer.playbackRate = rate;
+        }
+      });
+    });
+    renderSpeedButtons();
 
     document.querySelectorAll(".mode-tab").forEach((tab) => {
       tab.addEventListener("click", () => switchMode(tab.dataset.mode));
