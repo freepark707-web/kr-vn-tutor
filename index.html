@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=5.1" />
+  <link rel="stylesheet" href="./styles.css?v=6.0" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -259,28 +259,32 @@
         </div>
       </section>
 
-      <!-- 4. 🤖 AI 1:1 자유 회화 모드 (Cloudflare 무료 프록시 + Groq/Gemini BYOK) -->
+      <!-- 4. 📹 Praktika 스타일 AI 영상통화 & 1:1 자유 회화 (무키 0원 기본 + Groq 고속 자동 가속) -->
       <section id="panelAiChat" class="panel">
         <div class="subcard ai-card">
           <div class="ai-topbar">
             <div>
-              <h3 id="labelAiTitle" style="margin:0;">🤖 AI 하노이/서울 1:1 자유 회화 선생님</h3>
-              <span id="aiConnStatus" class="ai-status-pill">🟡 연결 설정 필요</span>
+              <h3 id="labelAiTitle" style="margin:0;">📹 AI 원어민 영상통화 선생님</h3>
+              <span id="aiConnStatus" class="ai-status-pill connected">🟢 무료 AI 바로 연결됨 (키 불필요)</span>
             </div>
             <div class="ai-top-actions">
+              <div class="ai-view-switch" role="group" aria-label="AI View Mode">
+                <button id="btnAiViewVideo" class="btn btn-mini active" type="button">📹 영상통화</button>
+                <button id="btnAiViewChat" class="btn btn-mini" type="button">💬 채팅 보기</button>
+              </div>
               <label class="ai-auto-speak">
                 <input id="chkAiAutoSpeak" type="checkbox" checked />
                 <span id="labelAiAutoSpeak">🔊 자동 읽기</span>
               </label>
-              <button id="btnAiReset" class="btn btn-mini" type="button">🔄 새 대화</button>
-              <button id="btnAiToggleSettings" class="btn btn-mini" type="button">⚙️ 서버/키 설정</button>
+              <button id="btnAiReset" class="btn btn-mini" type="button">🔄 새 통화</button>
+              <button id="btnAiToggleSettings" class="btn btn-mini hidden" type="button">⚙️ 서버/키 설정</button>
             </div>
           </div>
 
-          <!-- 접이식 서버/키 설정 -->
+          <!-- 접이식 서버/키 설정 (선택: Groq 고속 가속 / Cloudflare 중계) -->
           <div id="aiSettingsBox" class="ai-settings-box hidden">
             <p id="labelAiSettingsDesc" class="subtitle" style="margin-top:0;">
-              Cloudflare 무료 공용 서버 주소를 넣으면 지인 누구나 키 없이 바로 대화할 수 있고, 개인 무료 키(Groq/Gemini)를 직접 입력할 수도 있습니다. (본인 기기에만 저장)
+              키 없이도 무료 공용 AI로 바로 통화됩니다! 더 빠른 1초 응답을 원하시면 개인 무료 키(Groq/Gemini)나 Cloudflare 서버 주소를 입력하세요. (본인 기기에만 저장)
             </p>
             <div class="ai-settings-grid">
               <label>
@@ -301,47 +305,218 @@
           </div>
 
           <!-- 상황 선택 칩 -->
-          <div id="aiScenarioChips" class="category-chips" style="margin: 12px 0;"></div>
+          <div id="aiScenarioChips" class="category-chips" style="margin: 10px 0;"></div>
 
-          <!-- 채팅 로그 -->
-          <div id="aiChatStream" class="chat-stream ai-chat-stream"></div>
+          <!-- ====== PRAKTIKA 영상통화 스테이지 ====== -->
+          <div id="vcStage" class="vc-stage state-idle">
+            <!-- 상단 라이브 바 + 튜터 정보 + 미션 뱃지 -->
+            <div class="vc-hud-top">
+              <div class="vc-tutor-pill">
+                <span class="vc-live-dot"></span>
+                <span id="vcTutorName">🇻🇳 하노이 란(Lan) 선생님</span>
+                <span id="vcCallTimer" class="vc-timer">00:00</span>
+              </div>
+              <button id="btnVcMissions" class="vc-mission-pill" type="button">
+                🎯 <span id="vcMissionCount">0/3</span>
+              </button>
+            </div>
 
-          <!-- 원탭 추천 답변 칩 (초보자 말문 트기) -->
-          <div id="aiSuggestionsWrap" class="ai-suggestions-wrap hidden">
-            <div id="labelAiSuggestions" class="ai-suggestions-label">💬 이렇게 답해 보세요 (🔊 듣기 · 탭하면 즉시 전송)</div>
-            <div id="aiSuggestionsBar" class="ai-suggestions-bar"></div>
-          </div>
+            <!-- 3단계 실전 미션 패널 -->
+            <div id="vcMissionDrawer" class="vc-mission-drawer">
+              <div id="vcMissionList" class="vc-mission-list"></div>
+            </div>
 
-          <!-- 스픽(Speak) 스타일 원탭 초고속 음성 대화 바 -->
-          <div class="ai-voice-dock">
-            <div class="ai-voice-lang-row">
-              <span id="labelAiMicLang" class="ai-voice-lang-label">🎤 내가 말할 언어:</span>
-              <div class="ai-voice-lang-btns" role="group" aria-label="Voice Input Language">
-                <button id="btnAiMicLangVi" type="button" class="speed-btn active" data-mic-lang="vi">🇻🇳 베트남어</button>
-                <button id="btnAiMicLangKo" type="button" class="speed-btn" data-mic-lang="ko">🇰🇷 한국어</button>
+            <!-- 중앙 살아 움직이는 튜터 아바타 -->
+            <div class="vc-avatar-arena">
+              <div class="vc-halo vc-halo-1"></div>
+              <div class="vc-halo vc-halo-2"></div>
+              <div id="vcAvatarBox" class="vc-avatar-box" role="img" aria-label="AI Tutor Avatar">
+                <svg class="vc-avatar-svg" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="vcBgGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#38bdf8" />
+                      <stop offset="100%" stop-color="#6366f1" />
+                    </linearGradient>
+                    <linearGradient id="vcShirtGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop id="vcShirtStop1" offset="0%" stop-color="#f43f5e" />
+                      <stop id="vcShirtStop2" offset="100%" stop-color="#be123c" />
+                    </linearGradient>
+                    <linearGradient id="vcHairGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#1e1b4b" />
+                      <stop offset="100%" stop-color="#0f172a" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="120" cy="120" r="116" fill="url(#vcBgGrad)" opacity="0.22" />
+                  <!-- Back hair -->
+                  <path d="M58 106 C52 152 56 196 72 222 L168 222 C184 196 188 152 182 106 C178 58 156 36 120 36 C84 36 62 58 58 106 Z" fill="url(#vcHairGrad)" />
+                  <!-- Shoulders / Ao Dai or Modern Collar -->
+                  <path d="M44 236 C50 184 80 168 120 168 C160 168 190 184 196 236 Z" fill="url(#vcShirtGrad)" />
+                  <path d="M104 166 L120 184 L136 166 Z" fill="#fef3c7" opacity="0.9" />
+                  <!-- Neck -->
+                  <rect x="107" y="144" width="26" height="30" rx="12" fill="#f7cfb4" />
+                  <path d="M107 154 Q120 163 133 154 L133 147 L107 147 Z" fill="#eab393" opacity="0.55" />
+                  <!-- Head group (tilts & breathes) -->
+                  <g class="vc-head-group">
+                    <!-- Ears -->
+                    <ellipse cx="70" cy="114" rx="9" ry="13" fill="#f5c6a5" />
+                    <ellipse cx="170" cy="114" rx="9" ry="13" fill="#f5c6a5" />
+                    <circle cx="70" cy="125" r="3.5" fill="#fde047" />
+                    <circle cx="170" cy="125" r="3.5" fill="#fde047" />
+                    <!-- Face -->
+                    <path d="M72 100 C72 64 92 50 120 50 C148 50 168 64 168 100 C168 136 147 158 120 158 C93 158 72 136 72 100 Z" fill="#fde0c8" />
+                    <!-- Soft blush -->
+                    <ellipse cx="89" cy="122" rx="11" ry="6" fill="#fda4af" opacity="0.45" />
+                    <ellipse cx="151" cy="122" rx="11" ry="6" fill="#fda4af" opacity="0.45" />
+                    <!-- Eyebrows -->
+                    <path class="vc-brow" d="M87 95 Q98 89 109 94" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round" fill="none" />
+                    <path class="vc-brow" d="M131 94 Q142 89 153 95" stroke="#1e293b" stroke-width="3.2" stroke-linecap="round" fill="none" />
+                    <!-- Eyes (animated blink) -->
+                    <g class="vc-eyes">
+                      <ellipse cx="98" cy="108" rx="7.5" ry="8.5" fill="#0f172a" />
+                      <circle cx="95.5" cy="105" r="2.6" fill="#ffffff" />
+                      <ellipse cx="142" cy="108" rx="7.5" ry="8.5" fill="#0f172a" />
+                      <circle cx="139.5" cy="105" r="2.6" fill="#ffffff" />
+                    </g>
+                    <!-- Cute nose -->
+                    <path d="M120 112 Q117 121 122 123" stroke="#d49a76" stroke-width="2.4" stroke-linecap="round" fill="none" />
+                    <!-- Mouth (idle smile vs speaking lip-sync) -->
+                    <path class="vc-mouth-idle" d="M106 134 Q120 145 134 134" stroke="#be123c" stroke-width="3.4" stroke-linecap="round" fill="none" />
+                    <ellipse class="vc-mouth-talk" cx="120" cy="137" rx="11" ry="7" fill="#9f1239" />
+                    <ellipse class="vc-mouth-tongue" cx="120" cy="141" rx="6" ry="3" fill="#fb7185" />
+                    <!-- Front bangs -->
+                    <path d="M68 98 C72 56 96 42 124 44 C154 46 172 62 172 98 C164 76 148 64 130 62 C112 68 90 74 68 98 Z" fill="url(#vcHairGrad)" />
+                    <path d="M84 58 Q104 72 118 60" stroke="#334155" stroke-width="2" fill="none" opacity="0.5" />
+                  </g>
+                </svg>
+              </div>
+              <div id="vcStatusBadge" class="vc-status-badge">💬 대화를 시작해 보세요!</div>
+              <div id="vcWaveBars" class="vc-wave-bars">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
               </div>
             </div>
-            <div id="aiVoiceLiveText" class="ai-voice-live hidden"></div>
-            <div class="ai-voice-btn-row">
-              <button id="btnAiVoiceHero" class="btn ai-voice-hero" type="button">
-                <span id="aiVoiceHeroIcon">🎙️</span>
-                <span id="aiVoiceHeroText">탭해서 말하기 (말 끝나면 한 번 더 탭 → 즉시 전송!)</span>
-              </button>
-              <button id="btnAiVoiceCancel" class="btn btn-mini ai-voice-cancel hidden" type="button">✕ 취소</button>
+
+            <!-- 실시간 영상통화 자막 카드 -->
+            <div id="vcSubtitleCard" class="vc-subtitle-card">
+              <div class="vc-sub-header">
+                <span id="vcSubSpeaker" class="vc-sub-speaker">🤖 란 선생님</span>
+                <span id="vcSubSpeed" class="vc-sub-speed"></span>
+              </div>
+              <div id="vcSubTarget" class="vc-sub-target"></div>
+              <div id="vcSubPron" class="vc-sub-pron"></div>
+              <div id="vcSubTrans" class="vc-sub-trans"></div>
+              <div id="vcSubCorrection" class="vc-sub-correction hidden">
+                <div class="vc-corr-row">
+                  <span id="vcSubCorrText"></span>
+                  <button id="btnVcPlayCorr" class="vc-mini-icon-btn" type="button" title="교정 발음 듣기">🔊</button>
+                </div>
+                <div id="vcSubCorrTip" class="vc-corr-tip"></div>
+              </div>
+            </div>
+
+            <!-- 내 방금 말한 내용 / 실시간 인식 자막 -->
+            <div id="vcUserLivePill" class="vc-user-live hidden"></div>
+
+            <!-- 힌트 추천 답변 드로어 (영상통화 중 막힐 때) -->
+            <div id="vcHintDrawer" class="vc-hint-drawer hidden">
+              <div id="vcHintList" class="vc-hint-list"></div>
+            </div>
+
+            <!-- 하단 FaceTime/Praktika 스타일 영상통화 컨트롤 바 -->
+            <div class="vc-control-dock">
+              <div class="vc-control-top">
+                <label class="vc-handsfree-toggle">
+                  <input id="chkVcHandsFree" type="checkbox" checked />
+                  <span id="labelVcHandsFree">🔄 자동 이어듣기</span>
+                </label>
+                <div class="ai-voice-lang-btns" role="group" aria-label="Voice Input Language">
+                  <button id="btnAiMicLangVi" type="button" class="vc-lang-btn active" data-mic-lang="vi">🇻🇳 베트남어</button>
+                  <button id="btnAiMicLangKo" type="button" class="vc-lang-btn" data-mic-lang="ko">🇰🇷 한국어</button>
+                </div>
+              </div>
+
+              <div class="vc-call-buttons">
+                <button id="btnVcToggleSub" class="vc-round-btn active" type="button" title="자막 켜기/끄기">
+                  <span>💬</span>
+                  <small id="lblVcSub">자막</small>
+                </button>
+                <button id="btnVcToggleHint" class="vc-round-btn" type="button" title="추천 답변 힌트">
+                  <span>💡</span>
+                  <small id="lblVcHint">힌트</small>
+                </button>
+                <button id="btnVcMicMain" class="vc-hero-mic" type="button" title="말하기 / 즉시 전송">
+                  <span id="vcMicIcon">🎙️</span>
+                  <small id="vcMicLabel">말하기</small>
+                </button>
+                <button id="btnVcReplay" class="vc-round-btn" type="button" title="방금 대사 다시 듣기">
+                  <span>🔁</span>
+                  <small id="lblVcReplay">다시듣기</small>
+                </button>
+                <button id="btnVcEndCall" class="vc-round-btn vc-end-btn" type="button" title="통화 종료 및 성적표 보기">
+                  <span>📞</span>
+                  <small id="lblVcEnd">종료</small>
+                </button>
+              </div>
+              <button id="btnVcCancelVoice" class="vc-cancel-pill hidden" type="button">✕ 녹음 취소</button>
+            </div>
+
+            <!-- 통화 종료 후 Praktika 성적표 & 교정 노트 오버레이 -->
+            <div id="vcReportOverlay" class="vc-report-overlay hidden">
+              <div class="vc-report-card">
+                <div class="vc-report-head">
+                  <h4 id="vcReportTitle" style="margin:0;">📊 오늘의 영상통화 성적표</h4>
+                  <button id="btnVcCloseReport" class="btn btn-mini" type="button">✕</button>
+                </div>
+                <div class="vc-report-score-row">
+                  <div id="vcReportScore" class="vc-report-score">90점</div>
+                  <div class="vc-report-metrics">
+                    <div id="vcReportSummary" class="vc-report-summary"></div>
+                    <div id="vcReportComment" class="subtitle" style="margin:4px 0 0;"></div>
+                  </div>
+                </div>
+                <div id="vcReportCorrections" class="vc-report-corrections"></div>
+                <div class="vc-report-actions">
+                  <button id="btnVcCallAgain" class="btn btn-primary" type="button">📞 다시 통화하기</button>
+                  <button id="btnVcOpenChatLog" class="btn btn-soft" type="button">💬 전체 대화 보기</button>
+                </div>
+              </div>
             </div>
           </div>
 
-          <!-- 직접 타이핑 입력 영역 -->
-          <form id="aiChatForm" class="ai-input-bar">
-            <input
-              id="aiUserInput"
-              class="ai-text-input"
-              type="text"
-              autocomplete="off"
-              placeholder="직접 입력하거나 위 음성 버튼을 눌러 말해보세요..."
-            />
-            <button id="btnAiSend" class="btn btn-primary" type="submit">전송</button>
-          </form>
+          <!-- ====== 기존 텍스트/채팅 보기 모드 (전환 가능) ====== -->
+          <div id="aiChatViewWrap" class="hidden">
+            <!-- 채팅 로그 -->
+            <div id="aiChatStream" class="chat-stream ai-chat-stream"></div>
+
+            <!-- 원탭 추천 답변 칩 -->
+            <div id="aiSuggestionsWrap" class="ai-suggestions-wrap hidden">
+              <div id="labelAiSuggestions" class="ai-suggestions-label">💬 이렇게 답해 보세요 (🔊 듣기 · 탭하면 즉시 전송)</div>
+              <div id="aiSuggestionsBar" class="ai-suggestions-bar"></div>
+            </div>
+
+            <!-- 스픽(Speak) 스타일 원탭 초고속 음성 대화 바 -->
+            <div class="ai-voice-dock">
+              <div id="aiVoiceLiveText" class="ai-voice-live hidden"></div>
+              <div class="ai-voice-btn-row">
+                <button id="btnAiVoiceHero" class="btn ai-voice-hero" type="button">
+                  <span id="aiVoiceHeroIcon">🎙️</span>
+                  <span id="aiVoiceHeroText">탭해서 말하기 (말 끝나면 한 번 더 탭 → 즉시 전송!)</span>
+                </button>
+                <button id="btnAiVoiceCancel" class="btn btn-mini ai-voice-cancel hidden" type="button">✕ 취소</button>
+              </div>
+            </div>
+
+            <!-- 직접 타이핑 입력 영역 -->
+            <form id="aiChatForm" class="ai-input-bar">
+              <input
+                id="aiUserInput"
+                class="ai-text-input"
+                type="text"
+                autocomplete="off"
+                placeholder="직접 입력하거나 위 음성 버튼을 눌러 말해보세요..."
+              />
+              <button id="btnAiSend" class="btn btn-primary" type="submit">전송</button>
+            </form>
+          </div>
         </div>
       </section>
 
@@ -467,6 +642,6 @@
 
   <audio id="audioPlayer" playsinline preload="none"></audio>
   <script src="./data.js?v=5.0"></script>
-  <script src="./app.js?v=5.2"></script>
+  <script src="./app.js?v=6.0"></script>
 </body>
 </html>

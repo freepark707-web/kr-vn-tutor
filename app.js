@@ -238,6 +238,41 @@
     },
   ];
 
+  const SCENARIO_MISSIONS = {
+    free: {
+      ko_to_vi: ["인사하고 안부 묻기", "오늘 기분이나 일정 말하기", "자연스럽게 대화 이어가기"],
+      vi_to_ko: ["Chào hỏi và hỏi thăm sức khỏe", "Nói về tâm trạng hoặc kế hoạch hôm nay", "Duy trì cuộc trò chuyện tự nhiên"],
+    },
+    cafe: {
+      ko_to_vi: ["커피나 음료 주문하기", "당도/얼음 등 요청 말하기", "가격 묻고 감사 인사하기"],
+      vi_to_ko: ["Gọi cà phê hoặc đồ uống", "Yêu cầu ít ngọt / đá / mang đi", "Hỏi giá và cảm ơn"],
+    },
+    restaurant: {
+      ko_to_vi: ["쌀국수나 분짜 주문하기", "빼거나 추가할 재료 말하기", "맛 표현하고 계산 요청하기"],
+      vi_to_ko: ["Gọi món ăn chính", "Yêu cầu ít cay hoặc thêm nước", "Khen ngon và yêu cầu tính tiền"],
+    },
+    factory: {
+      ko_to_vi: ["불량률·품질 현황 묻기", "납기 일정 확인하기", "원인 분석 및 보고 지시하기"],
+      vi_to_ko: ["Hỏi nguyên nhân hàng lỗi", "Xác nhận tiến độ giao hàng", "Nhắc nhở quy định an toàn / báo cáo"],
+    },
+    hospital: {
+      ko_to_vi: ["아픈 부위·증상 설명하기", "증상 시작 시기 말하기", "약 복용법 물어보기"],
+      vi_to_ko: ["Mô tả triệu chứng bị đau", "Nói rõ thời gian bắt đầu đau", "Hỏi cách uống thuốc"],
+    },
+    taxi: {
+      ko_to_vi: ["목적지 또렷하게 말하기", "소요 시간이나 요금 묻기", "에어컨·하차 위치 요청하기"],
+      vi_to_ko: ["Nói rõ điểm đến", "Hỏi thời gian hoặc giá cước", "Yêu cầu dừng xe và thanh toán"],
+    },
+    shopping: {
+      ko_to_vi: ["물건 가격 물어보기", "다른 색이나 사이즈 묻기", "조금 깎아달라고 흥정하기"],
+      vi_to_ko: ["Hỏi giá món đồ", "Hỏi màu sắc hoặc cỡ khác", "Thử đồ hoặc nhờ gói hàng"],
+    },
+    kids: {
+      ko_to_vi: ["반갑게 인사하기", "좋아하는 과일 말하기", "좋아하는 동물 말하기"],
+      vi_to_ko: ["Chào hỏi thật vui vẻ", "Nói tên loại quả bé thích", "Nói tên con vật bé thích"],
+    },
+  };
+
   const SRS_DAYS = { 0: 0, 1: 1, 2: 3, 3: 7, 4: 14, 5: 30 };
 
   const UI_TEXT = {
@@ -248,11 +283,11 @@
       labelMastered: "완전 익힘",
       labelDue: "복습 필요",
       labelAudioSpeed: "🔊 속도",
-      badgeFree: "💰 0원 · v5.2 하노이 북부 · 1,000개",
+      badgeFree: "💰 0원 · v6.0 Praktika 영상통화 · 1,000개",
       tabLearn: "📖 배우기",
       tabBasics: "🔤 한글·성조",
       tabDialogue: "🎭 실전 역할극",
-      tabAiChat: "🤖 AI 자유회화",
+      tabAiChat: "📹 AI 영상통화",
       tabSpeak: "🎤 따라 말하기",
       tabQuiz: "🎯 퀴즈",
       tabReview: "⭐ 복습·추가",
@@ -335,11 +370,21 @@
       rpPartnerWait: "🔊 상대방이 말하고 있어요...",
       rpDoneSummaryText: "대화를 끝까지 주고받았어요! 역할을 바꿔서도 도전해 보세요.",
       rpScoreMsg: "발음 일치도: ",
-      labelAiTitle: "🤖 AI 하노이/서울 1:1 자유 회화 선생님",
+      labelAiTitle: "📹 AI 원어민 영상통화 선생님",
       labelAiAutoSpeak: "🔊 자동 읽기",
-      btnAiReset: "🔄 새 대화",
-      btnAiToggleSettings: "⚙️ 서버/키 설정",
-      labelAiSettingsDesc: "Cloudflare 무료 공용 서버 주소를 넣으면 지인 누구나 키 없이 바로 대화할 수 있고, 개인 무료 키(Groq/Gemini)를 직접 입력할 수도 있습니다. (본인 기기에만 저장)",
+      btnAiReset: "🔄 새 통화",
+      btnAiToggleSettings: "⚙️ 고속 키 설정",
+      btnAiViewVideo: "📹 영상통화",
+      btnAiViewChat: "💬 채팅 보기",
+      labelVcHandsFree: "🔄 자동 이어듣기",
+      lblVcSub: "자막",
+      lblVcHint: "힌트",
+      lblVcReplay: "다시듣기",
+      lblVcEnd: "종료",
+      vcReportTitle: "📊 오늘의 영상통화 성적표",
+      btnVcCallAgain: "📞 다시 통화하기",
+      btnVcOpenChatLog: "💬 전체 대화 보기",
+      labelAiSettingsDesc: "키 없이도 무료 공용 AI로 바로 영상통화됩니다! 1초 컷 고속 모드를 원하실 때만 무료 Groq/Gemini 키 또는 Cloudflare 주소를 입력하세요.",
       labelAiProxyUrl: "🌐 공용 중계 서버 URL (Cloudflare Workers)",
       labelAiDirectKey: "🔑 개인 무료 API 키 (선택: Groq gsk_... 또는 Gemini AIza...)",
       btnAiSaveSettings: "💾 설정 저장",
@@ -355,10 +400,10 @@
       aiCorrTitle: "✏️ 더 자연스러운 원어민 표현",
       aiPlaceholder: "직접 입력하거나 위 음성 버튼을 눌러 말해보세요...",
       aiWelcome: "안녕하세요! 하노이 북부 원어민 AI 선생님이에요. 위에서 상황을 고르고 편하게 말을 걸어 보세요!",
-      aiStatusProxy: "🟢 공용 무료 서버 연결됨",
-      aiStatusDirectGroq: "🟢 내 Groq 무료 키 연결됨",
-      aiStatusDirectGemini: "🟢 내 Gemini 무료 키 연결됨",
-      aiStatusUnset: "🟡 설정 필요 — ⚙️ 버튼에서 서버 URL 또는 무료 키 입력",
+      aiStatusProxy: "🟢 공용 고속 서버 연결됨",
+      aiStatusDirectGroq: "🟢 Groq 초고속 모드 연결됨",
+      aiStatusDirectGemini: "🟢 Gemini 고속 모드 연결됨",
+      aiStatusUnset: "🟢 무료 AI 바로 연결됨 (키 불필요 · 터치 시 고속키 설정)",
       aiThinking: "선생님이 답변을 생각하고 있어요...",
       aiQuotaErr: "오늘 공용 무료 AI 한도가 마감되었어요! 내일 다시 이용하시거나 ⚙️에서 본인 무료 Groq 키를 입력해 바로 이어갈 수 있어요.",
       aiSavedMsg: "✅ 저장되었습니다!",
@@ -371,11 +416,11 @@
       labelMastered: "Đã thuộc",
       labelDue: "Cần ôn tập",
       labelAudioSpeed: "🔊 Tốc độ",
-      badgeFree: "💰 0đ · v5.2 Giọng Hà Nội · 1.000 câu",
+      badgeFree: "💰 0đ · v6.0 Gọi Video AI · 1.000 câu",
       tabLearn: "📖 Học bài",
       tabBasics: "🔤 Hangul & Thanh",
       tabDialogue: "🎭 Nhập vai",
-      tabAiChat: "🤖 AI Tự do",
+      tabAiChat: "📹 Gọi Video AI",
       tabSpeak: "🎤 Luyện nói",
       tabQuiz: "🎯 Trắc nghiệm",
       tabReview: "⭐ Ôn tập & Thêm",
@@ -458,11 +503,21 @@
       rpPartnerWait: "🔊 Đối phương đang nói...",
       rpDoneSummaryText: "Bạn đã hoàn thành toàn bộ đoạn hội thoại! Hãy thử đổi vai nhé.",
       rpScoreMsg: "Độ chính xác: ",
-      labelAiTitle: "🤖 Gia sư AI Hội thoại Tự do 1:1 (Seoul & Hà Nội)",
+      labelAiTitle: "📹 Gọi Video 1:1 với Gia sư AI Bản xứ",
       labelAiAutoSpeak: "🔊 Tự động đọc",
-      btnAiReset: "🔄 Hội thoại mới",
-      btnAiToggleSettings: "⚙️ Cài đặt Server/Key",
-      labelAiSettingsDesc: "Nhập URL máy chủ miễn phí Cloudflare (mọi người dùng ngay không cần key) hoặc nhập key miễn phí Groq/Gemini của riêng bạn (chỉ lưu trên máy bạn).",
+      btnAiReset: "🔄 Cuộc gọi mới",
+      btnAiToggleSettings: "⚙️ Key tăng tốc",
+      btnAiViewVideo: "📹 Gọi Video",
+      btnAiViewChat: "💬 Xem Chat",
+      labelVcHandsFree: "🔄 Tự động nghe tiếp",
+      lblVcSub: "Phụ đề",
+      lblVcHint: "Gợi ý",
+      lblVcReplay: "Nghe lại",
+      lblVcEnd: "Kết thúc",
+      vcReportTitle: "📊 Bảng điểm cuộc gọi hôm nay",
+      btnVcCallAgain: "📞 Gọi lại lần nữa",
+      btnVcOpenChatLog: "💬 Xem toàn bộ hội thoại",
+      labelAiSettingsDesc: "Có thể gọi video AI miễn phí ngay không cần key! Chỉ cần nhập Groq/Gemini Key hoặc Cloudflare URL nếu bạn muốn phản hồi siêu tốc 1 giây.",
       labelAiProxyUrl: "🌐 URL Máy chủ Trung gian (Cloudflare Workers)",
       labelAiDirectKey: "🔑 API Key miễn phí cá nhân (Tùy chọn: Groq gsk_... hoặc Gemini AIza...)",
       btnAiSaveSettings: "💾 Lưu cài đặt",
@@ -478,10 +533,10 @@
       aiCorrTitle: "✏️ Cách nói tự nhiên như người bản xứ",
       aiPlaceholder: "Nhập tin nhắn hoặc bấm nút giọng nói ở trên...",
       aiWelcome: "Xin chào! Mình là gia sư AI tiếng Hàn chuẩn Seoul. Chọn tình huống ở trên và bắt đầu trò chuyện tự do nhé!",
-      aiStatusProxy: "🟢 Đã kết nối máy chủ miễn phí",
-      aiStatusDirectGroq: "🟢 Đã kết nối Groq Key cá nhân",
-      aiStatusDirectGemini: "🟢 Đã kết nối Gemini Key cá nhân",
-      aiStatusUnset: "🟡 Chưa cài đặt — Bấm ⚙️ để nhập URL Server hoặc Key miễn phí",
+      aiStatusProxy: "🟢 Đã kết nối máy chủ tốc độ cao",
+      aiStatusDirectGroq: "🟢 Đã kết nối Groq siêu tốc",
+      aiStatusDirectGemini: "🟢 Đã kết nối Gemini tốc độ cao",
+      aiStatusUnset: "🟢 AI miễn phí sẵn sàng (Không cần Key · Bấm để cài đặt)",
       aiThinking: "Gia sư AI đang trả lời...",
       aiQuotaErr: "Hạn mức miễn phí hôm nay đã hết! Hãy thử lại vào ngày mai hoặc nhập Groq Key cá nhân trong ⚙️.",
       aiSavedMsg: "✅ Đã lưu cài đặt!",
@@ -520,6 +575,14 @@
       directKey: "",
       scenarioId: "free",
       micLang: "vi",
+      viewMode: "video", // "video" (Praktika) | "chat"
+      showSub: true,
+      showHint: false,
+      showMissions: true,
+      missionsDone: [],
+      callStartMs: Date.now(),
+      callTimerId: null,
+      vcState: "idle", // "idle" | "speaking" | "listening" | "thinking"
       history: [],
       busy: false,
       recording: false,
@@ -655,7 +718,7 @@
   }
 
   function renderAiMicLangButtons() {
-    document.querySelectorAll(".ai-voice-lang-btns .speed-btn").forEach((btn) => {
+    document.querySelectorAll(".ai-voice-lang-btns button").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.micLang === state.ai.micLang);
     });
   }
@@ -828,19 +891,34 @@
   }
 
   function speakNativeSpeechSynth(text, lang, slow = false) {
-    if (!text || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = lang === "vi" ? "vi-VN" : "ko-KR";
-    const best = pickBestVoice(lang);
-    if (best) utter.voice = best;
-    utter.rate = getTtsRate(slow, lang);
-    window.speechSynthesis.speak(utter);
+    return new Promise((resolve) => {
+      if (!text || !("speechSynthesis" in window)) {
+        resolve(false);
+        return;
+      }
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(true);
+      };
+      const timer = setTimeout(done, 12000);
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = lang === "vi" ? "vi-VN" : "ko-KR";
+      const best = pickBestVoice(lang);
+      if (best) utter.voice = best;
+      utter.rate = getTtsRate(slow, lang);
+      utter.onend = done;
+      utter.onerror = done;
+      window.speechSynthesis.speak(utter);
+    });
   }
 
   async function speakViaBrowserTTS(text, lang, slow = false) {
     if (!text) return;
-    // For Vietnamese (AI Chat / Examples), use Google Hanoi Northern TTS via <audio>
+    // For Vietnamese (AI Video Call / Chat / Examples), use Google Hanoi Northern TTS via <audio>
     // instead of iOS Safari's Southern 'Linh' voice!
     if (lang === "vi") {
       const token = ++dynamicSpeakToken;
@@ -853,13 +931,13 @@
         if (token !== dynamicSpeakToken) return;
         if (!ok) {
           // Do NOT silently fall back to iOS Southern 'Linh' voice on iPhone!
-          if (!IS_IOS) speakNativeSpeechSynth(text, lang, slow);
+          if (!IS_IOS) await speakNativeSpeechSynth(text, lang, slow);
           return;
         }
       }
       return;
     }
-    speakNativeSpeechSynth(text, lang, slow);
+    await speakNativeSpeechSynth(text, lang, slow);
   }
 
   function stopSequence() {
@@ -1006,6 +1084,8 @@
       "labelAiTitle", "labelAiAutoSpeak", "btnAiReset", "btnAiToggleSettings",
       "labelAiSettingsDesc", "labelAiProxyUrl", "labelAiDirectKey",
       "btnAiSaveSettings", "btnAiTestConn", "btnAiHideSettings", "btnAiSend", "labelAiSuggestions", "labelAiMicLang",
+      "btnAiViewVideo", "btnAiViewChat", "labelVcHandsFree", "lblVcSub", "lblVcHint", "lblVcReplay", "lblVcEnd",
+      "vcReportTitle", "btnVcCallAgain", "btnVcOpenChatLog",
     ];
     idMap.forEach((id) => {
       if ($(id)) $(id).textContent = t(id);
@@ -1596,33 +1676,27 @@
     $("btnDlgPlayAll").classList.remove("hidden");
   }
 
-  // ==================== AI Free Chat (Cloudflare Proxy + Groq/Gemini BYOK) ====================
+  // ==================== v6.0 Praktika Video-Call AI Tutor (0-Key Free + Optional Groq Turbo) ====================
   function updateAiConnStatus() {
     const pill = $("aiConnStatus");
     const gearBtn = $("btnAiToggleSettings");
     const proxy = (state.ai.proxyUrl || "").trim();
     const key = (state.ai.directKey || "").trim();
     const hint = state.direction === "ko_to_vi"
-      ? "클릭하면 서버/키 설정을 열거나 숨길 수 있어요"
-      : "Bấm để mở/ẩn cài đặt máy chủ";
+      ? "클릭하면 고속 키(Groq/Cloudflare) 설정을 열거나 숨길 수 있어요"
+      : "Bấm để mở/ẩn cài đặt key tăng tốc";
     pill.title = hint;
+    pill.classList.add("connected");
+    // Always hidden by default since 0-key free AI works right out of the box!
+    gearBtn.classList.add("hidden");
     if (proxy) {
       pill.textContent = t("aiStatusProxy");
-      pill.classList.add("connected");
-      gearBtn.classList.add("hidden");
     } else if (key.startsWith("gsk_")) {
       pill.textContent = t("aiStatusDirectGroq");
-      pill.classList.add("connected");
-      gearBtn.classList.add("hidden");
     } else if (key.startsWith("AIza")) {
       pill.textContent = t("aiStatusDirectGemini");
-      pill.classList.add("connected");
-      gearBtn.classList.add("hidden");
     } else {
       pill.textContent = t("aiStatusUnset");
-      pill.classList.remove("connected");
-      gearBtn.classList.remove("hidden");
-      gearBtn.textContent = t("btnAiToggleSettings");
     }
   }
 
@@ -1630,11 +1704,93 @@
     return AI_SCENARIOS.find((s) => s.id === state.ai.scenarioId) || AI_SCENARIOS[0];
   }
 
+  function getActiveScenarioMissions() {
+    const entry = SCENARIO_MISSIONS[state.ai.scenarioId] || SCENARIO_MISSIONS.free;
+    return entry[state.direction] || entry.ko_to_vi;
+  }
+
+  function setVcVisualState(vcState, customStatusText = "") {
+    state.ai.vcState = vcState;
+    const stage = $("vcStage");
+    if (!stage) return;
+    stage.classList.remove("state-idle", "state-speaking", "state-listening", "state-thinking");
+    stage.classList.add(`state-${vcState}`);
+    const badge = $("vcStatusBadge");
+    if (badge) {
+      if (customStatusText) {
+        badge.textContent = customStatusText;
+      } else if (vcState === "speaking") {
+        badge.textContent = state.direction === "ko_to_vi" ? "🗣️ 선생님이 말하고 있어요..." : "🗣️ Gia sư đang nói...";
+      } else if (vcState === "listening") {
+        badge.textContent = state.direction === "ko_to_vi" ? "🔴 듣고 있어요! 말씀하세요..." : "🔴 Đang nghe! Hãy nói nhé...";
+      } else if (vcState === "thinking") {
+        badge.textContent = state.direction === "ko_to_vi" ? "💭 선생님이 답변을 생각 중..." : "💭 Gia sư đang suy nghĩ...";
+      } else {
+        badge.textContent = state.direction === "ko_to_vi" ? "💬 🎙️ 버튼을 눌러 대답해 보세요!" : "💬 Bấm 🎙️ để trả lời ngay!";
+      }
+    }
+  }
+
+  function startVcCallTimer() {
+    if (state.ai.callTimerId) clearInterval(state.ai.callTimerId);
+    state.ai.callStartMs = Date.now();
+    const tick = () => {
+      const el = $("vcCallTimer");
+      if (!el) return;
+      const secs = Math.max(0, Math.floor((Date.now() - state.ai.callStartMs) / 1000));
+      const mm = String(Math.floor(secs / 60)).padStart(2, "0");
+      const ss = String(secs % 60).padStart(2, "0");
+      el.textContent = `${mm}:${ss}`;
+    };
+    tick();
+    state.ai.callTimerId = setInterval(tick, 1000);
+  }
+
+  async function speakTutorInCall(text, lang, slow = false, allowHandsFreeNext = false) {
+    if (!text) return;
+    setVcVisualState("speaking");
+    await speakViaBrowserTTS(text, lang, slow);
+    if (!state.ai.recording && !state.ai.busy) {
+      setVcVisualState("idle");
+    }
+    // Hands-free Praktika continuous loop: auto-start mic after tutor finishes speaking!
+    const handsFreeOn = $("chkVcHandsFree") && $("chkVcHandsFree").checked;
+    if (
+      allowHandsFreeNext &&
+      handsFreeOn &&
+      state.mode === "aichat" &&
+      state.ai.viewMode === "video" &&
+      !state.ai.recording &&
+      !state.ai.busy &&
+      !state.ai.transcribing
+    ) {
+      setTimeout(() => {
+        if (state.mode === "aichat" && state.ai.viewMode === "video" && !state.ai.recording && !state.ai.busy) {
+          handleAiVoiceHeroTap(true);
+        }
+      }, 350);
+    }
+  }
+
+  function setAiViewMode(mode) {
+    state.ai.viewMode = mode === "chat" ? "chat" : "video";
+    if ($("btnAiViewVideo")) $("btnAiViewVideo").classList.toggle("active", state.ai.viewMode === "video");
+    if ($("btnAiViewChat")) $("btnAiViewChat").classList.toggle("active", state.ai.viewMode === "chat");
+    if ($("vcStage")) $("vcStage").classList.toggle("hidden", state.ai.viewMode !== "video");
+    if ($("aiChatViewWrap")) $("aiChatViewWrap").classList.toggle("hidden", state.ai.viewMode !== "chat");
+    if (state.ai.viewMode === "video") {
+      renderVideoCallStage();
+    } else {
+      renderAiChatMessages();
+    }
+  }
+
   function ensureAiScenarioOpener(speakOpener = false) {
     if (state.ai.history.length) return;
     const sc = getActiveAiScenario();
     const opener = sc.opener && sc.opener[state.direction];
     if (!opener) return;
+    state.ai.missionsDone = [];
     state.ai.history = [
       {
         role: "assistant",
@@ -1644,8 +1800,212 @@
       },
     ];
     if (speakOpener && $("chkAiAutoSpeak") && $("chkAiAutoSpeak").checked) {
-      speakViaBrowserTTS(opener.reply_target, getTargetLang(), false);
+      speakTutorInCall(opener.reply_target, getTargetLang(), false, false);
     }
+  }
+
+  function renderVideoCallStage() {
+    const stage = $("vcStage");
+    if (!stage) return;
+
+    // Tutor persona & outfit tint by direction
+    const isViTutor = state.direction === "ko_to_vi";
+    $("vcTutorName").textContent = isViTutor ? "🇻🇳 하노이 란(Lan) 선생님" : "🇰🇷 서울 지수 선생님";
+    $("vcSubSpeaker").textContent = isViTutor ? "👩‍🏫 란 선생님 (하노이)" : "👩‍🏫 Cô Jisu (Seoul)";
+    if ($("vcShirtStop1")) $("vcShirtStop1").setAttribute("stop-color", isViTutor ? "#f43f5e" : "#3b82f6");
+    if ($("vcShirtStop2")) $("vcShirtStop2").setAttribute("stop-color", isViTutor ? "#be123c" : "#1d4ed8");
+
+    // 3-step missions checklist
+    const missions = getActiveScenarioMissions();
+    const doneSet = new Set(state.ai.missionsDone || []);
+    $("vcMissionCount").textContent = `${doneSet.size}/${missions.length}`;
+    $("vcMissionDrawer").classList.toggle("hidden", !state.ai.showMissions);
+    const mList = $("vcMissionList");
+    mList.innerHTML = "";
+    missions.forEach((mText, idx) => {
+      const done = doneSet.has(idx + 1);
+      const row = document.createElement("div");
+      row.className = `vc-mission-item ${done ? "done" : ""}`;
+      row.textContent = `${done ? "✅" : `${idx + 1}️⃣`} ${mText}`;
+      mList.appendChild(row);
+    });
+
+    // Latest AI message on subtitle glass card
+    const lastAi = [...state.ai.history].reverse().find((m) => m.role === "assistant");
+    const subCard = $("vcSubtitleCard");
+    subCard.classList.toggle("hidden", !state.ai.showSub);
+    $("btnVcToggleSub").classList.toggle("active", state.ai.showSub);
+    $("btnVcToggleHint").classList.toggle("active", state.ai.showHint);
+
+    if (lastAi) {
+      const parsed = lastAi.parsed || { reply_target: lastAi.content };
+      $("vcSubTarget").textContent = parsed.reply_target || lastAi.content || "";
+      $("vcSubPron").textContent = parsed.reply_pron || "";
+      $("vcSubTrans").textContent = parsed.reply_translation || "";
+      $("vcSubSpeed").textContent = lastAi.latencySec ? `⚡ ${lastAi.latencySec}s` : "";
+
+      const corrBox = $("vcSubCorrection");
+      if (parsed.better_way && parsed.better_way.trim()) {
+        corrBox.classList.remove("hidden");
+        $("vcSubCorrText").textContent = `✏️ ${parsed.better_way}${parsed.better_pron ? ` (${parsed.better_pron})` : ""}`;
+        $("vcSubCorrTip").textContent = parsed.feedback ? `💡 ${parsed.feedback}` : "";
+      } else if (parsed.feedback && parsed.feedback.trim()) {
+        corrBox.classList.remove("hidden");
+        $("vcSubCorrText").textContent = `💡 ${parsed.feedback}`;
+        $("vcSubCorrTip").textContent = "";
+      } else {
+        corrBox.classList.add("hidden");
+      }
+    }
+
+    // Hint drawer (2-3 quick replies inside video call)
+    const hintDrawer = $("vcHintDrawer");
+    const hintList = $("vcHintList");
+    const sugs = lastAi && lastAi.parsed && Array.isArray(lastAi.parsed.suggestions) ? lastAi.parsed.suggestions : [];
+    if (state.ai.showHint && sugs.length && !state.ai.busy) {
+      hintDrawer.classList.remove("hidden");
+      hintList.innerHTML = "";
+      const targetLang = getTargetLang();
+      sugs.slice(0, 3).forEach((sug) => {
+        const target = typeof sug === "string" ? sug : (sug.target || "");
+        const pron = typeof sug === "object" ? (sug.pron || "") : "";
+        const meaning = typeof sug === "object" ? (sug.meaning || "") : "";
+        if (!target) return;
+        const row = document.createElement("div");
+        row.className = "vc-hint-row";
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "vc-hint-chip";
+        const meta = [pron, meaning].filter(Boolean).join(" · ");
+        chip.innerHTML = `<span class="vc-hint-target"></span>${meta ? '<span class="vc-hint-meta"></span>' : ""}`;
+        chip.querySelector(".vc-hint-target").textContent = target;
+        if (meta) chip.querySelector(".vc-hint-meta").textContent = meta;
+        chip.addEventListener("click", () => {
+          unlockSpeechSynthesis();
+          state.ai.showHint = false;
+          sendAiMessage(target);
+        });
+
+        const spk = document.createElement("button");
+        spk.type = "button";
+        spk.className = "vc-hint-spk";
+        spk.textContent = "🔊";
+        spk.addEventListener("click", (e) => {
+          e.stopPropagation();
+          unlockSpeechSynthesis();
+          speakViaBrowserTTS(target, targetLang, false);
+        });
+
+        row.appendChild(chip);
+        row.appendChild(spk);
+        hintList.appendChild(row);
+      });
+    } else {
+      hintDrawer.classList.add("hidden");
+      hintList.innerHTML = "";
+    }
+  }
+
+  function saveCorrectionToReview(betterTarget, betterPron, userOriginal) {
+    const isKoToVi = state.direction === "ko_to_vi";
+    const newItem = {
+      id: `vc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`,
+      level: state.level,
+      category_ko: "📹 영상통화 교정",
+      category_vi: "📹 Sửa lỗi gọi video",
+      emoji: "📹",
+      ko: isKoToVi ? (userOriginal || betterTarget) : betterTarget,
+      ko_rom: isKoToVi ? "" : (betterPron || ""),
+      ko_example: "",
+      vi: isKoToVi ? betterTarget : (userOriginal || betterTarget),
+      vi_pron_ko: isKoToVi ? (betterPron || "") : "",
+      vi_example: "",
+      tip_ko: "AI 영상통화에서 선생님이 교정해 준 원어민 표현이에요!",
+      tip_vi: "Câu chuẩn bản xứ do gia sư AI sửa trong cuộc gọi video.",
+      is_custom: true,
+    };
+    state.customItems.unshift(newItem);
+    writeJson(STORAGE_KEYS.CUSTOM, state.customItems);
+    refreshLevelItems();
+    renderAll();
+  }
+
+  function openVcReportCard() {
+    cancelAiVoice();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    audioPlayer.pause();
+    setVcVisualState("idle");
+
+    const userTurns = state.ai.history.filter((m) => m.role === "user");
+    const missions = getActiveScenarioMissions();
+    const cleared = (state.ai.missionsDone || []).length;
+    const secs = Math.max(1, Math.floor((Date.now() - state.ai.callStartMs) / 1000));
+    const mm = String(Math.floor(secs / 60)).padStart(2, "0");
+    const ss = String(secs % 60).padStart(2, "0");
+
+    const score = Math.min(100, 68 + Math.min(20, userTurns.length * 6) + Math.min(12, cleared * 4));
+    $("vcReportScore").textContent = `${score}${state.direction === "ko_to_vi" ? "점" : "đ"}`;
+    $("vcReportSummary").textContent = state.direction === "ko_to_vi"
+      ? `⏱️ 통화 ${mm}:${ss} · 🗣️ 내가 말한 턴 ${userTurns.length}회 · 🎯 미션 ${cleared}/${missions.length}`
+      : `⏱️ Thời lượng ${mm}:${ss} · 🗣️ ${userTurns.length} lượt nói · 🎯 Nhiệm vụ ${cleared}/${missions.length}`;
+    $("vcReportComment").textContent = userTurns.length >= 3
+      ? (state.direction === "ko_to_vi" ? "🌟 훌륭해요! 원어민과 자연스럽게 대화를 이어갔어요!" : "🌟 Tuyệt vời! Bạn đã trò chuyện rất tự tin!")
+      : (state.direction === "ko_to_vi" ? "👍 좋은 시작이에요! 다음 통화에서 3턴 이상 도전해 보세요!" : "👍 Khởi đầu rất tốt! Lần tới thử nói trên 3 lượt nhé!");
+
+    const corrList = $("vcReportCorrections");
+    corrList.innerHTML = "";
+    const pairs = [];
+    for (let i = 0; i < state.ai.history.length; i++) {
+      const m = state.ai.history[i];
+      if (m.role === "assistant" && m.parsed && m.parsed.better_way && m.parsed.better_way.trim()) {
+        const prevUser = i > 0 && state.ai.history[i - 1].role === "user" ? state.ai.history[i - 1].content : "";
+        pairs.push({
+          userText: prevUser,
+          better: m.parsed.better_way.trim(),
+          pron: (m.parsed.better_pron || "").trim(),
+          tip: (m.parsed.feedback || "").trim(),
+        });
+      }
+    }
+
+    const targetLang = getTargetLang();
+    if (!pairs.length) {
+      corrList.innerHTML = `<p class="subtitle" style="margin:4px 0;">${
+        state.direction === "ko_to_vi"
+          ? "🎉 큰 교정 사항 없이 아주 잘 대화하셨어요!"
+          : "🎉 Không có lỗi đáng kể nào — bạn nói rất tự nhiên!"
+      }</p>`;
+    } else {
+      pairs.forEach((p) => {
+        const itemEl = document.createElement("div");
+        itemEl.className = "vc-rep-item";
+        itemEl.innerHTML = `
+          ${p.userText ? '<div class="vc-rep-user"></div>' : ""}
+          <div class="vc-rep-better"></div>
+          ${p.pron ? '<div class="vc-rep-pron"></div>' : ""}
+          <div class="vc-rep-actions">
+            <button type="button" class="btn btn-mini btn-rep-play">🔊 ${state.direction === "ko_to_vi" ? "듣기" : "Nghe"}</button>
+            <button type="button" class="btn btn-mini btn-rep-save">⭐ ${state.direction === "ko_to_vi" ? "복습장 저장" : "Lưu ôn tập"}</button>
+          </div>
+        `;
+        if (p.userText) itemEl.querySelector(".vc-rep-user").textContent = `🙋 ${p.userText}`;
+        itemEl.querySelector(".vc-rep-better").textContent = `✏️ ${p.better}`;
+        if (p.pron) itemEl.querySelector(".vc-rep-pron").textContent = p.pron;
+        itemEl.querySelector(".btn-rep-play").addEventListener("click", () => {
+          unlockSpeechSynthesis();
+          speakViaBrowserTTS(p.better, targetLang, false);
+        });
+        const saveBtn = itemEl.querySelector(".btn-rep-save");
+        saveBtn.addEventListener("click", () => {
+          saveCorrectionToReview(p.better, p.pron, p.userText);
+          saveBtn.textContent = "✅ 저장됨";
+          saveBtn.disabled = true;
+        });
+        corrList.appendChild(itemEl);
+      });
+    }
+
+    $("vcReportOverlay").classList.remove("hidden");
   }
 
   function renderAiChatPanel() {
@@ -1663,8 +2023,11 @@
       btn.addEventListener("click", () => {
         unlockSpeechSynthesis();
         cancelAiVoice();
+        if ($("vcReportOverlay")) $("vcReportOverlay").classList.add("hidden");
         state.ai.scenarioId = sc.id;
         state.ai.history = [];
+        state.ai.missionsDone = [];
+        startVcCallTimer();
         ensureAiScenarioOpener(true);
         renderAiChatPanel();
       });
@@ -1672,7 +2035,9 @@
     });
 
     ensureAiScenarioOpener(false);
+    setAiViewMode(state.ai.viewMode);
     renderAiChatMessages();
+    renderVideoCallStage();
     updateAiVoiceButtonUI();
   }
 
@@ -1824,6 +2189,7 @@
             better_pron: String(obj.better_pron || "").trim(),
             feedback: String(obj.feedback || "").trim(),
             suggestions: Array.isArray(obj.suggestions) ? obj.suggestions.slice(0, 3) : [],
+            mission_done: Array.isArray(obj.mission_done) ? obj.mission_done.map(Number).filter((n) => n >= 1 && n <= 3) : [],
           };
         }
       } catch (_err) {
@@ -1852,24 +2218,61 @@
 
   function buildClientSystemPrompt(scenarioPrompt, openerText) {
     const openerCtx = openerText ? ` You opened the conversation with: "${openerText}".` : "";
+    const missions = getActiveScenarioMissions();
+    const mStr = missions.map((m, i) => `${i + 1}) ${m}`).join(" ");
     if (state.direction === "ko_to_vi") {
-      return `You are a warm, natural native Vietnamese conversation partner from Hanoi (STRICT Northern Hanoi vocabulary: cốc, bát, quả, lạc, lợn, dứa, điều hòa, mũ, Vâng ạ). Learner level: ${state.level}. Scene: ${scenarioPrompt}.${openerCtx}
+      return `You are Lan, a warm native Vietnamese video-call tutor from Hanoi (STRICT Northern Hanoi vocabulary: cốc, bát, quả, lạc, lợn, dứa, điều hòa, mũ, Vâng ạ). Learner level: ${state.level}. Scene: ${scenarioPrompt}.${openerCtx}
+Missions: ${mStr}
 Rules:
 1. Reply naturally in character in 1-2 short Hanoi Vietnamese sentences and ask 1 easy follow-up question.
 2. Write accurate, easy Korean Hangul pronunciation in "reply_pron".
 3. Fill "better_way" ONLY if the user wrote in Korean or made a real mistake in Vietnamese (otherwise leave "").
 4. Always provide exactly 2 short, practical next-reply "suggestions" that directly answer your reply.
+5. In "mission_done", list mission numbers (1, 2, 3) the user has achieved so far.
 Return ONLY valid JSON:
-{"reply_target":"...","reply_pron":"...","reply_translation":"...","better_way":"","better_pron":"","feedback":"","suggestions":[{"target":"...","pron":"...","meaning":"..."},{"target":"...","pron":"...","meaning":"..."}]}`;
+{"reply_target":"...","reply_pron":"...","reply_translation":"...","better_way":"","better_pron":"","feedback":"","mission_done":[],"suggestions":[{"target":"...","pron":"...","meaning":"..."},{"target":"...","pron":"...","meaning":"..."}]}`;
     }
-    return `You are a warm, natural native Korean conversation partner from Seoul. Learner level: ${state.level}. Scene: ${scenarioPrompt}.${openerCtx}
+    return `You are Jisu, a warm native Korean video-call tutor from Seoul. Learner level: ${state.level}. Scene: ${scenarioPrompt}.${openerCtx}
+Missions: ${mStr}
 Rules:
 1. Reply naturally in character in 1-2 short Seoul Korean sentences and ask 1 easy follow-up question.
 2. Write clear Romanization in "reply_pron" and Northern Vietnamese in "reply_translation".
 3. Fill "better_way" ONLY if the user wrote in Vietnamese or made a real mistake in Korean (otherwise leave "").
 4. Always provide exactly 2 short, practical next-reply "suggestions" that directly answer your reply.
+5. In "mission_done", list mission numbers (1, 2, 3) the user has achieved so far.
 Return ONLY valid JSON:
-{"reply_target":"...","reply_pron":"...","reply_translation":"...","better_way":"","better_pron":"","feedback":"","suggestions":[{"target":"...","pron":"...","meaning":"..."},{"target":"...","pron":"...","meaning":"..."}]}`;
+{"reply_target":"...","reply_pron":"...","reply_translation":"...","better_way":"","better_pron":"","feedback":"","mission_done":[],"suggestions":[{"target":"...","pron":"...","meaning":"..."},{"target":"...","pron":"...","meaning":"..."}]}`;
+  }
+
+  async function callPollinationsKeyless(systemPrompt, messagesPayload) {
+    // 100% Free, 0-Key, 0-Login public OpenAI-compatible AI endpoint!
+    let lastStatus = 503;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const resp = await fetch("https://text.pollinations.ai/openai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "openai",
+          temperature: 0.45,
+          messages: [{ role: "system", content: systemPrompt }].concat(messagesPayload),
+        }),
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        return parseClientTutorJson(data?.choices?.[0]?.message?.content || "");
+      }
+      lastStatus = resp.status;
+      if (resp.status === 503 || resp.status === 429) {
+        await new Promise((r) => setTimeout(r, 1400));
+        continue;
+      }
+      break;
+    }
+    throw new Error(
+      lastStatus === 503 || lastStatus === 429
+        ? "무료 공용 AI가 잠시 혼잡합니다. 3초 뒤 다시 말씀해 주세요! (상단 초록 배지에서 Groq 키 입력 시 1초 초고속)"
+        : `Public AI HTTP ${lastStatus}`
+    );
   }
 
   async function callGroqChatFast(key, systemPrompt, messagesPayload) {
@@ -1953,22 +2356,24 @@ Return ONLY valid JSON:
       return parseClientTutorJson(data?.candidates?.[0]?.content?.parts?.[0]?.text || "");
     }
 
-    throw new Error("NO_AI_CONFIG");
+    // Default 4th tier: 100% Free Keyless Public AI (works immediately on any iPhone/PC with 0 setup!)
+    return await callPollinationsKeyless(buildClientSystemPrompt(scenarioPrompt, openerText), messagesPayload);
   }
 
   async function sendAiMessage(userText) {
     const clean = (userText || "").trim();
     if (!clean || state.ai.busy) return;
 
-    if (!state.ai.proxyUrl && !state.ai.directKey) {
-      $("aiSettingsBox").classList.remove("hidden");
-      $("aiSettingsMsg").textContent = t("aiNeedConfig");
-      return;
-    }
-
     state.ai.history.push({ role: "user", content: clean });
     state.ai.busy = true;
+    setVcVisualState("thinking");
+    const livePill = $("vcUserLivePill");
+    if (livePill) {
+      livePill.classList.remove("hidden");
+      livePill.textContent = `🙋 "${clean}"`;
+    }
     renderAiChatMessages();
+    renderVideoCallStage();
 
     const sc = getActiveAiScenario();
     const openerMsg = state.ai.history.find((m) => m.isOpener);
@@ -1982,14 +2387,32 @@ Return ONLY valid JSON:
     try {
       const reply = await requestAiReply(cleanTurns, sc.prompt, openerMsg ? openerMsg.content : "");
       const latencySec = ((performance.now() - t0) / 1000).toFixed(1);
+
+      // Update cleared missions (union of AI-reported missions + progressive engagement)
+      const doneSet = new Set(state.ai.missionsDone || []);
+      if (Array.isArray(reply.mission_done)) {
+        reply.mission_done.forEach((n) => { if (n >= 1 && n <= 3) doneSet.add(n); });
+      }
+      const userTurnCount = state.ai.history.filter((m) => m.role === "user").length;
+      if (userTurnCount >= 1 && doneSet.size === 0) doneSet.add(1);
+      if (userTurnCount >= 2 && doneSet.size < 2) doneSet.add(2);
+      if (userTurnCount >= 4 && doneSet.size < 3) doneSet.add(3);
+      state.ai.missionsDone = Array.from(doneSet).sort();
+
       state.ai.history.push({
         role: "assistant",
         content: reply.reply_target || "",
         parsed: reply,
         latencySec,
       });
+      state.ai.busy = false;
+      renderAiChatMessages();
+      renderVideoCallStage();
+
       if ($("chkAiAutoSpeak").checked && reply.reply_target) {
-        speakViaBrowserTTS(reply.reply_target, getTargetLang(), false);
+        speakTutorInCall(reply.reply_target, getTargetLang(), false, true);
+      } else {
+        setVcVisualState("idle");
       }
     } catch (err) {
       const errMsg = err.message === "DAILY_QUOTA_REACHED" ? t("aiQuotaErr") : `⚠️ ${err.message}`;
@@ -1999,9 +2422,10 @@ Return ONLY valid JSON:
         isError: true,
         parsed: { reply_target: errMsg, reply_pron: "", reply_translation: "", better_way: "", better_pron: "", feedback: "", suggestions: [] },
       });
-    } finally {
       state.ai.busy = false;
+      setVcVisualState("idle");
       renderAiChatMessages();
+      renderVideoCallStage();
     }
   }
 
@@ -2036,33 +2460,63 @@ Return ONLY valid JSON:
     const txt = $("aiVoiceHeroText");
     const cancelBtn = $("btnAiVoiceCancel");
     const liveBox = $("aiVoiceLiveText");
-    if (!btn) return;
 
-    btn.classList.toggle("recording", state.ai.recording);
-    btn.classList.toggle("transcribing", state.ai.transcribing);
-    cancelBtn.classList.toggle("hidden", !state.ai.recording);
+    const vcMic = $("btnVcMicMain");
+    const vcIcon = $("vcMicIcon");
+    const vcLabel = $("vcMicLabel");
+    const vcCancel = $("btnVcCancelVoice");
+    const vcLive = $("vcUserLivePill");
+
+    if (btn) {
+      btn.classList.toggle("recording", state.ai.recording);
+      btn.classList.toggle("transcribing", state.ai.transcribing);
+      cancelBtn.classList.toggle("hidden", !state.ai.recording);
+    }
+    if (vcMic) {
+      vcMic.classList.toggle("recording", state.ai.recording);
+      vcMic.classList.toggle("transcribing", state.ai.transcribing);
+      if (vcCancel) vcCancel.classList.toggle("hidden", !state.ai.recording);
+    }
 
     if (state.ai.transcribing) {
-      icon.textContent = "⚡";
-      txt.textContent = t("aiVoiceTranscribing");
-      liveBox.classList.add("hidden");
+      setVcVisualState("thinking", state.direction === "ko_to_vi" ? "⚡ 음성 인식 중..." : "⚡ Đang nhận diện...");
+      if (icon) icon.textContent = "⚡";
+      if (txt) txt.textContent = t("aiVoiceTranscribing");
+      if (liveBox) liveBox.classList.add("hidden");
+      if (vcIcon) vcIcon.textContent = "⚡";
+      if (vcLabel) vcLabel.textContent = state.direction === "ko_to_vi" ? "인식 중" : "Đang xử lý";
     } else if (state.ai.recording) {
       const sec = ((Date.now() - state.ai.recStartMs) / 1000).toFixed(1);
-      icon.textContent = "📤";
-      txt.textContent = `${t("aiVoiceStopSend")} (${sec}s)`;
-      liveBox.classList.remove("hidden");
-      if (state.ai.liveText) {
-        liveBox.textContent = `🗣️ "${state.ai.liveText}"`;
-      } else {
-        liveBox.textContent = state.direction === "ko_to_vi"
-          ? "🔴 듣는 중... 베트남어나 한국어로 말하고 끝나면 바로 위 빨간 버튼을 누르세요!"
-          : "🔴 Đang nghe... Hãy nói tiếng Hàn hoặc tiếng Việt rồi bấm nút đỏ để gửi ngay!";
+      setVcVisualState("listening");
+      if (icon) icon.textContent = "📤";
+      if (txt) txt.textContent = `${t("aiVoiceStopSend")} (${sec}s)`;
+      if (vcIcon) vcIcon.textContent = "📤";
+      if (vcLabel) vcLabel.textContent = `${state.direction === "ko_to_vi" ? "전송" : "Gửi"} ${sec}s`;
+      const msgText = state.ai.liveText
+        ? `🗣️ "${state.ai.liveText}"`
+        : (state.direction === "ko_to_vi"
+          ? "🔴 듣는 중... 말 끝나면 가운데 빨간 버튼(📤)을 누르세요!"
+          : "🔴 Đang nghe... Nói xong bấm nút đỏ (📤) để gửi ngay!");
+      if (liveBox) {
+        liveBox.classList.remove("hidden");
+        liveBox.textContent = msgText;
+      }
+      if (vcLive) {
+        vcLive.classList.remove("hidden");
+        vcLive.textContent = msgText;
       }
     } else {
-      icon.textContent = "🎙️";
-      txt.textContent = t("aiVoiceIdle");
-      liveBox.classList.add("hidden");
-      liveBox.textContent = "";
+      if (!state.ai.busy && state.ai.vcState === "listening") {
+        setVcVisualState("idle");
+      }
+      if (icon) icon.textContent = "🎙️";
+      if (txt) txt.textContent = t("aiVoiceIdle");
+      if (liveBox) {
+        liveBox.classList.add("hidden");
+        liveBox.textContent = "";
+      }
+      if (vcIcon) vcIcon.textContent = "🎙️";
+      if (vcLabel) vcLabel.textContent = state.direction === "ko_to_vi" ? "말하기" : "Nói";
     }
   }
 
@@ -2110,6 +2564,7 @@ Return ONLY valid JSON:
   }
 
   async function transcribeWithGroqWhisper(blob, mimeType) {
+    const proxy = (state.ai.proxyUrl || "").trim().replace(/\/+$/, "");
     const key = (state.ai.directKey || "").trim();
     const ext = (mimeType || "").includes("mp4") ? "m4a" : (mimeType || "").includes("ogg") ? "ogg" : "webm";
     const fd = new FormData();
@@ -2119,11 +2574,9 @@ Return ONLY valid JSON:
     fd.append("temperature", "0");
     fd.append("response_format", "json");
 
-    const resp = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}` },
-      body: fd,
-    });
+    const url = proxy ? `${proxy}/stt` : "https://api.groq.com/openai/v1/audio/transcriptions";
+    const headers = proxy ? {} : { Authorization: `Bearer ${key}` };
+    const resp = await fetch(url, { method: "POST", headers, body: fd });
     if (!resp.ok) throw new Error(`Whisper HTTP ${resp.status}`);
     const data = await resp.json();
     const txt = (data.text || "").trim();
@@ -2284,15 +2737,9 @@ Return ONLY valid JSON:
     }
   }
 
-  async function handleAiVoiceHeroTap() {
-    unlockSpeechSynthesis();
+  async function handleAiVoiceHeroTap(isAutoHandsFree = false) {
+    if (!isAutoHandsFree) unlockSpeechSynthesis();
     if (state.ai.busy || state.ai.transcribing) return;
-
-    if (!state.ai.proxyUrl && !state.ai.directKey) {
-      $("aiSettingsBox").classList.remove("hidden");
-      $("aiSettingsMsg").textContent = t("aiNeedConfig");
-      return;
-    }
 
     // If currently recording -> STOP & SEND IMMEDIATELY (0.0s delay!)
     if (state.ai.recording) {
@@ -2317,19 +2764,20 @@ Return ONLY valid JSON:
 
     // Stop any AI audio playing so mic stays crystal clear
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    audioPlayer.pause();
 
-    // Use ultra-fast Groq Whisper v3 Turbo when Groq key is present + MediaRecorder supported!
-    const hasGroqKey = (state.ai.directKey || "").trim().startsWith("gsk_");
+    // Use ultra-fast Groq Whisper v3 Turbo when Groq key or Cloudflare Proxy is present + MediaRecorder supported!
+    const hasWhisperBackend = Boolean((state.ai.directKey || "").trim().startsWith("gsk_") || (state.ai.proxyUrl || "").trim());
     const canRecord = Boolean(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
-    if (hasGroqKey && canRecord) {
+    if (hasWhisperBackend && canRecord && !isAutoHandsFree) {
       try {
         await startGroqWhisperRecording();
         return;
       } catch (_err) {
-        // Fall through to Web Speech API if mic/MediaRecorder fails
         cancelAiVoice();
       }
     }
+    // For keyless mode OR hands-free auto-listen, use Fast Interim Web Speech (auto-submits 1.1s after pause!)
     startFastWebSpeech();
   }
 
@@ -2436,6 +2884,12 @@ Return ONLY valid JSON:
 
     if (mode === "quiz" && !state.quiz.questions.length) {
       buildQuiz();
+    }
+    if (mode === "aichat") {
+      if (!state.ai.callTimerId) startVcCallTimer();
+      renderVideoCallStage();
+    } else {
+      cancelAiVoice();
     }
   }
 
@@ -2736,13 +3190,66 @@ Return ONLY valid JSON:
     $("btnAiReset").addEventListener("click", () => {
       unlockSpeechSynthesis();
       cancelAiVoice();
+      if ($("vcReportOverlay")) $("vcReportOverlay").classList.add("hidden");
+      if ($("vcUserLivePill")) $("vcUserLivePill").classList.add("hidden");
       state.ai.history = [];
+      state.ai.missionsDone = [];
+      startVcCallTimer();
       ensureAiScenarioOpener(true);
       renderAiChatMessages();
+      renderVideoCallStage();
     });
-    $("btnAiVoiceHero").addEventListener("click", handleAiVoiceHeroTap);
+    $("btnAiViewVideo").addEventListener("click", () => setAiViewMode("video"));
+    $("btnAiViewChat").addEventListener("click", () => setAiViewMode("chat"));
+    $("btnVcMissions").addEventListener("click", () => {
+      state.ai.showMissions = !state.ai.showMissions;
+      renderVideoCallStage();
+    });
+    $("btnVcToggleSub").addEventListener("click", () => {
+      state.ai.showSub = !state.ai.showSub;
+      renderVideoCallStage();
+    });
+    $("btnVcToggleHint").addEventListener("click", () => {
+      state.ai.showHint = !state.ai.showHint;
+      renderVideoCallStage();
+    });
+    $("btnVcMicMain").addEventListener("click", () => handleAiVoiceHeroTap(false));
+    $("btnVcCancelVoice").addEventListener("click", cancelAiVoice);
+    $("btnVcReplay").addEventListener("click", () => {
+      unlockSpeechSynthesis();
+      const lastAi = [...state.ai.history].reverse().find((m) => m.role === "assistant" && !m.isError);
+      if (lastAi && lastAi.content) {
+        speakTutorInCall(lastAi.content, getTargetLang(), false, false);
+      }
+    });
+    $("btnVcPlayCorr").addEventListener("click", () => {
+      unlockSpeechSynthesis();
+      const lastAi = [...state.ai.history].reverse().find((m) => m.role === "assistant" && m.parsed && m.parsed.better_way);
+      if (lastAi && lastAi.parsed.better_way) {
+        speakTutorInCall(lastAi.parsed.better_way, getTargetLang(), false, false);
+      }
+    });
+    $("btnVcEndCall").addEventListener("click", openVcReportCard);
+    $("btnVcCloseReport").addEventListener("click", () => $("vcReportOverlay").classList.add("hidden"));
+    $("btnVcCallAgain").addEventListener("click", () => {
+      unlockSpeechSynthesis();
+      $("vcReportOverlay").classList.add("hidden");
+      if ($("vcUserLivePill")) $("vcUserLivePill").classList.add("hidden");
+      state.ai.history = [];
+      state.ai.missionsDone = [];
+      startVcCallTimer();
+      ensureAiScenarioOpener(true);
+      renderAiChatMessages();
+      renderVideoCallStage();
+    });
+    $("btnVcOpenChatLog").addEventListener("click", () => {
+      $("vcReportOverlay").classList.add("hidden");
+      setAiViewMode("chat");
+    });
+
+    $("btnAiVoiceHero").addEventListener("click", () => handleAiVoiceHeroTap(false));
     $("btnAiVoiceCancel").addEventListener("click", cancelAiVoice);
-    document.querySelectorAll(".ai-voice-lang-btns .speed-btn").forEach((btn) => {
+    document.querySelectorAll(".ai-voice-lang-btns button").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.ai.micLang = btn.dataset.micLang === "ko" ? "ko" : "vi";
         renderAiMicLangButtons();
