@@ -283,7 +283,7 @@
       labelMastered: "완전 익힘",
       labelDue: "복습 필요",
       labelAudioSpeed: "🔊 속도",
-      badgeFree: "💰 0원 · v6.0 Praktika 영상통화 · 1,000개",
+      badgeFree: "💰 0원 · v6.1 자유 영상통화 · 1,000개",
       tabLearn: "📖 배우기",
       tabBasics: "🔤 한글·성조",
       tabDialogue: "🎭 실전 역할극",
@@ -403,7 +403,7 @@
       aiStatusProxy: "🟢 공용 고속 서버 연결됨",
       aiStatusDirectGroq: "🟢 Groq 초고속 모드 연결됨",
       aiStatusDirectGemini: "🟢 Gemini 고속 모드 연결됨",
-      aiStatusUnset: "🟢 무료 AI 바로 연결됨 (키 불필요 · 터치 시 고속키 설정)",
+      aiStatusUnset: "🟢 무료 공용 AI (5~8초) · 터치해 Groq키 넣으면 0.5초 초고속!",
       aiThinking: "선생님이 답변을 생각하고 있어요...",
       aiQuotaErr: "오늘 공용 무료 AI 한도가 마감되었어요! 내일 다시 이용하시거나 ⚙️에서 본인 무료 Groq 키를 입력해 바로 이어갈 수 있어요.",
       aiSavedMsg: "✅ 저장되었습니다!",
@@ -416,7 +416,7 @@
       labelMastered: "Đã thuộc",
       labelDue: "Cần ôn tập",
       labelAudioSpeed: "🔊 Tốc độ",
-      badgeFree: "💰 0đ · v6.0 Gọi Video AI · 1.000 câu",
+      badgeFree: "💰 0đ · v6.1 Gọi Video Tự Do · 1.000 câu",
       tabLearn: "📖 Học bài",
       tabBasics: "🔤 Hangul & Thanh",
       tabDialogue: "🎭 Nhập vai",
@@ -578,7 +578,7 @@
       viewMode: "video", // "video" (Praktika) | "chat"
       showSub: true,
       showHint: false,
-      showMissions: true,
+      showMissions: false,
       missionsDone: [],
       callStartMs: Date.now(),
       callTimerId: null,
@@ -2180,80 +2180,83 @@
     if (s !== -1 && e > s) {
       try {
         const obj = JSON.parse(cleaned.slice(s, e + 1));
-        if (obj && obj.reply_target) {
+        const target = obj.r || obj.reply_target || "";
+        if (target) {
+          const rawSugs = obj.s || obj.suggestions;
+          const sugs = Array.isArray(rawSugs)
+            ? rawSugs.slice(0, 3).map((x) =>
+                typeof x === "string"
+                  ? { target: x, pron: "", meaning: "" }
+                  : { target: String(x.t || x.target || ""), pron: String(x.p || x.pron || ""), meaning: String(x.m || x.meaning || "") }
+              ).filter((x) => x.target)
+            : [];
           return {
-            reply_target: String(obj.reply_target || "").trim(),
-            reply_pron: String(obj.reply_pron || "").trim(),
-            reply_translation: String(obj.reply_translation || "").trim(),
-            better_way: String(obj.better_way || "").trim(),
-            better_pron: String(obj.better_pron || "").trim(),
-            feedback: String(obj.feedback || "").trim(),
-            suggestions: Array.isArray(obj.suggestions) ? obj.suggestions.slice(0, 3) : [],
+            reply_target: String(target).trim(),
+            reply_pron: String(obj.p || obj.reply_pron || "").trim(),
+            reply_translation: String(obj.t || obj.reply_translation || "").trim(),
+            better_way: String(obj.b || obj.better_way || "").trim(),
+            better_pron: String(obj.bp || obj.better_pron || "").trim(),
+            feedback: String(obj.f || obj.feedback || "").trim(),
+            suggestions: sugs,
             mission_done: Array.isArray(obj.mission_done) ? obj.mission_done.map(Number).filter((n) => n >= 1 && n <= 3) : [],
           };
         }
       } catch (_err) {
-        // Recover fields via regex if JSON was truncated so raw JSON is NEVER shown!
+        // Recover fields via regex if JSON was truncated
       }
     }
-    const grab = (key) => {
-      const m = cleaned.match(new RegExp(`"${key}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`));
-      return m ? m[1].replace(/\\"/g, '"').replace(/\\n/g, " ").trim() : "";
+    const grab = (keys) => {
+      for (const key of keys) {
+        const m = cleaned.match(new RegExp(`"${key}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`));
+        if (m) return m[1].replace(/\\"/g, '"').replace(/\\n/g, " ").trim();
+      }
+      return "";
     };
-    const recoveredTarget = grab("reply_target");
+    const recoveredTarget = grab(["r", "reply_target"]);
     if (recoveredTarget) {
       return {
         reply_target: recoveredTarget,
-        reply_pron: grab("reply_pron"),
-        reply_translation: grab("reply_translation"),
-        better_way: grab("better_way"),
-        better_pron: grab("better_pron"),
-        feedback: grab("feedback"),
+        reply_pron: grab(["p", "reply_pron"]),
+        reply_translation: grab(["t", "reply_translation"]),
+        better_way: grab(["b", "better_way"]),
+        better_pron: grab(["bp", "better_pron"]),
+        feedback: grab(["f", "feedback"]),
         suggestions: [],
+        mission_done: [],
       };
     }
     const safeText = cleaned.startsWith("{") ? t("aiThinking") : cleaned;
-    return { reply_target: safeText, reply_pron: "", reply_translation: "", better_way: "", better_pron: "", feedback: "", suggestions: [] };
+    return { reply_target: safeText, reply_pron: "", reply_translation: "", better_way: "", better_pron: "", feedback: "", suggestions: [], mission_done: [] };
   }
 
   function buildClientSystemPrompt(scenarioPrompt, openerText) {
-    const openerCtx = openerText ? ` You opened the conversation with: "${openerText}".` : "";
-    const missions = getActiveScenarioMissions();
-    const mStr = missions.map((m, i) => `${i + 1}) ${m}`).join(" ");
+    const isFree = state.ai.scenarioId === "free";
+    const sceneLine = isFree
+      ? "Chat 100% freely on ANY topic the user wants (daily life, work, food, travel, jokes, anything). Follow the user's topic naturally like a real friend — NEVER force scripted scenarios."
+      : `Context: ${scenarioPrompt}. Follow wherever the user naturally leads the conversation.`;
+    const openerCtx = openerText ? ` Previous greeting: "${openerText}".` : "";
     if (state.direction === "ko_to_vi") {
-      return `You are Lan, a warm native Vietnamese video-call tutor from Hanoi (STRICT Northern Hanoi vocabulary: cốc, bát, quả, lạc, lợn, dứa, điều hòa, mũ, Vâng ạ). Learner level: ${state.level}. Scene: ${scenarioPrompt}.${openerCtx}
-Missions: ${mStr}
-Rules:
-1. Reply naturally in character in 1-2 short Hanoi Vietnamese sentences and ask 1 easy follow-up question.
-2. Write accurate, easy Korean Hangul pronunciation in "reply_pron".
-3. Fill "better_way" ONLY if the user wrote in Korean or made a real mistake in Vietnamese (otherwise leave "").
-4. Always provide exactly 2 short, practical next-reply "suggestions" that directly answer your reply.
-5. In "mission_done", list mission numbers (1, 2, 3) the user has achieved so far.
-Return ONLY valid JSON:
-{"reply_target":"...","reply_pron":"...","reply_translation":"...","better_way":"","better_pron":"","feedback":"","mission_done":[],"suggestions":[{"target":"...","pron":"...","meaning":"..."},{"target":"...","pron":"...","meaning":"..."}]}`;
+      return `You are Lan, a friendly native Vietnamese friend from Hanoi (Northern vocab: cốc, bát, quả, lạc, lợn, dứa, điều hòa, Vâng ạ). ${sceneLine}${openerCtx}
+Reply naturally in 1-2 short Hanoi Vietnamese sentences + 1 casual follow-up question. Keep it concise & fast!
+Return STRICT compact JSON only:
+{"r":"Hanoi reply","p":"Hangul pronunciation","t":"Korean translation","b":"better Hanoi phrasing of user msg ONLY if mistake/Korean else empty","bp":"Hangul pron of b or empty","f":"very short Korean tip or empty","s":[{"t":"short Hanoi reply 1","p":"Hangul","m":"Korean"},{"t":"short Hanoi reply 2","p":"Hangul","m":"Korean"}]}`;
     }
-    return `You are Jisu, a warm native Korean video-call tutor from Seoul. Learner level: ${state.level}. Scene: ${scenarioPrompt}.${openerCtx}
-Missions: ${mStr}
-Rules:
-1. Reply naturally in character in 1-2 short Seoul Korean sentences and ask 1 easy follow-up question.
-2. Write clear Romanization in "reply_pron" and Northern Vietnamese in "reply_translation".
-3. Fill "better_way" ONLY if the user wrote in Vietnamese or made a real mistake in Korean (otherwise leave "").
-4. Always provide exactly 2 short, practical next-reply "suggestions" that directly answer your reply.
-5. In "mission_done", list mission numbers (1, 2, 3) the user has achieved so far.
-Return ONLY valid JSON:
-{"reply_target":"...","reply_pron":"...","reply_translation":"...","better_way":"","better_pron":"","feedback":"","mission_done":[],"suggestions":[{"target":"...","pron":"...","meaning":"..."},{"target":"...","pron":"...","meaning":"..."}]}`;
+    return `You are Jisu, a friendly native Korean friend from Seoul. ${sceneLine}${openerCtx}
+Reply naturally in 1-2 short Seoul Korean sentences + 1 casual follow-up question. Keep it concise & fast!
+Return STRICT compact JSON only:
+{"r":"Seoul Korean reply","p":"Romanization","t":"Northern Vietnamese translation","b":"better Korean phrasing of user msg ONLY if mistake/Vietnamese else empty","bp":"Romanization of b or empty","f":"very short Vietnamese tip or empty","s":[{"t":"short Korean reply 1","p":"Rom","m":"VN"},{"t":"short Korean reply 2","p":"Rom","m":"VN"}]}`;
   }
 
   async function callPollinationsKeyless(systemPrompt, messagesPayload) {
-    // 100% Free, 0-Key, 0-Login public OpenAI-compatible AI endpoint!
+    // Verified live: model "openai-fast" works 100% keyless (0 key, 0 login)!
     let lastStatus = 503;
     for (let attempt = 0; attempt < 2; attempt++) {
       const resp = await fetch("https://text.pollinations.ai/openai", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: "openai",
-          temperature: 0.45,
+          model: "openai-fast",
+          temperature: 0.55,
           messages: [{ role: "system", content: systemPrompt }].concat(messagesPayload),
         }),
       });
@@ -2263,24 +2266,24 @@ Return ONLY valid JSON:
       }
       lastStatus = resp.status;
       if (resp.status === 503 || resp.status === 429) {
-        await new Promise((r) => setTimeout(r, 1400));
+        await new Promise((r) => setTimeout(r, 1000));
         continue;
       }
       break;
     }
     throw new Error(
       lastStatus === 503 || lastStatus === 429
-        ? "무료 공용 AI가 잠시 혼잡합니다. 3초 뒤 다시 말씀해 주세요! (상단 초록 배지에서 Groq 키 입력 시 1초 초고속)"
+        ? "무료 공용 AI가 잠시 혼잡합니다. 3초 뒤 다시 말씀해 주세요! (상단 초록 배지에 Groq 키 입력 시 0.5초 초고속)"
         : `Public AI HTTP ${lastStatus}`
     );
   }
 
   async function callGroqChatFast(key, systemPrompt, messagesPayload) {
-    // 70B first for accurate Korean + Hanoi Vietnamese tones/grammar (still ~0.8s on Groq LPU!)
+    // 70B with compact 4-key JSON responds in ~0.5-0.8s on Groq LPU!
     const models = [
       "llama-3.3-70b-versatile",
-      "meta-llama/llama-4-scout-17b-16e-instruct",
       "llama-3.1-8b-instant",
+      "meta-llama/llama-4-scout-17b-16e-instruct",
     ];
     let lastStatus = 500;
     for (const model of models) {
@@ -2289,8 +2292,8 @@ Return ONLY valid JSON:
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           model,
-          temperature: 0.45,
-          max_tokens: 900,
+          temperature: 0.55,
+          max_tokens: 420,
           response_format: { type: "json_object" },
           messages: [{ role: "system", content: systemPrompt }].concat(messagesPayload),
         }),
@@ -2708,7 +2711,7 @@ Return ONLY valid JSON:
       // Auto-send 1.1s after pause so user never waits 4-5s!
       if (state.ai.silenceTimerId) clearTimeout(state.ai.silenceTimerId);
       if (state.ai.liveText) {
-        state.ai.silenceTimerId = setTimeout(commitSpeechNow, 1100);
+        state.ai.silenceTimerId = setTimeout(commitSpeechNow, 750);
       }
     };
 
@@ -3245,6 +3248,13 @@ Return ONLY valid JSON:
     $("btnVcOpenChatLog").addEventListener("click", () => {
       $("vcReportOverlay").classList.add("hidden");
       setAiViewMode("chat");
+    });
+    $("vcFreeInputForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      unlockSpeechSynthesis();
+      const val = $("vcFreeInput").value;
+      $("vcFreeInput").value = "";
+      sendAiMessage(val);
     });
 
     $("btnAiVoiceHero").addEventListener("click", () => handleAiVoiceHeroTap(false));
