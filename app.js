@@ -705,7 +705,70 @@
     return matching[0];
   }
 
-  function speakViaBrowserTTS(text, lang, slow = false) {
+  function splitTtsChunks(text, maxLen = 170) {
+    const clean = String(text || "").replace(/\s+/g, " ").trim();
+    if (!clean) return [];
+    if (clean.length <= maxLen) return [clean];
+    const parts = clean.split(/(?<=[.!?。,;])\s+/);
+    const out = [];
+    let cur = "";
+    for (const p of parts) {
+      if ((cur + " " + p).trim().length <= maxLen) {
+        cur = (cur + " " + p).trim();
+      } else {
+        if (cur) out.push(cur);
+        cur = p.slice(0, maxLen);
+      }
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+
+  let dynamicSpeakToken = 0;
+
+  function playUrlWithSpeed(url, rate) {
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = (ok) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(ok);
+      };
+      const timer = setTimeout(() => done(false), 15000);
+      const enforceRate = () => {
+        try {
+          audioPlayer.defaultPlaybackRate = rate;
+          audioPlayer.playbackRate = rate;
+        } catch (_e) { /* ignore */ }
+      };
+      try {
+        audioPlayer.pause();
+        audioPlayer.preservesPitch = true;
+        audioPlayer.webkitPreservesPitch = true;
+        enforceRate();
+        audioPlayer.onloadedmetadata = enforceRate;
+        audioPlayer.oncanplay = enforceRate;
+        audioPlayer.onplay = enforceRate;
+        audioPlayer.onplaying = () => {
+          enforceRate();
+          setTimeout(() => { if (!audioPlayer.paused) enforceRate(); }, 60);
+        };
+        audioPlayer.onended = () => done(true);
+        audioPlayer.onerror = () => done(false);
+        audioPlayer.src = url;
+        enforceRate();
+        const p = audioPlayer.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => done(false));
+        }
+      } catch (_e) {
+        done(false);
+      }
+    });
+  }
+
+  function speakNativeSpeechSynth(text, lang, slow = false) {
     if (!text || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
@@ -714,6 +777,29 @@
     if (best) utter.voice = best;
     utter.rate = getTtsRate(slow);
     window.speechSynthesis.speak(utter);
+  }
+
+  async function speakViaBrowserTTS(text, lang, slow = false) {
+    if (!text) return;
+    // For Vietnamese (AI Chat / Examples), use Google Hanoi Northern TTS via <audio>
+    // instead of iOS Safari's Southern 'Linh' voice!
+    if (lang === "vi") {
+      const token = ++dynamicSpeakToken;
+      const chunks = splitTtsChunks(text, 170);
+      const rate = getEffectiveRate(slow);
+      for (const chunk of chunks) {
+        if (token !== dynamicSpeakToken) return;
+        const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=vi&ttsspeed=1&q=${encodeURIComponent(chunk)}`;
+        const ok = await playUrlWithSpeed(url, rate);
+        if (token !== dynamicSpeakToken) return;
+        if (!ok) {
+          speakNativeSpeechSynth(text, lang, slow);
+          return;
+        }
+      }
+      return;
+    }
+    speakNativeSpeechSynth(text, lang, slow);
   }
 
   function stopSequence() {
@@ -727,7 +813,7 @@
   }
 
   function playMp3ById(audioId, lang, fallbackText, slow = false) {
-    const mp3Url = `./audio/${lang}/${audioId}.mp3?v=4.0`;
+    const mp3Url = `./audio/${lang}/${audioId}.mp3?v=5.0`;
     return new Promise((resolve) => {
       let settled = false;
       const done = (ok) => {
