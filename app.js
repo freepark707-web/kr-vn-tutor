@@ -248,7 +248,7 @@
       labelMastered: "완전 익힘",
       labelDue: "복습 필요",
       labelAudioSpeed: "🔊 속도",
-      badgeFree: "💰 0원 · 1,000개 + 32개 역할극",
+      badgeFree: "💰 0원 · v5.1 하노이 북부 · 1,000개",
       tabLearn: "📖 배우기",
       tabBasics: "🔤 한글·성조",
       tabDialogue: "🎭 실전 역할극",
@@ -371,7 +371,7 @@
       labelMastered: "Đã thuộc",
       labelDue: "Cần ôn tập",
       labelAudioSpeed: "🔊 Tốc độ",
-      badgeFree: "💰 0đ · 1.000 câu + 32 nhập vai",
+      badgeFree: "💰 0đ · v5.1 Giọng Hà Nội · 1.000 câu",
       tabLearn: "📖 Học bài",
       tabBasics: "🔤 Hangul & Thanh",
       tabDialogue: "🎭 Nhập vai",
@@ -677,15 +677,26 @@
   }
 
   let ttsUnlocked = false;
+  // Tiny 44-byte silent WAV to unlock iOS Safari <audio> autoplay synchronously on user tap
+  const SILENT_WAV_URI = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+
   function unlockSpeechSynthesis() {
-    if (ttsUnlocked || !("speechSynthesis" in window)) return;
-    try {
-      const silent = new SpeechSynthesisUtterance("");
-      silent.volume = 0;
-      window.speechSynthesis.speak(silent);
+    if (!ttsUnlocked) {
       ttsUnlocked = true;
-    } catch (_e) {
-      // Ignore
+      try {
+        if (audioPlayer && audioPlayer.paused) {
+          audioPlayer.src = SILENT_WAV_URI;
+          const p = audioPlayer.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        }
+      } catch (_e) { /* ignore */ }
+      if ("speechSynthesis" in window) {
+        try {
+          const silent = new SpeechSynthesisUtterance("");
+          silent.volume = 0;
+          window.speechSynthesis.speak(silent);
+        } catch (_e) { /* ignore */ }
+      }
     }
   }
 
@@ -793,7 +804,8 @@
         const ok = await playUrlWithSpeed(url, rate);
         if (token !== dynamicSpeakToken) return;
         if (!ok) {
-          speakNativeSpeechSynth(text, lang, slow);
+          // Do NOT silently fall back to iOS Southern 'Linh' voice on iPhone!
+          if (!IS_IOS) speakNativeSpeechSynth(text, lang, slow);
           return;
         }
       }
