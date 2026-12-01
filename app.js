@@ -248,7 +248,7 @@
       labelMastered: "완전 익힘",
       labelDue: "복습 필요",
       labelAudioSpeed: "🔊 속도",
-      badgeFree: "💰 0원 · v5.1 하노이 북부 · 1,000개",
+      badgeFree: "💰 0원 · v5.2 하노이 북부 · 1,000개",
       tabLearn: "📖 배우기",
       tabBasics: "🔤 한글·성조",
       tabDialogue: "🎭 실전 역할극",
@@ -371,7 +371,7 @@
       labelMastered: "Đã thuộc",
       labelDue: "Cần ôn tập",
       labelAudioSpeed: "🔊 Tốc độ",
-      badgeFree: "💰 0đ · v5.1 Giọng Hà Nội · 1.000 câu",
+      badgeFree: "💰 0đ · v5.2 Giọng Hà Nội · 1.000 câu",
       tabLearn: "📖 Học bài",
       tabBasics: "🔤 Hangul & Thanh",
       tabDialogue: "🎭 Nhập vai",
@@ -535,7 +535,8 @@
       voiceCancelled: false,
     },
     sequenceAbort: false,
-    playbackRate: 0.75,
+    playbackRateVi: 0.75,
+    playbackRateKo: 1.0,
     builtinItems: rawData.items.map((x) => Object.assign({}, x, { is_custom: false })),
     customItems: [],
     progressMap: {},
@@ -592,8 +593,13 @@
     if (["kinder", "elementary", "teen", "adult"].includes(prefs.level)) {
       state.level = prefs.level;
     }
-    if (typeof prefs.playbackRate === "number" && prefs.playbackRate >= 0.45 && prefs.playbackRate <= 1.2) {
-      state.playbackRate = prefs.playbackRate;
+    if (typeof prefs.playbackRateVi === "number" && prefs.playbackRateVi >= 0.45 && prefs.playbackRateVi <= 1.2) {
+      state.playbackRateVi = prefs.playbackRateVi;
+    } else if (typeof prefs.playbackRate === "number" && prefs.playbackRate >= 0.45 && prefs.playbackRate <= 1.2) {
+      state.playbackRateVi = prefs.playbackRate;
+    }
+    if (typeof prefs.playbackRateKo === "number" && prefs.playbackRateKo >= 0.85 && prefs.playbackRateKo <= 1.2) {
+      state.playbackRateKo = prefs.playbackRateKo;
     }
     const aiCfg = readJson(STORAGE_KEYS.AI_CONFIG, {});
     if (typeof aiCfg.proxyUrl === "string" && aiCfg.proxyUrl.trim()) {
@@ -610,21 +616,41 @@
     writeJson(STORAGE_KEYS.PREFS, {
       direction: state.direction,
       level: state.level,
-      playbackRate: state.playbackRate,
+      playbackRateVi: state.playbackRateVi,
+      playbackRateKo: state.playbackRateKo,
     });
   }
 
   const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
-  function getEffectiveRate(slow = false) {
-    const base = state.playbackRate || 0.75;
+  const SPEED_PRESETS = {
+    vi: [0.5, 0.65, 0.75, 0.9, 1.0],
+    // Korean slurs/muffles below 0.85x, so keep Korean crisp & natural!
+    ko: [0.85, 0.92, 1.0, 1.1],
+  };
+
+  function getActiveSpeedRate(lang) {
+    const l = lang || getTargetLang();
+    return l === "ko" ? (state.playbackRateKo || 1.0) : (state.playbackRateVi || 0.75);
+  }
+
+  function getEffectiveRate(slow = false, lang = null) {
+    const l = lang || getTargetLang();
+    const base = getActiveSpeedRate(l);
+    if (l === "ko") {
+      // Never stretch/drag Korean syllables below 0.85x so pronunciation stays crisp!
+      return slow ? Math.max(0.85, Number((base * 0.88).toFixed(2))) : Math.max(0.85, base);
+    }
     return slow ? Math.max(0.45, Number((base * 0.78).toFixed(2))) : base;
   }
 
-  function getTtsRate(slow = false) {
-    const base = getEffectiveRate(slow);
-    // iOS Safari SpeechSynthesis speaks ~35% faster than Chrome at the same rate number
+  function getTtsRate(slow = false, lang = null) {
+    const l = lang || getTargetLang();
+    const base = getEffectiveRate(slow, l);
+    if (l === "ko") {
+      return IS_IOS ? Math.max(0.8, Number((base * 0.9).toFixed(2))) : base;
+    }
     return IS_IOS ? Math.max(0.32, Number((base * 0.72).toFixed(2))) : base;
   }
 
@@ -635,9 +661,31 @@
   }
 
   function renderSpeedButtons() {
-    document.querySelectorAll("#speedBtns .speed-btn").forEach((btn) => {
-      const rate = parseFloat(btn.dataset.rate);
-      btn.classList.toggle("active", Math.abs(rate - state.playbackRate) < 0.01);
+    const wrap = $("speedBtns");
+    if (!wrap) return;
+    const lang = getTargetLang();
+    const presets = SPEED_PRESETS[lang] || SPEED_PRESETS.vi;
+    const current = getActiveSpeedRate(lang);
+    wrap.innerHTML = "";
+    presets.forEach((rate) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `speed-btn ${Math.abs(rate - current) < 0.01 ? "active" : ""}`;
+      btn.dataset.rate = String(rate);
+      btn.textContent = `${rate}x`;
+      btn.addEventListener("click", () => {
+        if (lang === "ko") {
+          state.playbackRateKo = rate;
+        } else {
+          state.playbackRateVi = rate;
+        }
+        savePrefs();
+        renderSpeedButtons();
+        if (!audioPlayer.paused) {
+          audioPlayer.playbackRate = rate;
+        }
+      });
+      wrap.appendChild(btn);
     });
   }
 
@@ -786,7 +834,7 @@
     utter.lang = lang === "vi" ? "vi-VN" : "ko-KR";
     const best = pickBestVoice(lang);
     if (best) utter.voice = best;
-    utter.rate = getTtsRate(slow);
+    utter.rate = getTtsRate(slow, lang);
     window.speechSynthesis.speak(utter);
   }
 
@@ -797,7 +845,7 @@
     if (lang === "vi") {
       const token = ++dynamicSpeakToken;
       const chunks = splitTtsChunks(text, 170);
-      const rate = getEffectiveRate(slow);
+      const rate = getEffectiveRate(slow, "vi");
       for (const chunk of chunks) {
         if (token !== dynamicSpeakToken) return;
         const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=vi&ttsspeed=1&q=${encodeURIComponent(chunk)}`;
@@ -836,7 +884,7 @@
       };
       const safetyTimer = setTimeout(() => done(false), 12000);
       try {
-        const rate = getEffectiveRate(slow);
+        const rate = getEffectiveRate(slow, lang);
         const enforceRate = () => {
           try {
             audioPlayer.defaultPlaybackRate = rate;
@@ -2587,6 +2635,7 @@ Return ONLY valid JSON:
       state.basicsSubtab = dir === "ko_to_vi" ? "vi" : "ko";
       state.ai.micLang = dir === "ko_to_vi" ? "vi" : "ko";
       renderAiMicLangButtons();
+      renderSpeedButtons();
       cancelAiVoice();
       if (state.ai.history.length === 1 && state.ai.history[0].isOpener) {
         state.ai.history = [];
@@ -2599,19 +2648,6 @@ Return ONLY valid JSON:
 
     $("dirKoToVi").addEventListener("click", () => switchDir("ko_to_vi"));
     $("dirViToKo").addEventListener("click", () => switchDir("vi_to_ko"));
-
-    document.querySelectorAll("#speedBtns .speed-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const rate = parseFloat(btn.dataset.rate);
-        if (!Number.isFinite(rate)) return;
-        state.playbackRate = rate;
-        savePrefs();
-        renderSpeedButtons();
-        if (!audioPlayer.paused) {
-          audioPlayer.playbackRate = rate;
-        }
-      });
-    });
     renderSpeedButtons();
 
     document.querySelectorAll(".mode-tab").forEach((tab) => {
