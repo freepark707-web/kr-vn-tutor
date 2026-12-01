@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=4.2" />
+  <link rel="stylesheet" href="./styles.css?v=4.3" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -53,11 +53,11 @@
       <div class="speed-pill" role="group" aria-label="Audio Playback Speed">
         <span id="labelAudioSpeed" class="speed-label">🔊 속도</span>
         <div class="speed-btns" id="speedBtns">
-          <button type="button" class="speed-btn" data-rate="0.6">0.6x</button>
-          <button type="button" class="speed-btn" data-rate="0.75">0.75x</button>
-          <button type="button" class="speed-btn active" data-rate="0.85">0.85x</button>
+          <button type="button" class="speed-btn" data-rate="0.5">0.5x</button>
+          <button type="button" class="speed-btn" data-rate="0.65">0.65x</button>
+          <button type="button" class="speed-btn active" data-rate="0.75">0.75x</button>
+          <button type="button" class="speed-btn" data-rate="0.9">0.9x</button>
           <button type="button" class="speed-btn" data-rate="1.0">1.0x</button>
-          <button type="button" class="speed-btn" data-rate="1.15">1.15x</button>
         </div>
       </div>
     </section>
@@ -313,6 +313,13 @@
 
           <!-- 스픽(Speak) 스타일 원탭 초고속 음성 대화 바 -->
           <div class="ai-voice-dock">
+            <div class="ai-voice-lang-row">
+              <span id="labelAiMicLang" class="ai-voice-lang-label">🎤 내가 말할 언어:</span>
+              <div class="ai-voice-lang-btns" role="group" aria-label="Voice Input Language">
+                <button id="btnAiMicLangVi" type="button" class="speed-btn active" data-mic-lang="vi">🇻🇳 베트남어</button>
+                <button id="btnAiMicLangKo" type="button" class="speed-btn" data-mic-lang="ko">🇰🇷 한국어</button>
+              </div>
+            </div>
             <div id="aiVoiceLiveText" class="ai-voice-live hidden"></div>
             <div class="ai-voice-btn-row">
               <button id="btnAiVoiceHero" class="btn ai-voice-hero" type="button">
@@ -459,6 +466,6 @@
 
   <audio id="audioPlayer" playsinline preload="none"></audio>
   <script src="./data.js?v=4.0"></script>
-  <script src="./app.js?v=4.2"></script>
+  <script src="./app.js?v=4.3"></script>
 </body>
 </html>

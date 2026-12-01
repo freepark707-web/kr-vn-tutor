@@ -919,6 +919,26 @@ body {
   margin-bottom: 10px;
 }
 
+.ai-voice-lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ai-voice-lang-label {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.ai-voice-lang-btns {
+  display: flex;
+  gap: 5px;
+}
+
 .ai-voice-live {
   padding: 8px 12px;
   margin-bottom: 8px;

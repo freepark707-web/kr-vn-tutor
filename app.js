@@ -351,6 +351,7 @@
       aiVoiceStopSend: "말 끝! 지금 바로 전송",
       aiVoiceTranscribing: "⚡ 초고속 음성 인식 중...",
       aiVoiceCancel: "✕ 취소",
+      labelAiMicLang: "🎤 내가 말할 언어:",
       aiCorrTitle: "✏️ 더 자연스러운 원어민 표현",
       aiPlaceholder: "직접 입력하거나 위 음성 버튼을 눌러 말해보세요...",
       aiWelcome: "안녕하세요! 하노이 북부 원어민 AI 선생님이에요. 위에서 상황을 고르고 편하게 말을 걸어 보세요!",
@@ -473,6 +474,7 @@
       aiVoiceStopSend: "Nói xong! Gửi ngay",
       aiVoiceTranscribing: "⚡ Đang nhận diện giọng nói siêu tốc...",
       aiVoiceCancel: "✕ Hủy",
+      labelAiMicLang: "🎤 Ngôn ngữ bạn nói:",
       aiCorrTitle: "✏️ Cách nói tự nhiên như người bản xứ",
       aiPlaceholder: "Nhập tin nhắn hoặc bấm nút giọng nói ở trên...",
       aiWelcome: "Xin chào! Mình là gia sư AI tiếng Hàn chuẩn Seoul. Chọn tình huống ở trên và bắt đầu trò chuyện tự do nhé!",
@@ -517,6 +519,7 @@
       proxyUrl: DEFAULT_AI_PROXY_URL,
       directKey: "",
       scenarioId: "free",
+      micLang: "vi",
       history: [],
       busy: false,
       recording: false,
@@ -532,7 +535,7 @@
       voiceCancelled: false,
     },
     sequenceAbort: false,
-    playbackRate: 0.85,
+    playbackRate: 0.75,
     builtinItems: rawData.items.map((x) => Object.assign({}, x, { is_custom: false })),
     customItems: [],
     progressMap: {},
@@ -589,7 +592,7 @@
     if (["kinder", "elementary", "teen", "adult"].includes(prefs.level)) {
       state.level = prefs.level;
     }
-    if (typeof prefs.playbackRate === "number" && prefs.playbackRate >= 0.5 && prefs.playbackRate <= 1.3) {
+    if (typeof prefs.playbackRate === "number" && prefs.playbackRate >= 0.45 && prefs.playbackRate <= 1.2) {
       state.playbackRate = prefs.playbackRate;
     }
     const aiCfg = readJson(STORAGE_KEYS.AI_CONFIG, {});
@@ -600,6 +603,7 @@
       state.ai.directKey = aiCfg.directKey.trim();
     }
     state.basicsSubtab = state.direction === "ko_to_vi" ? "vi" : "ko";
+    state.ai.micLang = state.direction === "ko_to_vi" ? "vi" : "ko";
   }
 
   function savePrefs() {
@@ -610,9 +614,24 @@
     });
   }
 
+  const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
   function getEffectiveRate(slow = false) {
-    const base = state.playbackRate || 0.85;
-    return slow ? Math.max(0.5, Number((base * 0.78).toFixed(2))) : base;
+    const base = state.playbackRate || 0.75;
+    return slow ? Math.max(0.45, Number((base * 0.78).toFixed(2))) : base;
+  }
+
+  function getTtsRate(slow = false) {
+    const base = getEffectiveRate(slow);
+    // iOS Safari SpeechSynthesis speaks ~35% faster than Chrome at the same rate number
+    return IS_IOS ? Math.max(0.32, Number((base * 0.72).toFixed(2))) : base;
+  }
+
+  function renderAiMicLangButtons() {
+    document.querySelectorAll(".ai-voice-lang-btns .speed-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.micLang === state.ai.micLang);
+    });
   }
 
   function renderSpeedButtons() {
@@ -693,7 +712,7 @@
     utter.lang = lang === "vi" ? "vi-VN" : "ko-KR";
     const best = pickBestVoice(lang);
     if (best) utter.voice = best;
-    utter.rate = getEffectiveRate(slow);
+    utter.rate = getTtsRate(slow);
     window.speechSynthesis.speak(utter);
   }
 
@@ -720,15 +739,22 @@
       const safetyTimer = setTimeout(() => done(false), 12000);
       try {
         const rate = getEffectiveRate(slow);
+        const enforceRate = () => {
+          try {
+            audioPlayer.defaultPlaybackRate = rate;
+            audioPlayer.playbackRate = rate;
+          } catch (_e) { /* ignore */ }
+        };
         audioPlayer.pause();
         audioPlayer.preservesPitch = true;
         audioPlayer.webkitPreservesPitch = true;
-        audioPlayer.defaultPlaybackRate = rate;
-        audioPlayer.onloadedmetadata = () => {
-          audioPlayer.playbackRate = rate;
-        };
-        audioPlayer.onplay = () => {
-          audioPlayer.playbackRate = rate;
+        enforceRate();
+        audioPlayer.onloadedmetadata = enforceRate;
+        audioPlayer.oncanplay = enforceRate;
+        audioPlayer.onplay = enforceRate;
+        audioPlayer.onplaying = () => {
+          enforceRate();
+          setTimeout(() => { if (!audioPlayer.paused) enforceRate(); }, 60);
         };
         audioPlayer.onended = () => done(true);
         audioPlayer.onerror = () => {
@@ -736,7 +762,7 @@
           done(false);
         };
         audioPlayer.src = mp3Url;
-        audioPlayer.playbackRate = rate;
+        enforceRate();
         const p = audioPlayer.play();
         if (p && typeof p.catch === "function") {
           p.catch(() => {
@@ -833,7 +859,7 @@
       "btnRpSwapRetry", "btnRpReplay",
       "labelAiTitle", "labelAiAutoSpeak", "btnAiReset", "btnAiToggleSettings",
       "labelAiSettingsDesc", "labelAiProxyUrl", "labelAiDirectKey",
-      "btnAiSaveSettings", "btnAiTestConn", "btnAiHideSettings", "btnAiSend", "labelAiSuggestions",
+      "btnAiSaveSettings", "btnAiTestConn", "btnAiHideSettings", "btnAiSend", "labelAiSuggestions", "labelAiMicLang",
     ];
     idMap.forEach((id) => {
       if ($(id)) $(id).textContent = t(id);
@@ -1645,33 +1671,66 @@
         const obj = JSON.parse(cleaned.slice(s, e + 1));
         if (obj && obj.reply_target) {
           return {
-            reply_target: String(obj.reply_target || ""),
-            reply_pron: String(obj.reply_pron || ""),
-            reply_translation: String(obj.reply_translation || ""),
-            better_way: String(obj.better_way || ""),
-            better_pron: String(obj.better_pron || ""),
-            feedback: String(obj.feedback || ""),
+            reply_target: String(obj.reply_target || "").trim(),
+            reply_pron: String(obj.reply_pron || "").trim(),
+            reply_translation: String(obj.reply_translation || "").trim(),
+            better_way: String(obj.better_way || "").trim(),
+            better_pron: String(obj.better_pron || "").trim(),
+            feedback: String(obj.feedback || "").trim(),
             suggestions: Array.isArray(obj.suggestions) ? obj.suggestions.slice(0, 3) : [],
           };
         }
       } catch (_err) {
-        // Fallback below
+        // Recover fields via regex if JSON was truncated so raw JSON is NEVER shown!
       }
     }
-    return { reply_target: cleaned, reply_pron: "", reply_translation: "", better_way: "", better_pron: "", feedback: "", suggestions: [] };
+    const grab = (key) => {
+      const m = cleaned.match(new RegExp(`"${key}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`));
+      return m ? m[1].replace(/\\"/g, '"').replace(/\\n/g, " ").trim() : "";
+    };
+    const recoveredTarget = grab("reply_target");
+    if (recoveredTarget) {
+      return {
+        reply_target: recoveredTarget,
+        reply_pron: grab("reply_pron"),
+        reply_translation: grab("reply_translation"),
+        better_way: grab("better_way"),
+        better_pron: grab("better_pron"),
+        feedback: grab("feedback"),
+        suggestions: [],
+      };
+    }
+    const safeText = cleaned.startsWith("{") ? t("aiThinking") : cleaned;
+    return { reply_target: safeText, reply_pron: "", reply_translation: "", better_way: "", better_pron: "", feedback: "", suggestions: [] };
   }
 
-  function buildClientSystemPrompt(scenarioPrompt) {
+  function buildClientSystemPrompt(scenarioPrompt, openerText) {
+    const openerCtx = openerText ? ` You opened the conversation with: "${openerText}".` : "";
     if (state.direction === "ko_to_vi") {
-      return `You are a lively native Vietnamese roleplay partner & coach from Hanoi (STRICT Northern Hanoi vocabulary: cốc, bát, quả, lạc, lợn, dứa, điều hòa, mũ, Vâng ạ). Level: ${state.level}. Scene: ${scenarioPrompt}. Stay in character and keep the conversation engaging with a short follow-up question. If the user speaks Korean or awkward Vietnamese, fill "better_way" with how a Hanoi native would say what they meant (otherwise ""). Return ONLY strict JSON: {"reply_target":"1-2 short natural Hanoi Vietnamese sentences","reply_pron":"Hangul pronunciation","reply_translation":"Korean translation","better_way":"natural Hanoi phrasing of user's message or empty string","better_pron":"Hangul pronunciation of better_way or empty","feedback":"1 very short Korean coaching tip or empty","suggestions":[{"target":"short Hanoi reply 1","pron":"Hangul pron","meaning":"short Korean meaning"},{"target":"short Hanoi reply 2","pron":"Hangul pron","meaning":"short Korean meaning"}]}`;
+      return `You are a warm, natural native Vietnamese conversation partner from Hanoi (STRICT Northern Hanoi vocabulary: cốc, bát, quả, lạc, lợn, dứa, điều hòa, mũ, Vâng ạ). Learner level: ${state.level}. Scene: ${scenarioPrompt}.${openerCtx}
+Rules:
+1. Reply naturally in character in 1-2 short Hanoi Vietnamese sentences and ask 1 easy follow-up question.
+2. Write accurate, easy Korean Hangul pronunciation in "reply_pron".
+3. Fill "better_way" ONLY if the user wrote in Korean or made a real mistake in Vietnamese (otherwise leave "").
+4. Always provide exactly 2 short, practical next-reply "suggestions" that directly answer your reply.
+Return ONLY valid JSON:
+{"reply_target":"...","reply_pron":"...","reply_translation":"...","better_way":"","better_pron":"","feedback":"","suggestions":[{"target":"...","pron":"...","meaning":"..."},{"target":"...","pron":"...","meaning":"..."}]}`;
     }
-    return `You are a lively native Korean roleplay partner & coach from Seoul. Level: ${state.level}. Scene: ${scenarioPrompt}. Stay in character with a short follow-up question. If the user speaks Vietnamese or awkward Korean, fill "better_way" with natural Seoul Korean for what they meant (otherwise ""). Return ONLY strict JSON: {"reply_target":"1-2 short natural Seoul Korean sentences","reply_pron":"Romanization","reply_translation":"Northern Vietnamese translation","better_way":"natural Seoul Korean phrasing of user's message or empty string","better_pron":"Romanization of better_way or empty","feedback":"1 very short Vietnamese tip or empty","suggestions":[{"target":"short Korean reply 1","pron":"Romanization","meaning":"short Vietnamese meaning"},{"target":"short Korean reply 2","pron":"Romanization","meaning":"short Vietnamese meaning"}]}`;
+    return `You are a warm, natural native Korean conversation partner from Seoul. Learner level: ${state.level}. Scene: ${scenarioPrompt}.${openerCtx}
+Rules:
+1. Reply naturally in character in 1-2 short Seoul Korean sentences and ask 1 easy follow-up question.
+2. Write clear Romanization in "reply_pron" and Northern Vietnamese in "reply_translation".
+3. Fill "better_way" ONLY if the user wrote in Vietnamese or made a real mistake in Korean (otherwise leave "").
+4. Always provide exactly 2 short, practical next-reply "suggestions" that directly answer your reply.
+Return ONLY valid JSON:
+{"reply_target":"...","reply_pron":"...","reply_translation":"...","better_way":"","better_pron":"","feedback":"","suggestions":[{"target":"...","pron":"...","meaning":"..."},{"target":"...","pron":"...","meaning":"..."}]}`;
   }
 
   async function callGroqChatFast(key, systemPrompt, messagesPayload) {
+    // 70B first for accurate Korean + Hanoi Vietnamese tones/grammar (still ~0.8s on Groq LPU!)
     const models = [
-      "meta-llama/llama-4-scout-17b-16e-instruct",
       "llama-3.3-70b-versatile",
+      "meta-llama/llama-4-scout-17b-16e-instruct",
       "llama-3.1-8b-instant",
     ];
     let lastStatus = 500;
@@ -1681,8 +1740,8 @@
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           model,
-          temperature: 0.55,
-          max_tokens: 340,
+          temperature: 0.45,
+          max_tokens: 900,
           response_format: { type: "json_object" },
           messages: [{ role: "system", content: systemPrompt }].concat(messagesPayload),
         }),
@@ -1692,14 +1751,13 @@
         return parseClientTutorJson(data?.choices?.[0]?.message?.content || "");
       }
       lastStatus = resp.status;
-      // Retry next fast model on 400/404/429/503
       if (![400, 404, 429, 503].includes(resp.status)) break;
     }
     if (lastStatus === 429) throw new Error("DAILY_QUOTA_REACHED");
     throw new Error(`Groq HTTP ${lastStatus}`);
   }
 
-  async function requestAiReply(messagesPayload, scenarioPrompt) {
+  async function requestAiReply(messagesPayload, scenarioPrompt, openerText) {
     const proxy = (state.ai.proxyUrl || "").trim().replace(/\/+$/, "");
     const key = (state.ai.directKey || "").trim();
 
@@ -1723,7 +1781,7 @@
     }
 
     if (key.startsWith("gsk_")) {
-      return await callGroqChatFast(key, buildClientSystemPrompt(scenarioPrompt), messagesPayload);
+      return await callGroqChatFast(key, buildClientSystemPrompt(scenarioPrompt, openerText), messagesPayload);
     }
 
     if (key.startsWith("AIza")) {
@@ -1737,9 +1795,9 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            systemInstruction: { parts: [{ text: buildClientSystemPrompt(scenarioPrompt) }] },
+            systemInstruction: { parts: [{ text: buildClientSystemPrompt(scenarioPrompt, openerText) }] },
             contents,
-            generationConfig: { temperature: 0.55, maxOutputTokens: 340, responseMimeType: "application/json" },
+            generationConfig: { temperature: 0.45, maxOutputTokens: 900, responseMimeType: "application/json" },
           }),
         }
       );
@@ -1767,12 +1825,16 @@
     renderAiChatMessages();
 
     const sc = getActiveAiScenario();
-    // Send compact recent history (6 turns) for sub-second speed
-    const payload = state.ai.history.slice(-6).map((m) => ({ role: m.role, content: m.content }));
+    const openerMsg = state.ai.history.find((m) => m.isOpener);
+    // Filter out opener and any error messages so LLM always receives clean user-first turns!
+    const cleanTurns = state.ai.history
+      .filter((m) => !m.isOpener && !m.isError)
+      .slice(-8)
+      .map((m) => ({ role: m.role, content: m.content }));
     const t0 = performance.now();
 
     try {
-      const reply = await requestAiReply(payload, sc.prompt);
+      const reply = await requestAiReply(cleanTurns, sc.prompt, openerMsg ? openerMsg.content : "");
       const latencySec = ((performance.now() - t0) / 1000).toFixed(1);
       state.ai.history.push({
         role: "assistant",
@@ -1788,6 +1850,7 @@
       state.ai.history.push({
         role: "assistant",
         content: errMsg,
+        isError: true,
         parsed: { reply_target: errMsg, reply_pron: "", reply_translation: "", better_way: "", better_pron: "", feedback: "", suggestions: [] },
       });
     } finally {
@@ -1889,16 +1952,26 @@
     updateAiVoiceButtonUI();
   }
 
+  function isWhisperHallucination(text) {
+    const t0 = (text || "").trim().toLowerCase().replace(/[.!?,~\s]+/g, " ").trim();
+    if (!t0) return true;
+    const junk = [
+      "thank you", "thank you for watching", "thanks for watching",
+      "subtitles by", "mbc", "시청해 주셔서 감사합니다", "구독과 좋아요",
+      "cảm ơn các bạn đã theo dõi", "hẹn gặp lại các bạn",
+    ];
+    return junk.some((j) => t0 === j || (t0.length < 35 && t0.includes(j)));
+  }
+
   async function transcribeWithGroqWhisper(blob, mimeType) {
     const key = (state.ai.directKey || "").trim();
     const ext = (mimeType || "").includes("mp4") ? "m4a" : (mimeType || "").includes("ogg") ? "ogg" : "webm";
     const fd = new FormData();
     fd.append("file", blob, `speech.${ext}`);
     fd.append("model", "whisper-large-v3-turbo");
+    fd.append("language", state.ai.micLang === "ko" ? "ko" : "vi");
     fd.append("temperature", "0");
     fd.append("response_format", "json");
-    // Hint both languages without locking out Korean/Vietnamese code-switching
-    fd.append("prompt", state.direction === "ko_to_vi" ? "Xin chào, cảm ơn, Hà Nội, 안녕하세요" : "안녕하세요, 감사합니다, Xin chào");
 
     const resp = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
       method: "POST",
@@ -1907,7 +1980,8 @@
     });
     if (!resp.ok) throw new Error(`Whisper HTTP ${resp.status}`);
     const data = await resp.json();
-    return (data.text || "").trim();
+    const txt = (data.text || "").trim();
+    return isWhisperHallucination(txt) ? "" : txt;
   }
 
   async function startGroqWhisperRecording() {
@@ -1917,7 +1991,9 @@
     state.ai.voiceCancelled = false;
     state.ai.liveText = "";
 
-    const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", ""];
+    const candidates = IS_IOS
+      ? ["audio/mp4", "audio/webm", ""]
+      : ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", ""];
     let chosenMime = "";
     for (const m of candidates) {
       if (!m || (window.MediaRecorder && MediaRecorder.isTypeSupported(m))) {
@@ -1934,12 +2010,13 @@
 
     recorder.onstop = async () => {
       const wasCancelled = state.ai.voiceCancelled;
-      const mime = recorder.mimeType || chosenMime || "audio/webm";
+      const elapsedMs = Date.now() - state.ai.recStartMs;
+      const mime = recorder.mimeType || chosenMime || (IS_IOS ? "audio/mp4" : "audio/webm");
       const chunks = state.ai.chunks.slice();
       state.ai.recorder = null;
       cleanupAiVoiceTimers();
 
-      if (wasCancelled || !chunks.length) {
+      if (wasCancelled || !chunks.length || elapsedMs < 350) {
         state.ai.recording = false;
         state.ai.transcribing = false;
         updateAiVoiceButtonUI();
@@ -1947,7 +2024,7 @@
       }
 
       const blob = new Blob(chunks, { type: mime });
-      if (blob.size < 400) {
+      if (blob.size < 800) {
         state.ai.recording = false;
         state.ai.transcribing = false;
         updateAiVoiceButtonUI();
@@ -1967,7 +2044,7 @@
         } else {
           const liveBox = $("aiVoiceLiveText");
           liveBox.classList.remove("hidden");
-          liveBox.textContent = "⚠️ 소리가 너무 작아요. 한 번 더 또렷하게 말씀해 주세요!";
+          liveBox.textContent = "⚠️ 음성이 잘 안 들렸어요. 위 '말할 언어(🇻🇳/🇰🇷)'를 확인하고 한 번 더 또렷하게 말씀해 주세요!";
         }
       } catch (err) {
         state.ai.transcribing = false;
@@ -1980,7 +2057,8 @@
 
     state.ai.recording = true;
     state.ai.recStartMs = Date.now();
-    recorder.start(250);
+    // CRITICAL: start() WITHOUT timeslice so iOS Safari writes a clean valid MP4 file!
+    recorder.start();
     updateAiVoiceButtonUI();
     state.ai.recTimerId = setInterval(updateAiVoiceButtonUI, 200);
   }
@@ -1995,7 +2073,7 @@
     }
 
     const rec = new SpeechRec();
-    rec.lang = getTargetLang() === "vi" ? "vi-VN" : "ko-KR";
+    rec.lang = state.ai.micLang === "ko" ? "ko-KR" : "vi-VN";
     rec.interimResults = true;
     rec.continuous = true;
     state.ai.speechRec = rec;
@@ -2409,6 +2487,8 @@
       state.direction = dir;
       state.selectedCategory = "ALL";
       state.basicsSubtab = dir === "ko_to_vi" ? "vi" : "ko";
+      state.ai.micLang = dir === "ko_to_vi" ? "vi" : "ko";
+      renderAiMicLangButtons();
       cancelAiVoice();
       if (state.ai.history.length === 1 && state.ai.history[0].isOpener) {
         state.ai.history = [];
@@ -2528,6 +2608,13 @@
     });
     $("btnAiVoiceHero").addEventListener("click", handleAiVoiceHeroTap);
     $("btnAiVoiceCancel").addEventListener("click", cancelAiVoice);
+    document.querySelectorAll(".ai-voice-lang-btns .speed-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.ai.micLang = btn.dataset.micLang === "ko" ? "ko" : "vi";
+        renderAiMicLangButtons();
+      });
+    });
+    renderAiMicLangButtons();
     $("aiChatForm").addEventListener("submit", (e) => {
       e.preventDefault();
       unlockSpeechSynthesis();
