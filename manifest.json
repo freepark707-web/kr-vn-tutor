@@ -1,7 +1,7 @@
 {
   "name": "한·베 무료 양방향 학습실 | Học Hàn - Việt",
   "short_name": "한베학습실",
-  "description": "유치원부터 성인까지 100% 무료 한국어↔베트남어 양방향 학습 앱",
+  "description": "유치원부터 성인까지 500개 표현 + 한글/6성조 기초 + 16개 실전 대화 100% 무료 학습 앱",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f6f8fc",

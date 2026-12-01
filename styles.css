@@ -194,10 +194,10 @@ body {
   color: var(--muted);
 }
 
-/* Mode tabs */
+/* Mode tabs (6 items) */
 .mode-tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 8px;
   margin-top: 12px;
 }
@@ -207,8 +207,8 @@ body {
   background: var(--surface);
   color: var(--text);
   border-radius: 14px;
-  padding: 12px 8px;
-  font-size: 0.95rem;
+  padding: 11px 6px;
+  font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -217,6 +217,318 @@ body {
   background: var(--primary);
   color: #fff;
   border-color: var(--primary);
+}
+
+/* Basics Soundboard */
+.subtab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.subtab-btn {
+  flex: 1 1 220px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-size: 0.96rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.subtab-btn.active {
+  border-color: var(--primary);
+  background: var(--surface-soft);
+  color: var(--primary-dark);
+}
+
+.basics-block {
+  margin-bottom: 16px;
+}
+
+.basics-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.basics-header h3 {
+  margin: 0;
+}
+
+.tones-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.tone-card {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
+  background: #f8fafc;
+  text-align: left;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.tone-card.playing {
+  border-color: var(--primary);
+  background: var(--surface-soft);
+}
+
+.tone-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.tone-name {
+  font-weight: 900;
+  font-size: 0.98rem;
+  color: var(--primary-dark);
+}
+
+.tone-curve {
+  font-family: monospace;
+  font-weight: 800;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-size: 0.86rem;
+}
+
+.tone-desc {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 6px 0 10px;
+}
+
+.tone-pairs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.tone-play-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 8px 10px;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text);
+}
+
+.tone-play-btn:active {
+  transform: scale(0.97);
+}
+
+.tone-play-btn strong {
+  display: block;
+  font-size: 1.15rem;
+  color: var(--primary);
+}
+
+.tone-play-btn span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.sound-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.sound-tile {
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  border-radius: 14px;
+  padding: 12px 10px;
+  cursor: pointer;
+  text-align: center;
+  color: var(--text);
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.sound-tile:hover {
+  border-color: var(--primary);
+  background: var(--surface-soft);
+}
+
+.sound-tile:active {
+  transform: scale(0.97);
+}
+
+.sound-main {
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: var(--primary-dark);
+}
+
+.sound-sub {
+  font-size: 0.92rem;
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+.sound-meta {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+/* Roleplay Dialogues */
+.dialogue-selector-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.dialogue-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.dialogue-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.dlg-item-btn {
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 10px 12px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.dlg-item-btn.active {
+  border-color: var(--primary);
+  background: var(--surface-soft);
+  color: var(--primary-dark);
+}
+
+.dialogue-stage {
+  text-align: left;
+}
+
+.dialogue-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.dlg-title {
+  margin: 6px 0 0;
+  font-size: 1.2rem;
+}
+
+.dialogue-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chat-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chat-row {
+  display: flex;
+  flex-direction: column;
+  max-width: 88%;
+}
+
+.chat-row.speaker-a {
+  align-self: flex-start;
+}
+
+.chat-row.speaker-b {
+  align-self: flex-end;
+}
+
+.chat-speaker {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.chat-row.speaker-b .chat-speaker {
+  text-align: right;
+}
+
+.chat-bubble {
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 12px 14px;
+  background: #f8fafc;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.chat-row.speaker-b .chat-bubble {
+  background: #eef4ff;
+}
+
+.chat-bubble.speaking {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
+}
+
+.chat-target {
+  font-size: 1.12rem;
+  font-weight: 900;
+  color: var(--text);
+}
+
+.chat-pron {
+  font-size: 0.86rem;
+  color: var(--primary-dark);
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.chat-source {
+  font-size: 0.92rem;
+  color: var(--muted);
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--border);
+}
+
+.chat-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
 }
 
 /* Panels */
@@ -768,13 +1080,18 @@ body.kids-mode .btn-big {
 }
 
 @media (max-width: 720px) {
-  .level-bar,
-  .mode-tabs {
+  .level-bar {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .mode-tabs {
+    grid-template-columns: repeat(3, 1fr);
   }
   .quiz-options,
   .review-grid {
     grid-template-columns: 1fr;
+  }
+  .chat-row {
+    max-width: 96%;
   }
   .free-pill {
     margin-left: 0;

@@ -12,15 +12,17 @@
   const UI_TEXT = {
     ko_to_vi: {
       appTitle: "한·베 무료 양방향 학습실",
-      appSubtitle: "유치원~성인 · 200개 원어민 음성 · 아이폰/안드로이드/PC 평생 무료",
+      appSubtitle: "500개 표현 · 한글/6성조 기초 · 16개 실전 대화 · 평생 무료",
       labelStudied: "학습 완료",
       labelMastered: "완전 익힘",
       labelDue: "복습 필요",
-      badgeFree: "💰 0원 · 서버 불필요",
+      badgeFree: "💰 0원 · 500개 + 기초 + 실전대화",
       tabLearn: "📖 배우기",
+      tabBasics: "🔤 한글·성조 기초",
+      tabDialogue: "💬 실전 대화",
       tabSpeak: "🎤 따라 말하기",
       tabQuiz: "🎯 퀴즈",
-      tabReview: "⭐ 복습·단어추가",
+      tabReview: "⭐ 복습·추가",
       btnPlayNormal: "🔊 듣기",
       btnPlaySlow: "🐢 천천히 듣기",
       labelExample: "예문",
@@ -30,6 +32,19 @@
       btnPrev: "⬅ 이전",
       btnNext: "다음 ➡",
       labelQuickList: "이 단계 전체 목록 (눌러서 바로 이동)",
+      btnBasicsVi: "🇻🇳 베트남어 6성조 & 특수발음",
+      btnBasicsKo: "🇰🇷 한국어 한글 자모 & 받침",
+      labelViTonesTitle: "🎵 베트남어 6성조 비교 훈련 (눌러서 소리 비교!)",
+      labelViTonesDesc: "똑같은 'ma'와 'ba'가 성조에 따라 6가지 완전히 다른 뜻이 돼요.",
+      btnPlayAllTones: "▶ 6성조 연속 듣기",
+      labelViSpecialTitle: "🔤 꼭 알아야 할 베트남어 특수 모음·자음 12개",
+      labelKoConsTitle: "🇰🇷 기본 자음 14개 (Phụ âm cơ bản) — 눌러서 발음 듣기",
+      labelKoVowelTitle: "🇰🇷 기본 모음 10개 (Nguyên âm cơ bản) — 눌러서 발음 듣기",
+      labelKoDoubleTitle: "🇰🇷 쌍자음 5개 & 받침 규칙 (Phụ âm căng & Batchim)",
+      btnDlgPlayAll: "▶ 전체 연속 듣기",
+      btnDlgStop: "⏹ 멈추기",
+      btnDlgHideTrans: "🙈 번역 가리기",
+      btnDlgShowTrans: "👀 번역 보기",
       btnSpeakListen: "🔊 먼저 듣기",
       btnSpeakSlow: "🐢 천천히",
       micBtnText: "누르고 따라 말하기",
@@ -59,28 +74,32 @@
       labelFormPron: "발음 메모 (선택)",
       btnAddCustom: "💾 내 학습장에 저장하기",
       customSaved: "✅ 저장 완료! 선택한 단계 목록에 바로 추가되었습니다.",
-      footerFree: "💰 100% 무료 순수 웹앱 (토큰 0원 · 서버 불필요 · 내 기기에 자동 저장)",
+      footerFree: "💰 100% 무료 순수 웹앱 v2.0 (500개 + 기초 + 실전대화 · 토큰 0원)",
       footerIosTip: "📱 아이폰: Safari 공유 → '홈 화면에 추가'로 앱처럼 사용!",
       speakGreat: "🌟 완벽에 가까워요! 원어민처럼 자연스러워요.",
       speakGood: "👍 아주 좋아요! 한 번 더 듣고 말하면 더 정확해져요.",
       speakTry: "💪 좋아요! '천천히'로 다시 듣고 따라 해볼까요?",
       deleteLabel: "삭제",
       allCategory: "전체",
-      searchPlaceholder: "🔍 단어·문장 검색 (예: 병원, 커피, 품질, xin chào)",
+      searchPlaceholder: "🔍 500개 표현 검색 (예: 병원, 품질, 커피, xin chào)",
       noSearchResult: "검색 결과가 없어요. 다른 단어로 검색해 보세요.",
       quizCountUnit: "문제",
+      dlgPlayLine: "🔊 듣기",
+      dlgSlowLine: "🐢 천천히",
     },
     vi_to_ko: {
       appTitle: "Phòng Học Hàn - Việt Miễn Phí",
-      appSubtitle: "Mẫu giáo ~ Người lớn · 200 âm thanh bản xứ · iPhone/Android/PC miễn phí",
+      appSubtitle: "500 câu · Hangul/6 thanh điệu · 16 hội thoại thực tế · Miễn phí trọn đời",
       labelStudied: "Đã học",
       labelMastered: "Đã thuộc",
       labelDue: "Cần ôn tập",
-      badgeFree: "💰 0đ · Không cần server",
+      badgeFree: "💰 0đ · 500 câu + Cơ bản + Hội thoại",
       tabLearn: "📖 Học bài",
+      tabBasics: "🔤 Hangul & Thanh điệu",
+      tabDialogue: "💬 Hội thoại",
       tabSpeak: "🎤 Luyện nói",
       tabQuiz: "🎯 Trắc nghiệm",
-      tabReview: "⭐ Ôn tập & Thêm từ",
+      tabReview: "⭐ Ôn tập & Thêm",
       btnPlayNormal: "🔊 Nghe",
       btnPlaySlow: "🐢 Nghe chậm",
       labelExample: "Câu ví dụ",
@@ -90,6 +109,19 @@
       btnPrev: "⬅ Trước",
       btnNext: "Tiếp ➡",
       labelQuickList: "Danh sách bài học trong cấp độ này (bấm để chuyển nhanh)",
+      btnBasicsVi: "🇻🇳 6 thanh điệu & chữ tiếng Việt",
+      btnBasicsKo: "🇰🇷 Bảng chữ cái Hangul & Batchim",
+      labelViTonesTitle: "🎵 So sánh 6 thanh điệu tiếng Việt (Bấm để nghe!)",
+      labelViTonesDesc: "Cùng âm 'ma' và 'ba' nhưng đổi thanh điệu sẽ thành 6 nghĩa khác nhau.",
+      btnPlayAllTones: "▶ Nghe liền 6 thanh",
+      labelViSpecialTitle: "🔤 12 nguyên âm & phụ âm đặc biệt tiếng Việt",
+      labelKoConsTitle: "🇰🇷 14 Phụ âm cơ bản tiếng Hàn — Bấm để nghe phát âm chuẩn",
+      labelKoVowelTitle: "🇰🇷 10 Nguyên âm cơ bản tiếng Hàn — Bấm để nghe phát âm chuẩn",
+      labelKoDoubleTitle: "🇰🇷 5 Phụ âm căng & Quy tắc âm cuối (Batchim)",
+      btnDlgPlayAll: "▶ Nghe cả đoạn hội thoại",
+      btnDlgStop: "⏹ Dừng lại",
+      btnDlgHideTrans: "🙈 Ẩn bản dịch",
+      btnDlgShowTrans: "👀 Hiện bản dịch",
       btnSpeakListen: "🔊 Nghe mẫu",
       btnSpeakSlow: "🐢 Nghe chậm",
       micBtnText: "Bấm để nói theo",
@@ -119,26 +151,40 @@
       labelFormPron: "Ghi chú phát âm (tùy chọn)",
       btnAddCustom: "💾 Lưu vào sổ học",
       customSaved: "✅ Đã lưu! Từ mới đã xuất hiện trong cấp độ bạn chọn.",
-      footerFree: "💰 Web App miễn phí 100% (0đ token · Không cần máy chủ · Tự lưu trên máy)",
+      footerFree: "💰 Web App miễn phí v2.0 (500 câu + Cơ bản + Hội thoại · 0đ token)",
       footerIosTip: "📱 iPhone: Bấm Chia sẻ trên Safari → 'Thêm vào MH chính'!",
       speakGreat: "🌟 Phát âm rất chuẩn! Tự nhiên như người bản xứ.",
       speakGood: "👍 Khá tốt rồi! Nghe lại và đọc thêm một lần nữa nhé.",
       speakTry: "💪 Cố lên! Hãy bấm 'Nghe chậm' rồi thử đọc lại nhé.",
       deleteLabel: "Xóa",
       allCategory: "Tất cả",
-      searchPlaceholder: "🔍 Tìm từ / câu (VD: bệnh viện, cà phê, 안녕)",
+      searchPlaceholder: "🔍 Tìm trong 500 câu (VD: bệnh viện, cà phê, 안녕)",
       noSearchResult: "Không tìm thấy kết quả phù hợp. Hãy thử từ khóa khác.",
       quizCountUnit: " câu",
+      dlgPlayLine: "🔊 Nghe",
+      dlgSlowLine: "🐢 Chậm",
     },
   };
 
-  const rawData = window.KR_VN_DATA || { levels: [], items: [] };
+  const rawData = window.KR_VN_DATA || {
+    levels: [],
+    items: [],
+    basics: { vi_tones: [], vi_special: [], ko_consonants: [], ko_vowels: [], ko_double_batchim: [] },
+    dialogues: [],
+  };
 
   const state = {
     direction: "ko_to_vi",
     level: "kinder",
     mode: "learn",
+    basicsSubtab: "vi",
     levels: rawData.levels,
+    basics: rawData.basics || { vi_tones: [], vi_special: [], ko_consonants: [], ko_vowels: [], ko_double_batchim: [] },
+    dialogues: rawData.dialogues || [],
+    dialogueFilterLevel: "all",
+    activeDialogueId: (rawData.dialogues && rawData.dialogues[0] && rawData.dialogues[0].id) || null,
+    hideDlgTrans: false,
+    sequenceAbort: false,
     builtinItems: rawData.items.map((x) => Object.assign({}, x, { is_custom: false })),
     customItems: [],
     progressMap: {},
@@ -181,7 +227,7 @@
     try {
       localStorage.setItem(key, JSON.stringify(value));
     } catch (_e) {
-      // Ignore private-mode storage quota errors
+      // Ignore private-mode storage errors
     }
   }
 
@@ -195,6 +241,7 @@
     if (["kinder", "elementary", "teen", "adult"].includes(prefs.level)) {
       state.level = prefs.level;
     }
+    state.basicsSubtab = state.direction === "ko_to_vi" ? "vi" : "ko";
   }
 
   function savePrefs() {
@@ -248,23 +295,47 @@
     window.speechSynthesis.speak(utter);
   }
 
+  function stopSequence() {
+    state.sequenceAbort = true;
+    audioPlayer.pause();
+    $("btnDlgStop").classList.add("hidden");
+    $("btnDlgPlayAll").classList.remove("hidden");
+    document.querySelectorAll(".chat-bubble.speaking").forEach((el) => el.classList.remove("speaking"));
+    document.querySelectorAll(".tone-card.playing").forEach((el) => el.classList.remove("playing"));
+  }
+
+  function playMp3ById(audioId, lang, fallbackText, slow = false) {
+    const mp3Url = `./audio/${lang}/${audioId}.mp3`;
+    return new Promise((resolve) => {
+      try {
+        audioPlayer.pause();
+        audioPlayer.onended = () => resolve(true);
+        audioPlayer.onerror = () => {
+          speakViaBrowserTTS(fallbackText, lang, slow);
+          resolve(false);
+        };
+        audioPlayer.src = mp3Url;
+        audioPlayer.playbackRate = slow ? 0.72 : 1.0;
+        const p = audioPlayer.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {
+            speakViaBrowserTTS(fallbackText, lang, slow);
+            resolve(false);
+          });
+        }
+      } catch (_e) {
+        speakViaBrowserTTS(fallbackText, lang, slow);
+        resolve(false);
+      }
+    });
+  }
+
   function playItemAudio(item, lang, slow = false) {
     if (!item) return;
     const text = lang === "vi" ? item.vi : item.ko;
     if (!item.is_custom) {
-      const mp3Url = `./audio/${lang}/${item.id}.mp3`;
-      try {
-        audioPlayer.pause();
-        audioPlayer.src = mp3Url;
-        audioPlayer.playbackRate = slow ? 0.72 : 1.0;
-        const promise = audioPlayer.play();
-        if (promise && typeof promise.catch === "function") {
-          promise.catch(() => speakViaBrowserTTS(text, lang, slow));
-        }
-        return;
-      } catch (_e) {
-        // Fallback below
-      }
+      playMp3ById(item.id, lang, text, slow);
+      return;
     }
     speakViaBrowserTTS(text, lang, slow);
   }
@@ -297,14 +368,7 @@
       }
     });
 
-    return {
-      total: allItems.length,
-      studied,
-      mastered,
-      dueCount: dueItems.length,
-      dueItems,
-      byLevel,
-    };
+    return { total: allItems.length, studied, mastered, dueCount: dueItems.length, dueItems, byLevel };
   }
 
   function markProgress(itemId, known, showFeedback = true) {
@@ -312,9 +376,7 @@
     const prev = state.progressMap[key];
     const nowMs = Date.now();
     const prevMastery = prev ? prev.mastery_level : 0;
-    const newMastery = known
-      ? Math.min(5, prevMastery + 1)
-      : Math.max(0, prevMastery - 1);
+    const newMastery = known ? Math.min(5, prevMastery + 1) : Math.max(0, prevMastery - 1);
     const days = SRS_DAYS[newMastery] ?? 1;
 
     state.progressMap[key] = {
@@ -334,44 +396,27 @@
 
   function applyStaticLabels() {
     document.documentElement.lang = state.direction === "ko_to_vi" ? "ko" : "vi";
-    $("appTitle").textContent = t("appTitle");
-    $("appSubtitle").textContent = t("appSubtitle");
-    $("labelStudied").textContent = t("labelStudied");
-    $("labelMastered").textContent = t("labelMastered");
-    $("labelDue").textContent = t("labelDue");
-    $("badgeFree").textContent = t("badgeFree");
-    $("tabLearn").textContent = t("tabLearn");
-    $("tabSpeak").textContent = t("tabSpeak");
-    $("tabQuiz").textContent = t("tabQuiz");
-    $("tabReview").textContent = t("tabReview");
-    $("btnPlayNormal").textContent = t("btnPlayNormal");
-    $("btnPlaySlow").textContent = t("btnPlaySlow");
-    $("labelExample").textContent = t("labelExample");
-    $("btnPlayExample").textContent = t("btnPlayExample");
-    $("btnNeedReview").textContent = t("btnNeedReview");
-    $("btnKnown").textContent = t("btnKnown");
+    const idMap = [
+      "appTitle", "appSubtitle", "labelStudied", "labelMastered", "labelDue", "badgeFree",
+      "tabLearn", "tabBasics", "tabDialogue", "tabSpeak", "tabQuiz", "tabReview",
+      "btnPlayNormal", "btnPlaySlow", "labelExample", "btnPlayExample", "btnNeedReview",
+      "btnKnown", "labelQuickList", "btnBasicsVi", "btnBasicsKo", "labelViTonesTitle",
+      "labelViTonesDesc", "btnPlayAllTones", "labelViSpecialTitle", "labelKoConsTitle",
+      "labelKoVowelTitle", "labelKoDoubleTitle", "btnDlgPlayAll", "btnDlgStop",
+      "btnSpeakListen", "btnSpeakSlow", "btnSelfSpeakDone", "labelYouSaid",
+      "btnRestartQuiz", "btnQuizAudio", "btnQuizNext", "labelDueList", "labelAddCustom",
+      "labelFormLevel", "labelFormKo", "labelFormVi", "labelFormPron", "btnAddCustom",
+      "footerFree", "footerIosTip",
+    ];
+    idMap.forEach((id) => {
+      if ($(id)) $(id).textContent = t(id);
+    });
     $("btnPrevCard").textContent = t("btnPrev");
     $("btnNextCard").textContent = t("btnNext");
     $("btnSpeakPrev").textContent = t("btnPrev");
     $("btnSpeakNext").textContent = t("btnNext");
-    $("labelQuickList").textContent = t("labelQuickList");
-    $("btnSpeakListen").textContent = t("btnSpeakListen");
-    $("btnSpeakSlow").textContent = t("btnSpeakSlow");
     $("micBtnText").textContent = state.isListening ? t("micListening") : t("micBtnText");
-    $("btnSelfSpeakDone").textContent = t("btnSelfSpeakDone");
-    $("labelYouSaid").textContent = t("labelYouSaid");
-    $("btnRestartQuiz").textContent = t("btnRestartQuiz");
-    $("btnQuizAudio").textContent = t("btnQuizAudio");
-    $("btnQuizNext").textContent = t("btnQuizNext");
-    $("labelDueList").textContent = t("labelDueList");
-    $("labelAddCustom").textContent = t("labelAddCustom");
-    $("labelFormLevel").textContent = t("labelFormLevel");
-    $("labelFormKo").textContent = t("labelFormKo");
-    $("labelFormVi").textContent = t("labelFormVi");
-    $("labelFormPron").textContent = t("labelFormPron");
-    $("btnAddCustom").textContent = t("btnAddCustom");
-    $("footerFree").textContent = t("footerFree");
-    $("footerIosTip").textContent = t("footerIosTip");
+    $("btnDlgToggleTrans").textContent = state.hideDlgTrans ? t("btnDlgShowTrans") : t("btnDlgHideTrans");
     $("searchInput").placeholder = t("searchPlaceholder");
 
     Array.from($("quizCountSelect").options).forEach((opt) => {
@@ -524,6 +569,241 @@
     });
   }
 
+  // ==================== Basics Soundboard (6 Tones & Hangul) ====================
+  function renderBasics() {
+    const isViTab = state.basicsSubtab === "vi";
+    $("btnBasicsVi").classList.toggle("active", isViTab);
+    $("btnBasicsKo").classList.toggle("active", !isViTab);
+    $("basicsViWrap").classList.toggle("hidden", !isViTab);
+    $("basicsKoWrap").classList.toggle("hidden", isViTab);
+
+    // 1. Vietnamese 6 Tones
+    const tonesGrid = $("viTonesGrid");
+    tonesGrid.innerHTML = "";
+    (state.basics.vi_tones || []).forEach((tone) => {
+      const card = document.createElement("div");
+      card.className = "tone-card";
+      card.dataset.toneId = tone.id;
+      const name = state.direction === "ko_to_vi" ? tone.name_ko : tone.name_vi;
+      const desc = state.direction === "ko_to_vi" ? tone.desc_ko : tone.desc_vi;
+      card.innerHTML = `
+        <div class="tone-top">
+          <span class="tone-name">${name}</span>
+          <span class="tone-curve">${tone.curve}</span>
+        </div>
+        <p class="tone-desc">${desc}</p>
+        <div class="tone-pairs">
+          <button type="button" class="tone-play-btn" data-audio="${tone.pair_ma.audio_id}" data-word="${tone.pair_ma.word}">
+            <strong>🔊 ${tone.pair_ma.word}</strong>
+            <span>${tone.pair_ma.pron} · ${tone.pair_ma.ko}</span>
+          </button>
+          <button type="button" class="tone-play-btn" data-audio="${tone.pair_ba.audio_id}" data-word="${tone.pair_ba.word}">
+            <strong>🔊 ${tone.pair_ba.word}</strong>
+            <span>${tone.pair_ba.pron} · ${tone.pair_ba.ko}</span>
+          </button>
+        </div>
+      `;
+      card.querySelectorAll(".tone-play-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          stopSequence();
+          playMp3ById(btn.dataset.audio, "vi", btn.dataset.word, false);
+        });
+      });
+      tonesGrid.appendChild(card);
+    });
+
+    // 2. Vietnamese 12 Special letters
+    const spGrid = $("viSpecialGrid");
+    spGrid.innerHTML = "";
+    (state.basics.vi_special || []).forEach((sp) => {
+      const tile = document.createElement("button");
+      tile.type = "button";
+      tile.className = "sound-tile";
+      tile.innerHTML = `
+        <div class="sound-main">${sp.letter}</div>
+        <div class="sound-sub">🔊 ${sp.example}</div>
+        <div class="sound-meta">${sp.pron_ko} · ${sp.meaning_ko}</div>
+        <div class="sound-meta">${sp.tip_ko}</div>
+      `;
+      tile.addEventListener("click", () => {
+        stopSequence();
+        playMp3ById(sp.id, "vi", sp.example, false);
+      });
+      spGrid.appendChild(tile);
+    });
+
+    // 3. Korean Hangul grids
+    const renderKoGroup = (gridId, list) => {
+      const grid = $(gridId);
+      grid.innerHTML = "";
+      (list || []).forEach((entry) => {
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = "sound-tile";
+        tile.innerHTML = `
+          <div class="sound-main">${entry.char}</div>
+          <div class="sound-sub">🔊 ${entry.syllable} · ${entry.word}</div>
+          <div class="sound-meta">[${entry.rom}] ${entry.meaning_vi}</div>
+          <div class="sound-meta">${entry.tip_vi}</div>
+        `;
+        tile.addEventListener("click", () => {
+          stopSequence();
+          playMp3ById(entry.id, "ko", `${entry.syllable}, ${entry.word}`, false);
+        });
+        grid.appendChild(tile);
+      });
+    };
+
+    renderKoGroup("koConsGrid", state.basics.ko_consonants);
+    renderKoGroup("koVowelGrid", state.basics.ko_vowels);
+    renderKoGroup("koDoubleGrid", state.basics.ko_double_batchim);
+  }
+
+  async function playAllSixTones() {
+    stopSequence();
+    state.sequenceAbort = false;
+    const tones = state.basics.vi_tones || [];
+    for (const tone of tones) {
+      if (state.sequenceAbort) break;
+      const card = document.querySelector(`.tone-card[data-tone-id="${tone.id}"]`);
+      if (card) card.classList.add("playing");
+      await playMp3ById(tone.pair_ma.audio_id, "vi", tone.pair_ma.word, false);
+      await new Promise((r) => setTimeout(r, 450));
+      if (card) card.classList.remove("playing");
+    }
+  }
+
+  // ==================== Roleplay Dialogues (16) ====================
+  function getLevelLabel(levelId) {
+    const found = state.levels.find((l) => l.id === levelId);
+    if (!found) return levelId;
+    return `${found.icon} ${state.direction === "ko_to_vi" ? found.name_ko : found.name_vi}`;
+  }
+
+  function renderDialogues() {
+    const filterRow = $("dialogueLevelFilter");
+    filterRow.innerHTML = "";
+
+    const filters = [{ id: "all", label: `${t("allCategory")} (${state.dialogues.length})` }].concat(
+      state.levels.map((lvl) => {
+        const cnt = state.dialogues.filter((d) => d.level === lvl.id).length;
+        return {
+          id: lvl.id,
+          label: `${lvl.icon} ${state.direction === "ko_to_vi" ? lvl.name_ko : lvl.name_vi} (${cnt})`,
+        };
+      })
+    );
+
+    filters.forEach((f) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `cat-chip ${state.dialogueFilterLevel === f.id ? "active" : ""}`;
+      btn.textContent = f.label;
+      btn.addEventListener("click", () => {
+        stopSequence();
+        state.dialogueFilterLevel = f.id;
+        renderDialogues();
+      });
+      filterRow.appendChild(btn);
+    });
+
+    const visible = state.dialogues.filter(
+      (d) => state.dialogueFilterLevel === "all" || d.level === state.dialogueFilterLevel
+    );
+
+    if (!visible.some((d) => d.id === state.activeDialogueId) && visible.length) {
+      state.activeDialogueId = visible[0].id;
+    }
+
+    const listEl = $("dialogueList");
+    listEl.innerHTML = "";
+    visible.forEach((dlg) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `dlg-item-btn ${dlg.id === state.activeDialogueId ? "active" : ""}`;
+      const title = state.direction === "ko_to_vi" ? dlg.title_ko : dlg.title_vi;
+      btn.innerHTML = `<span>${dlg.emoji}</span><span>${title}</span>`;
+      btn.addEventListener("click", () => {
+        stopSequence();
+        state.activeDialogueId = dlg.id;
+        renderDialogues();
+      });
+      listEl.appendChild(btn);
+    });
+
+    const activeDlg = state.dialogues.find((d) => d.id === state.activeDialogueId);
+    if (!activeDlg) return;
+
+    $("dlgBadge").textContent = getLevelLabel(activeDlg.level);
+    $("dlgTitle").textContent = `${activeDlg.emoji} ${
+      state.direction === "ko_to_vi" ? activeDlg.title_ko : activeDlg.title_vi
+    }`;
+
+    const linesEl = $("dlgLines");
+    linesEl.innerHTML = "";
+    const targetLang = getTargetLang();
+
+    activeDlg.lines.forEach((line) => {
+      const row = document.createElement("div");
+      row.className = `chat-row ${line.speaker === "A" ? "speaker-a" : "speaker-b"}`;
+      const speakerName = state.direction === "ko_to_vi" ? line.name_ko : line.name_vi;
+      const targetText = state.direction === "ko_to_vi" ? line.vi : line.ko;
+      const sourceText = state.direction === "ko_to_vi" ? line.ko : line.vi;
+      const pronText = state.direction === "ko_to_vi" ? line.vi_pron_ko : line.ko_rom;
+
+      row.innerHTML = `
+        <div class="chat-speaker">${speakerName}</div>
+        <div class="chat-bubble" data-line-id="${line.id}">
+          <div class="chat-target">${targetText}</div>
+          <div class="chat-pron">${pronText}</div>
+          <div class="chat-source ${state.hideDlgTrans ? "hidden" : ""}">${sourceText}</div>
+          <div class="chat-actions">
+            <button type="button" class="btn btn-mini btn-play-line">${t("dlgPlayLine")}</button>
+            <button type="button" class="btn btn-mini btn-slow-line">${t("dlgSlowLine")}</button>
+          </div>
+        </div>
+      `;
+
+      row.querySelector(".btn-play-line").addEventListener("click", () => {
+        stopSequence();
+        playMp3ById(line.id, targetLang, targetText, false);
+      });
+      row.querySelector(".btn-slow-line").addEventListener("click", () => {
+        stopSequence();
+        playMp3ById(line.id, targetLang, targetText, true);
+      });
+      linesEl.appendChild(row);
+    });
+  }
+
+  async function playActiveDialogueAll() {
+    const activeDlg = state.dialogues.find((d) => d.id === state.activeDialogueId);
+    if (!activeDlg) return;
+    stopSequence();
+    state.sequenceAbort = false;
+    $("btnDlgPlayAll").classList.add("hidden");
+    $("btnDlgStop").classList.remove("hidden");
+
+    const targetLang = getTargetLang();
+    for (const line of activeDlg.lines) {
+      if (state.sequenceAbort) break;
+      const bubble = document.querySelector(`.chat-bubble[data-line-id="${line.id}"]`);
+      if (bubble) {
+        bubble.classList.add("speaking");
+        bubble.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      const targetText = state.direction === "ko_to_vi" ? line.vi : line.ko;
+      await playMp3ById(line.id, targetLang, targetText, false);
+      if (state.sequenceAbort) break;
+      await new Promise((r) => setTimeout(r, 500));
+      if (bubble) bubble.classList.remove("speaking");
+    }
+
+    $("btnDlgStop").classList.add("hidden");
+    $("btnDlgPlayAll").classList.remove("hidden");
+  }
+
+  // ==================== Review & Custom ====================
   function renderDueList(stats) {
     const container = $("dueList");
     container.innerHTML = "";
@@ -588,37 +868,46 @@
     $("statDue").textContent = `${stats.dueCount}`;
     renderLevels(stats);
     applyFilters();
+    renderBasics();
+    renderDialogues();
     renderDueList(stats);
   }
 
   function selectLevel(levelId) {
+    stopSequence();
     state.level = levelId;
     state.selectedCategory = "ALL";
     state.currentIndex = 0;
     savePrefs();
     refreshLevelItems();
     renderAll();
-    if (state.mode === "quiz") {
-      buildQuiz();
-    }
+    if (state.mode === "quiz") buildQuiz();
   }
 
   function switchMode(mode) {
+    stopSequence();
     state.mode = mode;
     document.querySelectorAll(".mode-tab").forEach((tab) => {
       tab.classList.toggle("active", tab.dataset.mode === mode);
     });
-    $("panelLearn").classList.toggle("active", mode === "learn");
-    $("panelSpeak").classList.toggle("active", mode === "speak");
-    $("panelQuiz").classList.toggle("active", mode === "quiz");
-    $("panelReview").classList.toggle("active", mode === "review");
+    const panels = {
+      learn: "panelLearn",
+      basics: "panelBasics",
+      dialogue: "panelDialogue",
+      speak: "panelSpeak",
+      quiz: "panelQuiz",
+      review: "panelReview",
+    };
+    Object.entries(panels).forEach(([k, id]) => {
+      $(id).classList.toggle("active", k === mode);
+    });
 
     if (mode === "quiz" && !state.quiz.questions.length) {
       buildQuiz();
     }
   }
 
-  // ==================== Client-side Quiz ====================
+  // ==================== Quiz ====================
   function shuffle(arr) {
     const copy = arr.slice();
     for (let i = copy.length - 1; i > 0; i--) {
@@ -653,13 +942,7 @@
       };
     });
 
-    state.quiz = {
-      questions,
-      index: 0,
-      score: 0,
-      answered: false,
-      count: quizCount,
-    };
+    state.quiz = { questions, index: 0, score: 0, answered: false, count: quizCount };
     renderQuizQuestion();
   }
 
@@ -710,9 +993,7 @@
 
     document.querySelectorAll(".quiz-opt").forEach((btn, i) => {
       btn.disabled = true;
-      if (q.options[i].id === q.answer_id) {
-        btn.classList.add("correct");
-      }
+      if (q.options[i].id === q.answer_id) btn.classList.add("correct");
     });
 
     if (isCorrect) {
@@ -731,13 +1012,9 @@
     markProgress(q.item_id, isCorrect, false);
   }
 
-  // ==================== Free Speech Recognition + iOS Fallback ====================
+  // ==================== Speech Recognition ====================
   function normalizeSpeech(str) {
-    return (str || "")
-      .toLowerCase()
-      .replace(/[.,!?~'"()\-·/]/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
+    return (str || "").toLowerCase().replace(/[.,!?~'"()\-·/]/g, "").replace(/\s+/g, " ").trim();
   }
 
   function similarityScore(a, b) {
@@ -820,8 +1097,10 @@
   function bindEvents() {
     const switchDir = (dir) => {
       if (state.direction === dir) return;
+      stopSequence();
       state.direction = dir;
       state.selectedCategory = "ALL";
+      state.basicsSubtab = dir === "ko_to_vi" ? "vi" : "ko";
       savePrefs();
       applyStaticLabels();
       renderAll();
@@ -833,6 +1112,26 @@
 
     document.querySelectorAll(".mode-tab").forEach((tab) => {
       tab.addEventListener("click", () => switchMode(tab.dataset.mode));
+    });
+
+    $("btnBasicsVi").addEventListener("click", () => {
+      stopSequence();
+      state.basicsSubtab = "vi";
+      renderBasics();
+    });
+    $("btnBasicsKo").addEventListener("click", () => {
+      stopSequence();
+      state.basicsSubtab = "ko";
+      renderBasics();
+    });
+    $("btnPlayAllTones").addEventListener("click", playAllSixTones);
+
+    $("btnDlgPlayAll").addEventListener("click", playActiveDialogueAll);
+    $("btnDlgStop").addEventListener("click", stopSequence);
+    $("btnDlgToggleTrans").addEventListener("click", () => {
+      state.hideDlgTrans = !state.hideDlgTrans;
+      $("btnDlgToggleTrans").textContent = state.hideDlgTrans ? t("btnDlgShowTrans") : t("btnDlgHideTrans");
+      renderDialogues();
     });
 
     const playCurrent = (slow) => {

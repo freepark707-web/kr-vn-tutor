@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=2.0" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -21,7 +21,7 @@
         <span class="brand-logo">🌏</span>
         <div>
           <h1 id="appTitle">한·베 무료 양방향 학습실</h1>
-          <p id="appSubtitle" class="subtitle">유치원~성인 · 200개 원어민 음성 · 아이폰/안드로이드/PC 평생 무료</p>
+          <p id="appSubtitle" class="subtitle">500개 표현 · 한글/6성조 기초 · 16개 실전 대화 · 평생 무료</p>
         </div>
       </div>
 
@@ -39,7 +39,7 @@
     <section class="summary-strip">
       <div class="summary-pill">
         <span id="labelStudied">학습 완료</span>
-        <strong id="statStudied">0 / 200</strong>
+        <strong id="statStudied">0 / 500</strong>
       </div>
       <div class="summary-pill">
         <span id="labelMastered">완전 익힘</span>
@@ -49,18 +49,20 @@
         <span id="labelDue">복습 필요</span>
         <strong id="statDue">0</strong>
       </div>
-      <div class="free-pill" id="badgeFree">💰 0원 · 서버 불필요</div>
+      <div class="free-pill" id="badgeFree">💰 0원 · 500개 + 기초 + 실전대화</div>
     </section>
 
     <!-- 연령/단계 선택 -->
     <nav class="level-bar" id="levelBar" aria-label="Level Selector"></nav>
 
-    <!-- 학습 모드 탭 -->
+    <!-- 학습 모드 탭 (6개) -->
     <nav class="mode-tabs" role="tablist">
       <button class="mode-tab active" data-mode="learn" type="button" id="tabLearn">📖 배우기</button>
+      <button class="mode-tab" data-mode="basics" type="button" id="tabBasics">🔤 한글·성조 기초</button>
+      <button class="mode-tab" data-mode="dialogue" type="button" id="tabDialogue">💬 실전 대화</button>
       <button class="mode-tab" data-mode="speak" type="button" id="tabSpeak">🎤 따라 말하기</button>
       <button class="mode-tab" data-mode="quiz" type="button" id="tabQuiz">🎯 퀴즈</button>
-      <button class="mode-tab" data-mode="review" type="button" id="tabReview">⭐ 복습·단어추가</button>
+      <button class="mode-tab" data-mode="review" type="button" id="tabReview">⭐ 복습·추가</button>
     </nav>
 
     <!-- 메인 영역 -->
@@ -73,29 +75,24 @@
             id="searchInput"
             class="search-input"
             type="search"
-            placeholder="🔍 단어·문장 검색 (예: 병원, 커피, 품질, xin chào)"
+            placeholder="🔍 500개 표현 검색 (예: 병원, 품질, 커피, xin chào)"
           />
         </div>
 
         <div class="card-counter-row">
           <span id="learnCategory" class="badge">인사</span>
-          <span id="learnCounter" class="counter">1 / 50</span>
+          <span id="learnCounter" class="counter">1 / 125</span>
         </div>
 
         <div class="flashcard" id="learnCard">
           <div class="card-emoji" id="learnEmoji">👋</div>
-
           <div class="source-text" id="learnSource">안녕하세요</div>
           <div class="target-text" id="learnTarget">Xin chào</div>
           <div class="pron-text" id="learnPron">발음: 신 짜오</div>
 
           <div class="audio-actions">
-            <button id="btnPlayNormal" class="btn btn-primary btn-big" type="button">
-              🔊 듣기
-            </button>
-            <button id="btnPlaySlow" class="btn btn-soft btn-big" type="button">
-              🐢 천천히 듣기
-            </button>
+            <button id="btnPlayNormal" class="btn btn-primary btn-big" type="button">🔊 듣기</button>
+            <button id="btnPlaySlow" class="btn btn-soft btn-big" type="button">🐢 천천히 듣기</button>
           </div>
 
           <div class="example-box" id="exampleBox">
@@ -124,14 +121,82 @@
           <button id="btnNextCard" class="btn btn-outline" type="button">다음 ➡</button>
         </div>
 
-        <!-- 전체 목록 바로가기 -->
         <div class="quick-list-wrap">
           <h3 id="labelQuickList">이 단계 전체 목록 (눌러서 바로 이동)</h3>
           <div class="quick-list" id="quickList"></div>
         </div>
       </section>
 
-      <!-- 2. 따라 말하기 모드 -->
+      <!-- 2. 한글·성조 기초 입문 모드 -->
+      <section id="panelBasics" class="panel">
+        <div class="subtab-bar">
+          <button id="btnBasicsVi" class="subtab-btn active" type="button">🇻🇳 베트남어 6성조 & 특수발음</button>
+          <button id="btnBasicsKo" class="subtab-btn" type="button">🇰🇷 한국어 한글 자모 & 받침</button>
+        </div>
+
+        <!-- 베트남어 기초 -->
+        <div id="basicsViWrap">
+          <div class="subcard basics-block">
+            <div class="basics-header">
+              <div>
+                <h3 id="labelViTonesTitle">🎵 베트남어 6성조 비교 훈련 (눌러서 소리 비교!)</h3>
+                <p id="labelViTonesDesc" class="subtitle">똑같은 'ma'와 'ba'가 성조에 따라 6가지 완전히 다른 뜻이 돼요.</p>
+              </div>
+              <button id="btnPlayAllTones" class="btn btn-primary" type="button">▶ 6성조 연속 듣기</button>
+            </div>
+            <div id="viTonesGrid" class="tones-grid"></div>
+          </div>
+
+          <div class="subcard basics-block">
+            <h3 id="labelViSpecialTitle">🔤 꼭 알아야 할 베트남어 특수 모음·자음 12개</h3>
+            <div id="viSpecialGrid" class="sound-grid"></div>
+          </div>
+        </div>
+
+        <!-- 한국어 한글 기초 -->
+        <div id="basicsKoWrap" class="hidden">
+          <div class="subcard basics-block">
+            <h3 id="labelKoConsTitle">🇰🇷 기본 자음 14개 (Phụ âm cơ bản) — 눌러서 발음 듣기</h3>
+            <div id="koConsGrid" class="sound-grid"></div>
+          </div>
+
+          <div class="subcard basics-block">
+            <h3 id="labelKoVowelTitle">🇰🇷 기본 모음 10개 (Nguyên âm cơ bản) — 눌러서 발음 듣기</h3>
+            <div id="koVowelGrid" class="sound-grid"></div>
+          </div>
+
+          <div class="subcard basics-block">
+            <h3 id="labelKoDoubleTitle">🇰🇷 쌍자음 5개 & 받침 규칙 (Phụ âm căng & Batchim)</h3>
+            <div id="koDoubleGrid" class="sound-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 실전 상황 대화문 모드 -->
+      <section id="panelDialogue" class="panel">
+        <div class="dialogue-selector-wrap">
+          <div class="dialogue-filter-row" id="dialogueLevelFilter"></div>
+          <div class="dialogue-list" id="dialogueList"></div>
+        </div>
+
+        <div class="subcard dialogue-stage">
+          <div class="dialogue-header">
+            <div>
+              <span id="dlgBadge" class="badge">💼 성인·실전</span>
+              <h2 id="dlgTitle" class="dlg-title"></h2>
+            </div>
+            <div class="dialogue-controls">
+              <button id="btnDlgPlayAll" class="btn btn-primary" type="button">▶ 전체 연속 듣기</button>
+              <button id="btnDlgStop" class="btn btn-soft hidden" type="button">⏹ 멈추기</button>
+              <button id="btnDlgToggleTrans" class="btn btn-soft" type="button">🙈 번역 가리기</button>
+            </div>
+          </div>
+
+          <div id="dlgLines" class="chat-stream"></div>
+        </div>
+      </section>
+
+      <!-- 4. 따라 말하기 모드 -->
       <section id="panelSpeak" class="panel">
         <div class="speak-card">
           <div class="card-emoji" id="speakEmoji">👋</div>
@@ -171,7 +236,7 @@
         </div>
       </section>
 
-      <!-- 3. 퀴즈 모드 -->
+      <!-- 5. 퀴즈 모드 -->
       <section id="panelQuiz" class="panel">
         <div class="quiz-top">
           <span id="quizProgress" class="badge">1 / 10</span>
@@ -198,7 +263,7 @@
         </div>
       </section>
 
-      <!-- 4. 내 복습장 & 단어 추가 -->
+      <!-- 6. 내 복습장 & 단어 추가 -->
       <section id="panelReview" class="panel">
         <div class="review-grid">
           <div class="subcard">
@@ -246,13 +311,13 @@
 
     <!-- 하단 안내 -->
     <footer class="footer-bar">
-      <span id="footerFree">💰 100% 무료 순수 웹앱 (토큰 0원 · 서버 불필요 · 내 기기에 자동 저장)</span>
+      <span id="footerFree">💰 100% 무료 순수 웹앱 v2.0 (500개 + 기초 + 실전대화 · 토큰 0원)</span>
       <span id="footerIosTip" class="lan-badge">📱 아이폰: Safari 공유 → '홈 화면에 추가'로 앱처럼 사용!</span>
     </footer>
   </div>
 
   <audio id="audioPlayer" playsinline preload="none"></audio>
-  <script src="./data.js"></script>
-  <script src="./app.js"></script>
+  <script src="./data.js?v=2.0"></script>
+  <script src="./app.js?v=2.0"></script>
 </body>
 </html>
