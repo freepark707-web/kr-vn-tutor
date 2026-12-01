@@ -1,7 +1,7 @@
 {
   "name": "한·베 무료 양방향 학습실 | Học Hàn - Việt",
   "short_name": "한베학습실",
-  "description": "유치원~성인 600개 표현 + 한글/6성조 + 32개 티키타카 역할극 (하노이 북부 표준 신경망 원어민 음성)",
+  "description": "유치원~성인 1,000개 표현 + 한글/6성조 + 32개 티키타카 역할극 + AI 회화 (하노이 북부 표준 신경망 원어민 음성)",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f6f8fc",

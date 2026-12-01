@@ -27,11 +27,11 @@
   const UI_TEXT = {
     ko_to_vi: {
       appTitle: "한·베 무료 양방향 학습실",
-      appSubtitle: "600개 표현 · 하노이 북부 신경망 음성 · 32개 티키타카 역할극 · 평생 무료",
+      appSubtitle: "1,000개 표현 · 하노이 북부 신경망 음성 · 32개 역할극 · AI 자유회화 · 평생 무료",
       labelStudied: "학습 완료",
       labelMastered: "완전 익힘",
       labelDue: "복습 필요",
-      badgeFree: "💰 0원 · 600개 + 32개 역할극",
+      badgeFree: "💰 0원 · 1,000개 + 32개 역할극",
       tabLearn: "📖 배우기",
       tabBasics: "🔤 한글·성조",
       tabDialogue: "🎭 실전 역할극",
@@ -90,14 +90,14 @@
       labelFormPron: "발음 메모 (선택)",
       btnAddCustom: "💾 내 학습장에 저장하기",
       customSaved: "✅ 저장 완료! 선택한 단계 목록에 바로 추가되었습니다.",
-      footerFree: "💰 100% 무료 순수 웹앱 v3.0 (600개 + 32개 티키타카 역할극 · 하노이 북부 신경망 음성)",
+      footerFree: "💰 100% 무료 순수 웹앱 v4.0 (1,000개 + 32개 역할극 + AI 회화 · 하노이 북부 신경망 음성)",
       footerIosTip: "📱 아이폰: Safari 공유 → '홈 화면에 추가'로 앱처럼 사용!",
       speakGreat: "🌟 완벽에 가까워요! 원어민처럼 자연스러워요.",
       speakGood: "👍 아주 좋아요! 한 번 더 듣고 말하면 더 정확해져요.",
       speakTry: "💪 좋아요! '천천히'로 다시 듣고 따라 해볼까요?",
       deleteLabel: "삭제",
       allCategory: "전체",
-      searchPlaceholder: "🔍 600개 표현 검색 (예: 병원, 품질, 커피, xin chào)",
+      searchPlaceholder: "🔍 1,000개 표현 검색 (예: 병원, 품질, 커피, xin chào)",
       noSearchResult: "검색 결과가 없어요. 다른 단어로 검색해 보세요.",
       quizCountUnit: "문제",
       dlgPlayLine: "🔊 듣기",
@@ -127,6 +127,7 @@
       labelAiDirectKey: "🔑 개인 무료 API 키 (선택: Groq gsk_... 또는 Gemini AIza...)",
       btnAiSaveSettings: "💾 설정 저장",
       btnAiTestConn: "🔌 연결 테스트",
+      btnAiHideSettings: "🙈 숨기기",
       btnAiSend: "전송",
       aiPlaceholder: "베트남어나 한국어로 편하게 말해 보세요... (예: Xin chào, cho tôi một cốc cà phê)",
       aiWelcome: "안녕하세요! 하노이 북부 원어민 AI 선생님이에요. 위에서 상황을 고르고 편하게 말을 걸어 보세요!",
@@ -141,11 +142,11 @@
     },
     vi_to_ko: {
       appTitle: "Phòng Học Hàn - Việt Miễn Phí",
-      appSubtitle: "600 câu · Giọng bản xứ chuẩn Hà Nội & Seoul · 32 hội thoại nhập vai · 0đ",
+      appSubtitle: "1.000 câu · Giọng bản xứ chuẩn Hà Nội & Seoul · 32 nhập vai · AI tự do · 0đ",
       labelStudied: "Đã học",
       labelMastered: "Đã thuộc",
       labelDue: "Cần ôn tập",
-      badgeFree: "💰 0đ · 600 câu + 32 nhập vai",
+      badgeFree: "💰 0đ · 1.000 câu + 32 nhập vai",
       tabLearn: "📖 Học bài",
       tabBasics: "🔤 Hangul & Thanh",
       tabDialogue: "🎭 Nhập vai",
@@ -204,14 +205,14 @@
       labelFormPron: "Ghi chú phát âm (tùy chọn)",
       btnAddCustom: "💾 Lưu vào sổ học",
       customSaved: "✅ Đã lưu! Từ mới đã xuất hiện trong cấp độ bạn chọn.",
-      footerFree: "💰 Web App miễn phí v3.0 (600 câu + 32 nhập vai · Giọng bản xứ Hà Nội & Seoul)",
+      footerFree: "💰 Web App miễn phí v4.0 (1.000 câu + 32 nhập vai + AI · Giọng bản xứ Hà Nội & Seoul)",
       footerIosTip: "📱 iPhone: Bấm Chia sẻ trên Safari → 'Thêm vào MH chính'!",
       speakGreat: "🌟 Phát âm rất chuẩn! Tự nhiên như người bản xứ.",
       speakGood: "👍 Khá tốt rồi! Nghe lại và đọc thêm một lần nữa nhé.",
       speakTry: "💪 Cố lên! Hãy bấm 'Nghe chậm' rồi thử đọc lại nhé.",
       deleteLabel: "Xóa",
       allCategory: "Tất cả",
-      searchPlaceholder: "🔍 Tìm trong 600 câu (VD: bệnh viện, cà phê, 안녕)",
+      searchPlaceholder: "🔍 Tìm trong 1.000 câu (VD: bệnh viện, cà phê, 안녕)",
       noSearchResult: "Không tìm thấy kết quả phù hợp. Hãy thử từ khóa khác.",
       quizCountUnit: " câu",
       dlgPlayLine: "🔊 Nghe",
@@ -241,6 +242,7 @@
       labelAiDirectKey: "🔑 API Key miễn phí cá nhân (Tùy chọn: Groq gsk_... hoặc Gemini AIza...)",
       btnAiSaveSettings: "💾 Lưu cài đặt",
       btnAiTestConn: "🔌 Kiểm tra kết nối",
+      btnAiHideSettings: "🙈 Ẩn",
       btnAiSend: "Gửi",
       aiPlaceholder: "Hãy nhắn bằng tiếng Hàn hoặc tiếng Việt... (VD: 안녕하세요! 오늘 날씨 어때요?)",
       aiWelcome: "Xin chào! Mình là gia sư AI tiếng Hàn chuẩn Seoul. Chọn tình huống ở trên và bắt đầu trò chuyện tự do nhé!",
@@ -417,7 +419,7 @@
   }
 
   function playMp3ById(audioId, lang, fallbackText, slow = false) {
-    const mp3Url = `./audio/${lang}/${audioId}.mp3?v=3.0`;
+    const mp3Url = `./audio/${lang}/${audioId}.mp3?v=4.0`;
     return new Promise((resolve) => {
       let settled = false;
       const done = (ok) => {
@@ -532,7 +534,7 @@
       "btnRpSwapRetry", "btnRpReplay",
       "labelAiTitle", "labelAiAutoSpeak", "btnAiReset", "btnAiToggleSettings",
       "labelAiSettingsDesc", "labelAiProxyUrl", "labelAiDirectKey",
-      "btnAiSaveSettings", "btnAiTestConn", "btnAiSend",
+      "btnAiSaveSettings", "btnAiTestConn", "btnAiHideSettings", "btnAiSend",
     ];
     idMap.forEach((id) => {
       if ($(id)) $(id).textContent = t(id);
@@ -1122,20 +1124,30 @@
   // ==================== AI Free Chat (Cloudflare Proxy + Groq/Gemini BYOK) ====================
   function updateAiConnStatus() {
     const pill = $("aiConnStatus");
+    const gearBtn = $("btnAiToggleSettings");
     const proxy = (state.ai.proxyUrl || "").trim();
     const key = (state.ai.directKey || "").trim();
+    const hint = state.direction === "ko_to_vi"
+      ? "클릭하면 서버/키 설정을 열거나 숨길 수 있어요"
+      : "Bấm để mở/ẩn cài đặt máy chủ";
+    pill.title = hint;
     if (proxy) {
       pill.textContent = t("aiStatusProxy");
       pill.classList.add("connected");
+      gearBtn.classList.add("hidden");
     } else if (key.startsWith("gsk_")) {
       pill.textContent = t("aiStatusDirectGroq");
       pill.classList.add("connected");
+      gearBtn.classList.add("hidden");
     } else if (key.startsWith("AIza")) {
       pill.textContent = t("aiStatusDirectGemini");
       pill.classList.add("connected");
+      gearBtn.classList.add("hidden");
     } else {
       pill.textContent = t("aiStatusUnset");
       pill.classList.remove("connected");
+      gearBtn.classList.remove("hidden");
+      gearBtn.textContent = t("btnAiToggleSettings");
     }
   }
 
@@ -1779,6 +1791,12 @@
     $("btnAiToggleSettings").addEventListener("click", () => {
       $("aiSettingsBox").classList.toggle("hidden");
     });
+    $("aiConnStatus").addEventListener("click", () => {
+      $("aiSettingsBox").classList.toggle("hidden");
+    });
+    $("btnAiHideSettings").addEventListener("click", () => {
+      $("aiSettingsBox").classList.add("hidden");
+    });
     $("btnAiSaveSettings").addEventListener("click", () => {
       state.ai.proxyUrl = $("inputAiProxyUrl").value.trim().replace(/\/+$/, "");
       state.ai.directKey = $("inputAiDirectKey").value.trim();
@@ -1788,6 +1806,9 @@
       });
       updateAiConnStatus();
       $("aiSettingsMsg").textContent = t("aiSavedMsg");
+      if (state.ai.proxyUrl || state.ai.directKey) {
+        $("aiSettingsBox").classList.add("hidden");
+      }
     });
     $("btnAiTestConn").addEventListener("click", testAiConnection);
     $("btnAiReset").addEventListener("click", () => {
