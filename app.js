@@ -283,7 +283,7 @@
       labelMastered: "완전 익힘",
       labelDue: "복습 필요",
       labelAudioSpeed: "🔊 속도",
-      badgeFree: "💰 0원 · v6.1 자유 영상통화 · 1,000개",
+      badgeFree: "💰 0원 · v6.2 초보 느린 하노이 · 1,000개",
       tabLearn: "📖 배우기",
       tabBasics: "🔤 한글·성조",
       tabDialogue: "🎭 실전 역할극",
@@ -416,7 +416,7 @@
       labelMastered: "Đã thuộc",
       labelDue: "Cần ôn tập",
       labelAudioSpeed: "🔊 Tốc độ",
-      badgeFree: "💰 0đ · v6.1 Gọi Video Tự Do · 1.000 câu",
+      badgeFree: "💰 0đ · v6.2 Giọng Hà Nội Chậm · 1.000 câu",
       tabLearn: "📖 Học bài",
       tabBasics: "🔤 Hangul & Thanh",
       tabDialogue: "🎭 Nhập vai",
@@ -918,26 +918,38 @@
 
   async function speakViaBrowserTTS(text, lang, slow = false) {
     if (!text) return;
-    // For Vietnamese (AI Video Call / Chat / Examples), use Google Hanoi Northern TTS via <audio>
-    // instead of iOS Safari's Southern 'Linh' voice!
+    // For Vietnamese (AI Video Call / Chat / Examples / Slow mode), use Google Hanoi Northern TTS via <audio>
+    // with native server-side slow speed (ttsspeed=0.24) when speed <= 0.8x so iPhone Safari ALWAYS speaks slowly & clearly!
     if (lang === "vi") {
       const token = ++dynamicSpeakToken;
-      const chunks = splitTtsChunks(text, 170);
-      const rate = getEffectiveRate(slow, "vi");
+      const chunks = splitTtsChunks(text, 150);
+      const userRate = getActiveSpeedRate("vi");
+      const useServerSlow = slow || userRate <= 0.8;
+      const ttsSpeedParam = useServerSlow ? "0.24" : "1";
+      // Since ttsspeed=0.24 is already ~0.75x natural speed, scale client playbackRate gently around it
+      let clientRate = 1.0;
+      if (useServerSlow) {
+        if (slow) clientRate = userRate <= 0.65 ? 0.78 : 0.85;
+        else if (userRate <= 0.55) clientRate = 0.78;
+        else if (userRate <= 0.7) clientRate = 0.88;
+        else clientRate = 0.96;
+      } else {
+        clientRate = userRate;
+      }
+
       for (const chunk of chunks) {
-        if (token !== dynamicSpeakToken) return;
-        const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=vi&ttsspeed=1&q=${encodeURIComponent(chunk)}`;
-        const ok = await playUrlWithSpeed(url, rate);
-        if (token !== dynamicSpeakToken) return;
+        if (token !== dynamicSpeakToken) return false;
+        const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=vi&ttsspeed=${ttsSpeedParam}&q=${encodeURIComponent(chunk)}`;
+        const ok = await playUrlWithSpeed(url, clientRate);
+        if (token !== dynamicSpeakToken) return false;
         if (!ok) {
-          // Do NOT silently fall back to iOS Southern 'Linh' voice on iPhone!
           if (!IS_IOS) await speakNativeSpeechSynth(text, lang, slow);
-          return;
+          return false;
         }
       }
-      return;
+      return true;
     }
-    await speakNativeSpeechSynth(text, lang, slow);
+    return await speakNativeSpeechSynth(text, lang, slow);
   }
 
   function stopSequence() {
@@ -950,7 +962,13 @@
     document.querySelectorAll(".tone-card.playing").forEach((el) => el.classList.remove("playing"));
   }
 
-  function playMp3ById(audioId, lang, fallbackText, slow = false) {
+  async function playMp3ById(audioId, lang, fallbackText, slow = false) {
+    // When learning Vietnamese at beginner slow speeds (0.5x/0.65x/0.75x or Slow button),
+    // prefer Google's real server-synthesized slow Hanoi voice (ttsspeed=0.24) for crisp beginner articulation!
+    if (lang === "vi" && fallbackText && (slow || getActiveSpeedRate("vi") <= 0.8)) {
+      const ok = await speakViaBrowserTTS(fallbackText, "vi", slow);
+      if (ok) return true;
+    }
     const mp3Url = `./audio/${lang}/${audioId}.mp3?v=5.0`;
     return new Promise((resolve) => {
       let settled = false;
@@ -2237,12 +2255,12 @@
     const openerCtx = openerText ? ` Previous greeting: "${openerText}".` : "";
     if (state.direction === "ko_to_vi") {
       return `You are Lan, a friendly native Vietnamese friend from Hanoi (Northern vocab: cốc, bát, quả, lạc, lợn, dứa, điều hòa, Vâng ạ). ${sceneLine}${openerCtx}
-Reply naturally in 1-2 short Hanoi Vietnamese sentences + 1 casual follow-up question. Keep it concise & fast!
+Reply naturally in 1 VERY SHORT, easy-to-follow Hanoi Vietnamese sentence (max 8-14 words) suitable for a beginner. Keep it concise & fast!
 Return STRICT compact JSON only:
 {"r":"Hanoi reply","p":"Hangul pronunciation","t":"Korean translation","b":"better Hanoi phrasing of user msg ONLY if mistake/Korean else empty","bp":"Hangul pron of b or empty","f":"very short Korean tip or empty","s":[{"t":"short Hanoi reply 1","p":"Hangul","m":"Korean"},{"t":"short Hanoi reply 2","p":"Hangul","m":"Korean"}]}`;
     }
     return `You are Jisu, a friendly native Korean friend from Seoul. ${sceneLine}${openerCtx}
-Reply naturally in 1-2 short Seoul Korean sentences + 1 casual follow-up question. Keep it concise & fast!
+Reply naturally in 1 VERY SHORT, easy-to-follow Seoul Korean sentence (max 8-14 words) suitable for a beginner. Keep it concise & fast!
 Return STRICT compact JSON only:
 {"r":"Seoul Korean reply","p":"Romanization","t":"Northern Vietnamese translation","b":"better Korean phrasing of user msg ONLY if mistake/Vietnamese else empty","bp":"Romanization of b or empty","f":"very short Vietnamese tip or empty","s":[{"t":"short Korean reply 1","p":"Rom","m":"VN"},{"t":"short Korean reply 2","p":"Rom","m":"VN"}]}`;
   }
