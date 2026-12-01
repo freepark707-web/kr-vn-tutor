@@ -1,0 +1,17 @@
+{
+  "name": "한·베 무료 양방향 학습실 | Học Hàn - Việt",
+  "short_name": "한베학습실",
+  "description": "유치원부터 성인까지 100% 무료 한국어↔베트남어 양방향 학습 앱",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f8fc",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
