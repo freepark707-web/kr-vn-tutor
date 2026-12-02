@@ -2624,3 +2624,303 @@ body.kids-mode .btn-big {
     font-size: 0.92rem;
   }
 }
+
+/* ==================== v8.2 Auto-Growing Master Wordbook (2,000+) ==================== */
+.counter-right-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.star-toggle-btn.active {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #b45309;
+}
+
+.wb-subtabs {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr 0.9fr;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.wb-subtab {
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 13px;
+  padding: 10px 6px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+
+.wb-subtab.active {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  border-color: #1d4ed8;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+}
+
+.wb-header-card {
+  text-align: left;
+  padding: 14px 14px !important;
+  margin-bottom: 10px;
+}
+
+.wb-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.wb-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--text);
+}
+
+.wb-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.wb-play-ctrl {
+  flex-shrink: 0;
+}
+
+.wb-level-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 6px;
+  padding-bottom: 4px;
+  margin-bottom: 8px;
+  scrollbar-width: none;
+}
+
+.wb-level-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.wb-level-chips .cat-chip {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+}
+
+.wb-filter-row {
+  margin-bottom: 8px;
+}
+
+.wb-search {
+  width: 100%;
+  max-width: 100%;
+  padding: 9px 12px;
+}
+
+.wb-tools-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.wb-tools-row .quiz-count-select {
+  width: 100%;
+  min-width: 0;
+  font-size: 0.82rem;
+}
+
+.wb-hide-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wb-mask-btn.active {
+  background: #1e293b;
+  border-color: #1e293b;
+  color: #ffffff;
+}
+
+.wb-result-count {
+  margin-left: auto;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+.wb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wb-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 11px 12px;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.wb-card.wb-mastered {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+}
+
+.wb-card.wb-playing {
+  border-color: #2563eb;
+  background: #eff6ff;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
+}
+
+.wb-card-main {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.wb-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.wb-num {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.wb-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+  background: var(--surface-soft);
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.wb-done-pill {
+  font-size: 0.75rem;
+}
+
+.wb-target {
+  font-size: 1.04rem;
+  font-weight: 900;
+  color: var(--text);
+  line-height: 1.3;
+  word-break: keep-all;
+}
+
+.wb-pron {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-top: 2px;
+}
+
+.wb-source {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #475569;
+  margin-top: 3px;
+  line-height: 1.3;
+}
+
+.wb-masked {
+  filter: blur(6px);
+  background: #e2e8f0;
+  border-radius: 6px;
+  cursor: pointer;
+  user-select: none;
+  transition: filter 0.18s ease, background 0.18s ease;
+}
+
+.wb-masked.wb-revealed {
+  filter: none;
+  background: transparent;
+}
+
+.wb-card-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 34px);
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.wb-act-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wb-act-btn:active {
+  transform: scale(0.92);
+}
+
+.wb-act-btn.wb-star.on {
+  background: #fef3c7;
+  border-color: #f59e0b;
+}
+
+.wb-act-btn.wb-check.on {
+  background: #dcfce7;
+  border-color: #16a34a;
+}
+
+.wb-footer-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.wb-more-btn {
+  flex: 1;
+}
+
+.wb-top-btn {
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .wb-subtab {
+    font-size: 0.76rem;
+    padding: 9px 4px;
+  }
+
+  .wb-title {
+    font-size: 0.96rem;
+  }
+
+  .wb-subtitle {
+    font-size: 0.72rem;
+  }
+}

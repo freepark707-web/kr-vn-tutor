@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=8.1" />
+  <link rel="stylesheet" href="./styles.css?v=8.2" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -87,7 +87,7 @@
       <button class="mode-tab" data-mode="dialogue" type="button" id="tabDialogue"><span class="tab-ic">🎭</span><span class="tab-tx">역할극</span></button>
       <button class="mode-tab" data-mode="speak" type="button" id="tabSpeak"><span class="tab-ic">🎤</span><span class="tab-tx">말하기</span></button>
       <button class="mode-tab" data-mode="quiz" type="button" id="tabQuiz"><span class="tab-ic">🎯</span><span class="tab-tx">퀴즈</span></button>
-      <button class="mode-tab" data-mode="review" type="button" id="tabReview"><span class="tab-ic">⭐</span><span class="tab-tx">복습</span></button>
+      <button class="mode-tab" data-mode="review" type="button" id="tabReview"><span class="tab-ic">📚</span><span class="tab-tx">단어장</span></button>
     </nav>
 
     <!-- 메인 영역 -->
@@ -99,7 +99,10 @@
             <span id="learnCategory" class="badge">인사</span>
             <span id="learnCounter" class="counter">1 / 500</span>
           </div>
-          <button id="btnToggleFilter" class="btn btn-mini filter-toggle-btn" type="button">🔍 주제·검색</button>
+          <div class="counter-right-btns">
+            <button id="btnLearnStar" class="btn btn-mini star-toggle-btn" type="button" aria-label="즐겨찾기">☆ 저장</button>
+            <button id="btnToggleFilter" class="btn btn-mini filter-toggle-btn" type="button">🔍 주제·검색</button>
+          </div>
         </div>
 
         <div id="learnFilterToolbar" class="filter-toolbar collapsed-mobile">
@@ -421,14 +424,77 @@
         </div>
       </section>
 
-      <!-- 6. 내 복습장 & 단어 추가 -->
+      <!-- 6. 자동 연동 단어장 · 복습 · 단어 추가 (2,000개+ 확장 시 자동 증가) -->
       <section id="panelReview" class="panel">
-        <div class="review-grid">
+        <div class="wb-subtabs" role="tablist">
+          <button type="button" class="wb-subtab active" data-wbsub="all" id="wbSubAll">📚 전체 단어장 (2,000)</button>
+          <button type="button" class="wb-subtab" data-wbsub="due" id="wbSubDue">🔁 복습장 (0)</button>
+          <button type="button" class="wb-subtab" data-wbsub="add" id="wbSubAdd">➕ 단어 추가</button>
+        </div>
+
+        <!-- 6-A. 전체 단어장 (2,000개+ 카드 자동 연동) -->
+        <div id="wbAllWrap">
+          <div class="subcard wb-header-card">
+            <div class="wb-header-top">
+              <div>
+                <h3 id="wbTitle" class="wb-title">📚 한·베 자동 연동 단어장</h3>
+                <p id="wbSubtitle" class="wb-subtitle">전체 2,000개 자동 연동 · 단어카드 추가 시 자동 증가</p>
+              </div>
+              <div class="wb-play-ctrl">
+                <button type="button" id="btnWbPlayLoop" class="btn btn-primary btn-mini">▶ 연속 듣기</button>
+                <button type="button" id="btnWbStopLoop" class="btn btn-warn btn-mini hidden">⏹ 멈추기</button>
+              </div>
+            </div>
+
+            <div id="wbLevelBar" class="wb-level-chips"></div>
+
+            <div class="wb-filter-row">
+              <input
+                id="wbSearchInput"
+                class="search-input wb-search"
+                type="search"
+                placeholder="🔍 전체 단어장 검색 (한국어·베트남어·발음·주제)"
+              />
+            </div>
+
+            <div class="wb-tools-row">
+              <select id="wbCategorySelect" class="quiz-count-select" aria-label="Wordbook Category">
+                <option value="ALL">전체 주제</option>
+              </select>
+              <select id="wbStatusSelect" class="quiz-count-select" aria-label="Wordbook Status">
+                <option value="all">전체 상태</option>
+                <option value="star">⭐ 즐겨찾기</option>
+                <option value="unstudied">📌 미학습</option>
+                <option value="mastered">✅ 암기완료</option>
+                <option value="due">🔁 복습필요</option>
+              </select>
+            </div>
+
+            <div class="wb-hide-row">
+              <button type="button" id="btnWbHideSource" class="btn btn-mini wb-mask-btn">🙈 뜻 가리기</button>
+              <button type="button" id="btnWbHideTarget" class="btn btn-mini wb-mask-btn">🙈 외국어 가리기</button>
+              <span id="wbResultCount" class="wb-result-count">2,000개</span>
+            </div>
+          </div>
+
+          <div id="wbList" class="wb-list"></div>
+
+          <div class="wb-footer-actions">
+            <button type="button" id="btnWbLoadMore" class="btn btn-primary wb-more-btn hidden">⬇ 50개 더 보기</button>
+            <button type="button" id="btnWbScrollTop" class="btn btn-soft wb-top-btn">⬆ 맨 위로</button>
+          </div>
+        </div>
+
+        <!-- 6-B. 복습장 -->
+        <div id="wbDueWrap" class="hidden">
           <div class="subcard">
             <h3 id="labelDueList">🔁 복습이 필요한 표현</h3>
             <div id="dueList" class="due-list"></div>
           </div>
+        </div>
 
+        <!-- 6-C. 내 단어 직접 추가 -->
+        <div id="wbAddWrap" class="hidden">
           <div class="subcard">
             <h3 id="labelAddCustom">➕ 내 단어·문장 직접 추가하기</h3>
             <form id="customForm" class="custom-form">
@@ -469,7 +535,7 @@
 
     <!-- 하단 안내 -->
     <footer class="footer-bar">
-      <span id="footerFree">💰 100% 무료 순수 웹앱 v8.0 (2,000개 + 기초 + 32개 역할극 · 느린 하노이 북부 & 서울)</span>
+      <span id="footerFree">💰 100% 무료 순수 웹앱 v8.2 (2,000개+ 자동 연동 단어장 · 4종 퀴즈 · 느린 하노이 & 서울)</span>
       <span id="footerIosTip" class="lan-badge">📱 아이폰: Safari 공유 → '홈 화면에 추가'로 앱처럼 사용!</span>
     </footer>
   </div>
@@ -477,6 +543,6 @@
   <audio id="audioPlayer" playsinline preload="none"></audio>
   <script src="./data.js?v=8.0"></script>
   <script src="./visuals.js?v=8.1"></script>
-  <script src="./app.js?v=8.1"></script>
+  <script src="./app.js?v=8.2"></script>
 </body>
 </html>

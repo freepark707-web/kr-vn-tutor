@@ -5,6 +5,7 @@
     PROGRESS: "kr_vn_free_progress_v1",
     CUSTOM: "kr_vn_free_custom_v1",
     PREFS: "kr_vn_free_prefs_v1",
+    STARS: "kr_vn_free_stars_v1",
   };
 
   const SRS_DAYS = { 0: 0, 1: 1, 2: 3, 3: 7, 4: 14, 5: 30 };
@@ -17,13 +18,13 @@
       labelMastered: "완전 익힘",
       labelDue: "복습 필요",
       labelAudioSpeed: "🔊 속도",
-      badgeFree: "💰 0원 · v8.0 느린 하노이 · 2,000개",
+      badgeFree: "💰 0원 · v8.2 느린 하노이 · 2,000개+",
       tabLearn: "📖 배우기",
       tabBasics: "🔤 기초",
       tabDialogue: "🎭 역할극",
       tabSpeak: "🎤 말하기",
       tabQuiz: "🎯 퀴즈",
-      tabReview: "⭐ 복습",
+      tabReview: "📚 단어장",
       btnPlayNormal: "🔊 듣기",
       btnPlaySlow: "🐢 천천히 듣기",
       labelExample: "예문",
@@ -87,6 +88,27 @@
       btnRetryWrong: "🔁 틀린 문제만 다시 풀기",
       btnSummaryNewQuiz: "🔄 새 퀴즈 도전",
       tapToListen: "🔊 터치해서 바로 듣기",
+      wbTitle: "📚 한·베 자동 연동 단어장",
+      wbSubAllPrefix: "📚 전체 단어장",
+      wbSubDuePrefix: "🔁 복습장",
+      wbSubAdd: "➕ 단어 추가",
+      wbSearchPlaceholder: "🔍 전체 단어장 검색 (한국어·베트남어·발음·주제)",
+      btnWbPlayLoop: "▶ 연속 듣기",
+      btnWbStopLoop: "⏹ 멈추기",
+      btnWbHideSource: "🙈 뜻 가리기",
+      btnWbHideTarget: "🙈 외국어 가리기",
+      wbCatAll: "전체 주제",
+      wbStatusAll: "전체 상태",
+      wbStatusStar: "⭐ 즐겨찾기",
+      wbStatusUnstudied: "📌 미학습",
+      wbStatusMastered: "✅ 암기완료",
+      wbStatusDue: "🔁 복습필요",
+      wbLoadMorePrefix: "⬇ 50개 더 보기",
+      btnWbScrollTop: "⬆ 맨 위로",
+      wbEmpty: "조건에 맞는 단어가 없어요. 필터를 초기화해 보세요!",
+      starSave: "☆ 저장",
+      starSaved: "⭐ 저장됨",
+      wbJumpCard: "📖 카드",
       labelDueList: "🔁 복습이 필요한 표현",
       dueEmpty: "복습할 항목이 없어요! '배우기'에서 새로운 표현을 익혀보세요.",
       dueDoneBtn: "✅ 완료",
@@ -171,13 +193,13 @@
       labelMastered: "Đã thuộc",
       labelDue: "Cần ôn tập",
       labelAudioSpeed: "🔊 Tốc độ",
-      badgeFree: "💰 0đ · v8.0 Giọng Hà Nội Chậm · 2.000 câu",
+      badgeFree: "💰 0đ · v8.2 Giọng Hà Nội Chậm · 2.000+ câu",
       tabLearn: "📖 Học",
       tabBasics: "🔤 Cơ bản",
       tabDialogue: "🎭 Nhập vai",
       tabSpeak: "🎤 Nói",
       tabQuiz: "🎯 Quiz",
-      tabReview: "⭐ Ôn tập",
+      tabReview: "📚 Sổ từ",
       btnPlayNormal: "🔊 Nghe",
       btnPlaySlow: "🐢 Nghe chậm",
       labelExample: "Câu ví dụ",
@@ -241,6 +263,27 @@
       btnRetryWrong: "🔁 Làm lại câu sai",
       btnSummaryNewQuiz: "🔄 Đề mới",
       tapToListen: "🔊 Chạm để nghe ngay",
+      wbTitle: "📚 Sổ Từ Vựng Tự Động Đồng Bộ",
+      wbSubAllPrefix: "📚 Tất cả từ",
+      wbSubDuePrefix: "🔁 Ôn tập",
+      wbSubAdd: "➕ Thêm từ",
+      wbSearchPlaceholder: "🔍 Tìm trong toàn bộ sổ từ (Hàn · Việt · Phát âm)",
+      btnWbPlayLoop: "▶ Nghe liên tục",
+      btnWbStopLoop: "⏹ Dừng lại",
+      btnWbHideSource: "🙈 Ẩn nghĩa",
+      btnWbHideTarget: "🙈 Ẩn từ học",
+      wbCatAll: "Tất cả chủ đề",
+      wbStatusAll: "Mọi trạng thái",
+      wbStatusStar: "⭐ Yêu thích",
+      wbStatusUnstudied: "📌 Chưa học",
+      wbStatusMastered: "✅ Đã thuộc",
+      wbStatusDue: "🔁 Cần ôn",
+      wbLoadMorePrefix: "⬇ Xem thêm 50 từ",
+      btnWbScrollTop: "⬆ Lên đầu",
+      wbEmpty: "Không có từ nào phù hợp bộ lọc!",
+      starSave: "☆ Lưu",
+      starSaved: "⭐ Đã lưu",
+      wbJumpCard: "📖 Thẻ",
       labelDueList: "🔁 Các câu cần ôn tập",
       dueEmpty: "Chưa có mục nào cần ôn tập! Hãy học thêm ở tab 'Học bài'.",
       dueDoneBtn: "✅ Xong",
@@ -352,6 +395,18 @@
     builtinItems: rawData.items.map((x) => Object.assign({}, x, { is_custom: false })),
     customItems: [],
     progressMap: {},
+    starsMap: {},
+    wb: {
+      subtab: "all", // "all" | "due" | "add"
+      level: "ALL",
+      category: "ALL",
+      status: "all",
+      query: "",
+      hideSource: false,
+      hideTarget: false,
+      limit: 50,
+      playing: false,
+    },
     allLevelItems: [],
     items: [],
     selectedCategory: "ALL",
@@ -405,6 +460,7 @@
   function loadLocalStorage() {
     state.progressMap = readJson(STORAGE_KEYS.PROGRESS, {});
     state.customItems = readJson(STORAGE_KEYS.CUSTOM, []);
+    state.starsMap = readJson(STORAGE_KEYS.STARS, {});
     const prefs = readJson(STORAGE_KEYS.PREFS, {});
     if (prefs.direction === "ko_to_vi" || prefs.direction === "vi_to_ko") {
       state.direction = prefs.direction;
@@ -857,6 +913,22 @@
     $("micBtnText").textContent = state.isListening ? t("micListening") : t("micBtnText");
     $("btnDlgToggleTrans").textContent = state.hideDlgTrans ? t("btnDlgShowTrans") : t("btnDlgHideTrans");
     $("searchInput").placeholder = t("searchPlaceholder");
+    if ($("wbSearchInput")) $("wbSearchInput").placeholder = t("wbSearchPlaceholder");
+    if ($("wbTitle")) $("wbTitle").textContent = t("wbTitle");
+    if ($("wbSubAdd")) $("wbSubAdd").textContent = t("wbSubAdd");
+    if ($("btnWbPlayLoop")) $("btnWbPlayLoop").textContent = t("btnWbPlayLoop");
+    if ($("btnWbStopLoop")) $("btnWbStopLoop").textContent = t("btnWbStopLoop");
+    if ($("btnWbHideSource")) $("btnWbHideSource").textContent = t("btnWbHideSource");
+    if ($("btnWbHideTarget")) $("btnWbHideTarget").textContent = t("btnWbHideTarget");
+    if ($("btnWbScrollTop")) $("btnWbScrollTop").textContent = t("btnWbScrollTop");
+    if ($("wbStatusSelect")) {
+      const sopts = $("wbStatusSelect").options;
+      if (sopts[0]) sopts[0].textContent = t("wbStatusAll");
+      if (sopts[1]) sopts[1].textContent = t("wbStatusStar");
+      if (sopts[2]) sopts[2].textContent = t("wbStatusUnstudied");
+      if (sopts[3]) sopts[3].textContent = t("wbStatusMastered");
+      if (sopts[4]) sopts[4].textContent = t("wbStatusDue");
+    }
 
     Array.from($("quizCountSelect").options).forEach((opt) => {
       opt.textContent = `${opt.value}${t("quizCountUnit")}`;
@@ -974,6 +1046,7 @@
 
     $("learnCategory").textContent = f.category;
     $("learnCounter").textContent = counterStr;
+    updateLearnStarBtn(item.id);
     if (V) {
       V.renderVisualBanner($("learnVisual"), {
         item,
@@ -1546,6 +1619,260 @@
     }
   }
 
+  // ==================== Auto-Growing Master Wordbook (2,000+ Auto-Synced) ====================
+  function isStarred(itemId) {
+    return Boolean(state.starsMap && state.starsMap[itemId]);
+  }
+
+  function updateLearnStarBtn(itemId) {
+    const btn = $("btnLearnStar");
+    if (!btn) return;
+    const on = isStarred(itemId);
+    btn.textContent = on ? t("starSaved") : t("starSave");
+    btn.classList.toggle("active", on);
+  }
+
+  function toggleStar(itemId) {
+    if (!itemId) return;
+    if (state.starsMap[itemId]) delete state.starsMap[itemId];
+    else state.starsMap[itemId] = 1;
+    writeJson(STORAGE_KEYS.STARS, state.starsMap);
+    const cur = state.items[state.currentIndex];
+    if (cur && cur.id === itemId) updateLearnStarBtn(itemId);
+    renderWordbook();
+  }
+
+  function setWbSubtab(sub) {
+    stopSequence();
+    state.wb.subtab = sub;
+    document.querySelectorAll(".wb-subtab").forEach((b) => {
+      b.classList.toggle("active", b.dataset.wbsub === sub);
+    });
+    if ($("wbAllWrap")) $("wbAllWrap").classList.toggle("hidden", sub !== "all");
+    if ($("wbDueWrap")) $("wbDueWrap").classList.toggle("hidden", sub !== "due");
+    if ($("wbAddWrap")) $("wbAddWrap").classList.toggle("hidden", sub !== "add");
+    if (sub === "all") renderWordbook();
+  }
+
+  function getWordbookFilteredItems() {
+    const all = getAllItems();
+    const wb = state.wb;
+    const nowMs = Date.now();
+    const q = (wb.query || "").trim().toLowerCase();
+
+    return all.filter((item) => {
+      if (wb.level !== "ALL" && item.level !== wb.level) return false;
+      const cat = state.direction === "ko_to_vi" ? item.category_ko : item.category_vi;
+      if (wb.category !== "ALL" && cat !== wb.category) return false;
+
+      if (wb.status === "star" && !isStarred(item.id)) return false;
+      const p = getProgress(item.id);
+      if (wb.status === "unstudied" && p) return false;
+      if (wb.status === "mastered" && (!p || p.mastery_level < 2)) return false;
+      if (wb.status === "due" && (!p || (p.next_review_ms > nowMs && p.mastery_level > 0))) return false;
+
+      if (q) {
+        const hay = `${item.ko} ${item.vi} ${item.vi_pron_ko || ""} ${item.ko_rom || ""} ${item.category_ko || ""} ${item.category_vi || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderWordbook(statsOverride = null) {
+    if (!$("wbList")) return;
+    const allItems = getAllItems();
+    const stats = statsOverride || computeStats();
+    const isKo = state.direction === "ko_to_vi";
+    const totalFmt = allItems.length.toLocaleString();
+
+    if ($("wbSubAll")) $("wbSubAll").textContent = `${t("wbSubAllPrefix")} (${totalFmt})`;
+    if ($("wbSubDue")) $("wbSubDue").textContent = `${t("wbSubDuePrefix")} (${stats.dueCount})`;
+    if ($("wbSubtitle")) {
+      $("wbSubtitle").textContent = isKo
+        ? `전체 ${totalFmt}개 실시간 연동 · 학습 카드가 늘어나면 자동 증가`
+        : `Đồng bộ trực tiếp ${totalFmt} câu · Tự động tăng khi mở rộng kho bài`;
+    }
+
+    // Dynamic level filter chips (scales automatically with any future expansion!)
+    const lvlBar = $("wbLevelBar");
+    if (lvlBar) {
+      lvlBar.innerHTML = "";
+      const lvlChoices = [{ id: "ALL", label: `${t("allCategory")} (${totalFmt})` }].concat(
+        state.levels.map((lvl) => {
+          const cnt = allItems.filter((x) => x.level === lvl.id).length;
+          return {
+            id: lvl.id,
+            label: `${lvl.icon} ${isKo ? lvl.name_ko : lvl.name_vi} (${cnt.toLocaleString()})`,
+          };
+        })
+      );
+      lvlChoices.forEach((c) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `cat-chip ${state.wb.level === c.id ? "active" : ""}`;
+        btn.textContent = c.label;
+        btn.addEventListener("click", () => {
+          stopSequence();
+          state.wb.level = c.id;
+          state.wb.category = "ALL";
+          state.wb.limit = 50;
+          renderWordbook();
+        });
+        lvlBar.appendChild(btn);
+      });
+    }
+
+    // Dynamic category dropdown based on active level
+    const catSel = $("wbCategorySelect");
+    if (catSel) {
+      const catCounts = new Map();
+      allItems.forEach((item) => {
+        if (state.wb.level !== "ALL" && item.level !== state.wb.level) return;
+        const cat = isKo ? item.category_ko : item.category_vi;
+        catCounts.set(cat, (catCounts.get(cat) || 0) + 1);
+      });
+      if (state.wb.category !== "ALL" && !catCounts.has(state.wb.category)) {
+        state.wb.category = "ALL";
+      }
+      catSel.innerHTML = `<option value="ALL">${t("wbCatAll")} (${catCounts.size})</option>`;
+      catCounts.forEach((cnt, cat) => {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = `${cat} (${cnt})`;
+        if (state.wb.category === cat) opt.selected = true;
+        catSel.appendChild(opt);
+      });
+    }
+
+    if ($("btnWbHideSource")) $("btnWbHideSource").classList.toggle("active", state.wb.hideSource);
+    if ($("btnWbHideTarget")) $("btnWbHideTarget").classList.toggle("active", state.wb.hideTarget);
+
+    const filtered = getWordbookFilteredItems();
+    const visible = filtered.slice(0, state.wb.limit);
+
+    if ($("wbResultCount")) {
+      $("wbResultCount").textContent = isKo
+        ? `${visible.length.toLocaleString()} / ${filtered.length.toLocaleString()}개`
+        : `${visible.length.toLocaleString()} / ${filtered.length.toLocaleString()} từ`;
+    }
+
+    const listEl = $("wbList");
+    listEl.innerHTML = "";
+
+    if (!visible.length) {
+      listEl.innerHTML = `<div class="subcard"><p class="subtitle">${t("wbEmpty")}</p></div>`;
+      if ($("btnWbLoadMore")) $("btnWbLoadMore").classList.add("hidden");
+      return;
+    }
+
+    const lvlIconMap = {};
+    state.levels.forEach((l) => { lvlIconMap[l.id] = l.icon; });
+    const targetLang = getTargetLang();
+
+    const frag = document.createDocumentFragment();
+    visible.forEach((item, idx) => {
+      const f = getFields(item);
+      const p = getProgress(item.id);
+      const mastered = p && p.mastery_level >= 2;
+      const starred = isStarred(item.id);
+
+      const card = document.createElement("div");
+      card.className = `wb-card ${mastered ? "wb-mastered" : ""}`;
+      card.dataset.wbId = item.id;
+
+      const targetMasked = state.wb.hideTarget ? "wb-masked" : "";
+      const sourceMasked = state.wb.hideSource ? "wb-masked" : "";
+
+      card.innerHTML = `
+        <div class="wb-card-main">
+          <div class="wb-card-meta">
+            <span class="wb-num">#${idx + 1}</span>
+            <span class="wb-tag">${lvlIconMap[item.level] || "⭐"} ${f.category}</span>
+            ${mastered ? `<span class="wb-done-pill">✅</span>` : ""}
+          </div>
+          <div class="wb-target ${targetMasked}" title="Tap to reveal">${item.emoji || "⭐"} ${f.target}</div>
+          ${f.pron ? `<div class="wb-pron ${targetMasked}">${f.pron}</div>` : ""}
+          <div class="wb-source ${sourceMasked}" title="Tap to reveal">${f.source}</div>
+        </div>
+        <div class="wb-card-actions">
+          <button type="button" class="wb-act-btn wb-star ${starred ? "on" : ""}" aria-label="Star">${starred ? "⭐" : "☆"}</button>
+          <button type="button" class="wb-act-btn wb-play" aria-label="Play">🔊</button>
+          <button type="button" class="wb-act-btn wb-slow" aria-label="Slow">🐢</button>
+          <button type="button" class="wb-act-btn wb-check ${mastered ? "on" : ""}" aria-label="Mastered">✅</button>
+        </div>
+      `;
+
+      // Tap masked text to peek!
+      card.querySelectorAll(".wb-masked").forEach((el) => {
+        el.addEventListener("click", () => el.classList.toggle("wb-revealed"));
+      });
+      card.querySelector(".wb-star").addEventListener("click", () => toggleStar(item.id));
+      card.querySelector(".wb-play").addEventListener("click", () => {
+        stopSequence();
+        playItemAudio(item, targetLang, false);
+      });
+      card.querySelector(".wb-slow").addEventListener("click", () => {
+        stopSequence();
+        playItemAudio(item, targetLang, true);
+      });
+      card.querySelector(".wb-check").addEventListener("click", () => {
+        markProgress(item.id, !mastered, false);
+      });
+
+      frag.appendChild(card);
+    });
+    listEl.appendChild(frag);
+
+    const moreBtn = $("btnWbLoadMore");
+    if (moreBtn) {
+      const remaining = filtered.length - visible.length;
+      if (remaining > 0) {
+        const nextChunk = Math.min(50, remaining);
+        moreBtn.textContent = isKo
+          ? `⬇ ${nextChunk}개 더 보기 (남은 ${remaining.toLocaleString()}개)`
+          : `⬇ Xem thêm ${nextChunk} từ (còn ${remaining.toLocaleString()})`;
+        moreBtn.classList.remove("hidden");
+      } else {
+        moreBtn.classList.add("hidden");
+      }
+    }
+  }
+
+  async function playWordbookLoop() {
+    const filtered = getWordbookFilteredItems().slice(0, state.wb.limit);
+    if (!filtered.length) return;
+    stopSequence();
+    state.sequenceAbort = false;
+    state.wb.playing = true;
+    if ($("btnWbPlayLoop")) $("btnWbPlayLoop").classList.add("hidden");
+    if ($("btnWbStopLoop")) $("btnWbStopLoop").classList.remove("hidden");
+
+    const targetLang = getTargetLang();
+    for (const item of filtered) {
+      if (state.sequenceAbort) break;
+      const card = document.querySelector(`.wb-card[data-wb-id="${item.id}"]`);
+      if (card) {
+        card.classList.add("wb-playing");
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      const text = targetLang === "vi" ? item.vi : item.ko;
+      if (!item.is_custom) {
+        await playMp3ById(item.id, targetLang, text, false);
+      } else {
+        speakViaBrowserTTS(text, targetLang, false);
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+      if (card) card.classList.remove("wb-playing");
+      if (state.sequenceAbort) break;
+      await new Promise((r) => setTimeout(r, 550));
+    }
+
+    state.wb.playing = false;
+    if ($("btnWbStopLoop")) $("btnWbStopLoop").classList.add("hidden");
+    if ($("btnWbPlayLoop")) $("btnWbPlayLoop").classList.remove("hidden");
+  }
+
   function renderAll() {
     const stats = computeStats();
     $("statStudied").textContent = `${stats.studied} / ${stats.total}`;
@@ -1557,6 +1884,7 @@
     renderBasics();
     renderDialogues();
     renderDueList(stats);
+    renderWordbook(stats);
   }
 
   function selectLevel(levelId) {
@@ -2306,6 +2634,70 @@
       state.searchQuery = e.target.value;
       applyFilters();
     });
+
+    if ($("btnLearnStar")) {
+      $("btnLearnStar").addEventListener("click", () => {
+        const item = state.items[state.currentIndex];
+        if (item) toggleStar(item.id);
+      });
+    }
+
+    document.querySelectorAll(".wb-subtab").forEach((btn) => {
+      btn.addEventListener("click", () => setWbSubtab(btn.dataset.wbsub));
+    });
+    if ($("wbSearchInput")) {
+      $("wbSearchInput").addEventListener("input", (e) => {
+        state.wb.query = e.target.value;
+        state.wb.limit = 50;
+        renderWordbook();
+      });
+    }
+    if ($("wbCategorySelect")) {
+      $("wbCategorySelect").addEventListener("change", (e) => {
+        state.wb.category = e.target.value;
+        state.wb.limit = 50;
+        renderWordbook();
+      });
+    }
+    if ($("wbStatusSelect")) {
+      $("wbStatusSelect").addEventListener("change", (e) => {
+        state.wb.status = e.target.value;
+        state.wb.limit = 50;
+        renderWordbook();
+      });
+    }
+    if ($("btnWbHideSource")) {
+      $("btnWbHideSource").addEventListener("click", () => {
+        state.wb.hideSource = !state.wb.hideSource;
+        renderWordbook();
+      });
+    }
+    if ($("btnWbHideTarget")) {
+      $("btnWbHideTarget").addEventListener("click", () => {
+        state.wb.hideTarget = !state.wb.hideTarget;
+        renderWordbook();
+      });
+    }
+    if ($("btnWbLoadMore")) {
+      $("btnWbLoadMore").addEventListener("click", () => {
+        state.wb.limit += 50;
+        renderWordbook();
+      });
+    }
+    if ($("btnWbScrollTop")) {
+      $("btnWbScrollTop").addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+    if ($("btnWbPlayLoop")) $("btnWbPlayLoop").addEventListener("click", playWordbookLoop);
+    if ($("btnWbStopLoop")) {
+      $("btnWbStopLoop").addEventListener("click", () => {
+        stopSequence();
+        state.wb.playing = false;
+        $("btnWbStopLoop").classList.add("hidden");
+        $("btnWbPlayLoop").classList.remove("hidden");
+      });
+    }
 
     $("customForm").addEventListener("submit", (e) => {
       e.preventDefault();
