@@ -18,7 +18,7 @@
       labelMastered: "완전 익힘",
       labelDue: "복습 필요",
       labelAudioSpeed: "🔊 속도",
-      badgeFree: "💰 0원 · v8.2 느린 하노이 · 2,000개+",
+      badgeFree: "💰 0원 · v8.5 느린 하노이 · 2,000개+",
       tabLearn: "📖 배우기",
       tabBasics: "🔤 기초",
       tabDialogue: "🎭 역할극",
@@ -126,7 +126,7 @@
       labelFormPron: "발음 메모 (선택)",
       btnAddCustom: "💾 내 학습장에 저장하기",
       customSaved: "✅ 저장 완료! 선택한 단계 목록에 바로 추가되었습니다.",
-      footerFree: "💰 100% 무료 순수 웹앱 v8.0 (2,000개 표현 + 기초 + 32개 역할극 · 느린 하노이 북부 & 서울)",
+      footerFree: "💰 100% 무료 순수 웹앱 v8.5 (2,000개 표현 + 기초 + 32개 역할극 · 느린 하노이 북부 & 서울)",
       footerIosTip: "📱 아이폰: Safari 공유 → '홈 화면에 추가'로 앱처럼 사용!",
       speakGreat: "🌟 완벽에 가까워요! 원어민처럼 자연스러워요.",
       speakGood: "👍 아주 좋아요! 한 번 더 듣고 말하면 더 정확해져요.",
@@ -200,7 +200,7 @@
       labelMastered: "Đã thuộc",
       labelDue: "Cần ôn tập",
       labelAudioSpeed: "🔊 Tốc độ",
-      badgeFree: "💰 0đ · v8.2 Giọng Hà Nội Chậm · 2.000+ câu",
+      badgeFree: "💰 0đ · v8.5 Giọng Hà Nội Chậm · 2.000+ câu",
       tabLearn: "📖 Học",
       tabBasics: "🔤 Cơ bản",
       tabDialogue: "🎭 Nhập vai",
@@ -308,7 +308,7 @@
       labelFormPron: "Ghi chú phát âm (tùy chọn)",
       btnAddCustom: "💾 Lưu vào sổ học",
       customSaved: "✅ Đã lưu! Từ mới đã xuất hiện trong cấp độ bạn chọn.",
-      footerFree: "💰 Web App miễn phí v8.0 (2.000 câu + Cơ bản + 32 nhập vai · Giọng Hà Nội chậm & Seoul)",
+      footerFree: "💰 Web App miễn phí v8.5 (2.000 câu + Cơ bản + 32 nhập vai · Giọng Hà Nội chậm & Seoul)",
       footerIosTip: "📱 iPhone: Bấm Chia sẻ trên Safari → 'Thêm vào MH chính'!",
       speakGreat: "🌟 Phát âm rất chuẩn! Tự nhiên như người bản xứ.",
       speakGood: "👍 Khá tốt rồi! Nghe lại và đọc thêm một lần nữa nhé.",
@@ -676,7 +676,7 @@
     audioPlayer.onerror = null;
   }
 
-  function stopAllAudio(clearSrc = true) {
+  function stopAllAudio() {
     audioToken += 1;
     dynamicSpeakToken += 1;
     if (pendingAudioDone) {
@@ -687,11 +687,7 @@
     try {
       clearAudioHandlers();
       audioPlayer.pause();
-      if (clearSrc) {
-        try { audioPlayer.currentTime = 0; } catch (_e) { /* ignore */ }
-        audioPlayer.removeAttribute("src");
-        audioPlayer.load();
-      }
+      try { audioPlayer.currentTime = 0; } catch (_e) { /* ignore */ }
     } catch (_e) { /* ignore */ }
     if ("speechSynthesis" in window) {
       try { window.speechSynthesis.cancel(); } catch (_e) { /* ignore */ }
@@ -741,6 +737,8 @@
     state.rp.running = false;
     state.wb.playing = false;
     stopAllAudio();
+    if (typeof stopSpeechPractice === "function") stopSpeechPractice(true);
+    if (typeof stopRoleplayMic === "function") stopRoleplayMic(true);
     if ($("btnDlgStop")) $("btnDlgStop").classList.add("hidden");
     if ($("btnDlgPlayAll")) $("btnDlgPlayAll").classList.remove("hidden");
     if ($("btnWbStopLoop")) $("btnWbStopLoop").classList.add("hidden");
@@ -749,12 +747,14 @@
     document.querySelectorAll(".tone-card.playing").forEach((el) => el.classList.remove("playing"));
   }
 
+  let lastLoadedMp3Url = "";
+
   function playMp3ById(audioId, lang, fallbackText, slow = false) {
     // 100% static local MP3 (Vietnamese pre-baked slow Hanoi ttsspeed=0.24, Korean Seoul Neural)
     // Android Chrome & iPhone Safari bulletproof playback with monotonic token cancellation!
-    stopAllAudio(false);
+    stopAllAudio();
     const myToken = ++audioToken;
-    const mp3Url = `./audio/${lang}/${audioId}.mp3?v=8.4`;
+    const mp3Url = `./audio/${lang}/${audioId}.mp3?v=8.5`;
 
     return new Promise((resolve) => {
       let settled = false;
@@ -814,7 +814,13 @@
           }
         };
 
-        audioPlayer.src = mp3Url;
+        // Fast instant replay if same MP3 is already buffered (especially snappy on iOS Safari!)
+        if (lastLoadedMp3Url === mp3Url && audioPlayer.readyState >= 2) {
+          try { audioPlayer.currentTime = 0; } catch (_e) { /* ignore */ }
+        } else {
+          lastLoadedMp3Url = mp3Url;
+          audioPlayer.src = mp3Url;
+        }
         enforceRate();
         setAudioStopUi(true);
 
@@ -829,7 +835,7 @@
               done(false);
               return;
             }
-            // Retry once on Android Chrome if interrupted during metadata load
+            // Retry once on Android/iOS if interrupted during metadata load
             if (err && err.name !== "NotAllowedError") {
               setTimeout(() => {
                 if (myToken !== audioToken) { done(false); return; }
@@ -1516,7 +1522,50 @@
     advanceRoleplayStep();
   }
 
+  let activeRpRec = null;
+  let rpRecSafetyTimer = null;
+  let rpLastInterim = "";
+  let rpScoredCurrent = false;
+
+  function resetRoleplayMicUi() {
+    activeRpRec = null;
+    if (rpRecSafetyTimer) {
+      clearTimeout(rpRecSafetyTimer);
+      rpRecSafetyTimer = null;
+    }
+    if ($("btnRpMic")) $("btnRpMic").classList.remove("listening");
+    if ($("rpMicText")) $("rpMicText").textContent = t("rpMicText");
+  }
+
+  function stopRoleplayMic(silent = false) {
+    const rec = activeRpRec;
+    const captured = rpLastInterim;
+    resetRoleplayMicUi();
+    if (rec) {
+      try { rec.onresult = null; rec.onerror = null; rec.onend = null; } catch (_e) { /* ignore */ }
+      try { rec.stop(); } catch (_e) {
+        try { rec.abort(); } catch (_e2) { /* ignore */ }
+      }
+    }
+    if (!silent && captured && !rpScoredCurrent && state.rp.running) {
+      const activeDlg = state.dialogues.find((d) => d.id === state.activeDialogueId);
+      const line = activeDlg && activeDlg.lines[state.rp.stepIndex];
+      if (line) {
+        rpScoredCurrent = true;
+        const targetText = state.direction === "ko_to_vi" ? line.vi : line.ko;
+        const score = similarityScore(captured, targetText);
+        $("rpTurnFeedback").textContent = `${t("rpScoreMsg")}${score}% ("${captured}")`;
+        if (score >= 45) completeUserRoleplayTurn(score);
+      }
+    }
+  }
+
   function runRoleplayMic() {
+    if (activeRpRec) {
+      stopRoleplayMic(false);
+      return;
+    }
+
     const activeDlg = state.dialogues.find((d) => d.id === state.activeDialogueId);
     if (!activeDlg || !state.rp.running) return;
     const line = activeDlg.lines[state.rp.stepIndex];
@@ -1524,43 +1573,96 @@
 
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
-      $("rpTurnFeedback").textContent = t("micUnsupported");
+      $("rpTurnFeedback").textContent = IS_IOS
+        ? "📱 아이폰에서는 Safari로 열거나 오른쪽 '👍 말했어요 → 다음' 버튼을 이용해 주세요!"
+        : t("micUnsupported");
       return;
     }
 
+    stopAllAudio();
+
     const targetText = state.direction === "ko_to_vi" ? line.vi : line.ko;
-    const rec = new SpeechRec();
+    let rec;
+    try {
+      rec = new SpeechRec();
+    } catch (_e) {
+      $("rpTurnFeedback").textContent = t("micUnsupported");
+      return;
+    }
     rec.lang = getTargetLang() === "vi" ? "vi-VN" : "ko-KR";
-    rec.interimResults = false;
+    rec.interimResults = true;
+    rec.continuous = false;
     rec.maxAlternatives = 1;
 
+    activeRpRec = rec;
+    rpLastInterim = "";
+    rpScoredCurrent = false;
     $("btnRpMic").classList.add("listening");
-    $("rpMicText").textContent = t("micListening");
-    $("rpTurnFeedback").textContent = "";
+    $("rpMicText").textContent = state.direction === "ko_to_vi"
+      ? "⏹ 듣고 있어요 (끝나면 다시 누르기)"
+      : "⏹ Đang nghe (Xong bấm lại)";
+    $("rpTurnFeedback").textContent = state.direction === "ko_to_vi"
+      ? "🎤 지금 또박또박 말해 보세요..."
+      : "🎤 Hãy nói to rõ ngay bây giờ...";
+
+    rpRecSafetyTimer = setTimeout(() => {
+      if (activeRpRec) stopRoleplayMic(false);
+    }, 10000);
 
     rec.onresult = (event) => {
-      const spoken = event.results[0][0].transcript;
-      const score = similarityScore(spoken, targetText);
-      $("rpTurnFeedback").textContent = `${t("rpScoreMsg")}${score}% ("${spoken}")`;
-      if (score >= 45) {
-        completeUserRoleplayTurn(score);
+      let fullText = "";
+      let isFinal = false;
+      for (let i = 0; i < event.results.length; i++) {
+        const res = event.results[i];
+        if (res && res[0] && res[0].transcript) {
+          fullText += res[0].transcript + " ";
+          if (res.isFinal) isFinal = true;
+        }
+      }
+      const spoken = fullText.trim();
+      if (spoken) {
+        rpLastInterim = spoken;
+        $("rpTurnFeedback").textContent = `🎤 "${spoken}"`;
+      }
+      if (isFinal && spoken && !rpScoredCurrent) {
+        rpScoredCurrent = true;
+        const score = similarityScore(spoken, targetText);
+        $("rpTurnFeedback").textContent = `${t("rpScoreMsg")}${score}% ("${spoken}")`;
+        stopRoleplayMic(true);
+        if (score >= 45) {
+          completeUserRoleplayTurn(score);
+        }
       }
     };
 
-    rec.onerror = () => {
-      $("rpTurnFeedback").textContent = t("micUnsupported");
+    rec.onerror = (ev) => {
+      const code = ev && ev.error ? ev.error : "";
+      if (rpLastInterim && !rpScoredCurrent) {
+        stopRoleplayMic(false);
+        return;
+      }
+      if (code === "not-allowed" || code === "service-not-allowed") {
+        $("rpTurnFeedback").textContent = IS_IOS
+          ? "🔒 아이폰 [설정 → Safari → 마이크 허용] 및 [일반 → 키보드 → 받아쓰기 활성화]를 켜주세요!"
+          : "🔒 마이크 권한을 허용해 주세요!";
+      } else {
+        $("rpTurnFeedback").textContent = t("micUnsupported");
+      }
+      resetRoleplayMicUi();
     };
 
     rec.onend = () => {
-      $("btnRpMic").classList.remove("listening");
-      $("rpMicText").textContent = t("rpMicText");
+      if (rpLastInterim && !rpScoredCurrent) {
+        stopRoleplayMic(false);
+      } else {
+        resetRoleplayMicUi();
+      }
     };
 
     try {
       rec.start();
     } catch (_e) {
-      $("btnRpMic").classList.remove("listening");
-      $("rpMicText").textContent = t("rpMicText");
+      resetRoleplayMicUi();
       $("rpTurnFeedback").textContent = t("micUnsupported");
     }
   }
@@ -1992,7 +2094,7 @@
     Object.entries(panels).forEach(([k, id]) => {
       $(id).classList.toggle("active", k === mode);
     });
-    window.scrollTo({ top: 0, behavior: "instant" });
+    try { window.scrollTo(0, 0); } catch (_e) { /* ignore */ }
 
     if (mode === "quiz" && !state.quiz.questions.length) {
       buildQuiz();
@@ -2442,63 +2544,195 @@
     return Math.max(0, Math.round((1 - dp[len1][len2] / Math.max(len1, len2)) * 100));
   }
 
+  let activeSpeechRec = null;
+  let speechSafetyTimer = null;
+  let lastInterimSpoken = "";
+  let speechScoredCurrent = false;
+
+  function resetSpeechUi() {
+    state.isListening = false;
+    activeSpeechRec = null;
+    if (speechSafetyTimer) {
+      clearTimeout(speechSafetyTimer);
+      speechSafetyTimer = null;
+    }
+    if ($("btnMic")) $("btnMic").classList.remove("listening");
+    if ($("speakWave")) $("speakWave").classList.add("hidden");
+    if ($("micBtnText")) $("micBtnText").textContent = t("micBtnText");
+  }
+
+  function applySpeakScore(spoken, item, f) {
+    if (!spoken || speechScoredCurrent) return;
+    speechScoredCurrent = true;
+    const score = similarityScore(spoken, f.target);
+    $("speakResultBox").classList.remove("hidden");
+    $("speakScoreBadge").textContent = `${score}%`;
+    $("speakRecognized").textContent = spoken;
+    if (score >= 80) {
+      $("speakComment").textContent = t("speakGreat");
+      markProgress(item.id, true, false);
+    } else if (score >= 55) {
+      $("speakComment").textContent = t("speakGood");
+    } else {
+      $("speakComment").textContent = t("speakTry");
+    }
+  }
+
+  function stopSpeechPractice(silent = false) {
+    const rec = activeSpeechRec;
+    const captured = lastInterimSpoken;
+    const item = state.items[state.currentIndex];
+    resetSpeechUi();
+    if (rec) {
+      try { rec.onresult = null; rec.onerror = null; rec.onend = null; } catch (_e) { /* ignore */ }
+      try { rec.stop(); } catch (_e) {
+        try { rec.abort(); } catch (_e2) { /* ignore */ }
+      }
+    }
+    if (!silent && captured && item) {
+      applySpeakScore(captured, item, getFields(item));
+    }
+  }
+
+  function setMicStatus(msg, tone = "") {
+    const el = $("micStatus");
+    if (!el) return;
+    el.textContent = msg || "";
+    el.className = `mic-status${msg ? " is-visible" : ""}${tone ? ` is-${tone}` : ""}`;
+    if ($("btnSelfSpeakDone")) {
+      $("btnSelfSpeakDone").classList.toggle("self-highlight", tone === "warn");
+    }
+  }
+
   function startSpeechPractice() {
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) {
-      $("micStatus").textContent = t("micUnsupported");
+    // True Start/Stop toggle so iPhone Safari NEVER deadlocks!
+    if (state.isListening) {
+      stopSpeechPractice(false);
       return;
     }
-    if (state.isListening) return;
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      setMicStatus(
+        IS_IOS
+          ? "📱 아이폰 홈화면 앱(PWA)이나 일부 브라우저에서는 음성인식이 제한됩니다. Safari에서 열거나 아래 '셀프 체크'를 이용해 주세요!"
+          : t("micUnsupported"),
+        "warn"
+      );
+      return;
+    }
 
     const item = state.items[state.currentIndex];
     if (!item) return;
     const f = getFields(item);
 
-    const rec = new SpeechRec();
+    // Pause audio cleanly BEFORE opening iOS mic (without breaking <audio> src!)
+    stopAllAudio();
+
+    let rec;
+    try {
+      rec = new SpeechRec();
+    } catch (_e) {
+      setMicStatus(t("micUnsupported"), "warn");
+      return;
+    }
+
     rec.lang = getTargetLang() === "vi" ? "vi-VN" : "ko-KR";
-    rec.interimResults = false;
+    rec.interimResults = true;
+    rec.continuous = false;
     rec.maxAlternatives = 1;
 
+    activeSpeechRec = rec;
+    lastInterimSpoken = "";
+    speechScoredCurrent = false;
     state.isListening = true;
     $("btnMic").classList.add("listening");
     if ($("speakWave")) $("speakWave").classList.remove("hidden");
-    $("micBtnText").textContent = t("micListening");
-    $("micStatus").textContent = "";
+    $("micBtnText").textContent = state.direction === "ko_to_vi"
+      ? "⏹ 듣고 있어요 (말 끝나면 다시 누르기)"
+      : "⏹ Đang nghe (Nói xong bấm lại)";
+    setMicStatus(
+      state.direction === "ko_to_vi"
+        ? "🎤 지금 또박또박 말해 보세요..."
+        : "🎤 Hãy nói to rõ ngay bây giờ...",
+      "info"
+    );
+
+    // 10s safety watchdog in case iOS Safari drops onend
+    speechSafetyTimer = setTimeout(() => {
+      if (state.isListening) stopSpeechPractice(false);
+    }, 10000);
 
     rec.onresult = (event) => {
-      const spoken = event.results[0][0].transcript;
-      const score = similarityScore(spoken, f.target);
-      $("speakResultBox").classList.remove("hidden");
-      $("speakScoreBadge").textContent = `${score}%`;
-      $("speakRecognized").textContent = spoken;
-      if (score >= 80) {
-        $("speakComment").textContent = t("speakGreat");
-        markProgress(item.id, true, false);
-      } else if (score >= 55) {
-        $("speakComment").textContent = t("speakGood");
-      } else {
-        $("speakComment").textContent = t("speakTry");
+      let fullText = "";
+      let isFinal = false;
+      for (let i = 0; i < event.results.length; i++) {
+        const res = event.results[i];
+        if (res && res[0] && res[0].transcript) {
+          fullText += res[0].transcript + " ";
+          if (res.isFinal) isFinal = true;
+        }
+      }
+      const clean = fullText.trim();
+      if (clean) {
+        lastInterimSpoken = clean;
+        setMicStatus(`🎤 "${clean}"`, "info");
+      }
+      if (isFinal && clean) {
+        applySpeakScore(clean, item, f);
+        setMicStatus("", "");
+        stopSpeechPractice(true);
       }
     };
 
-    rec.onerror = () => {
-      $("micStatus").textContent = t("micUnsupported");
+    rec.onerror = (ev) => {
+      const code = ev && ev.error ? ev.error : "";
+      if (lastInterimSpoken && !speechScoredCurrent) {
+        applySpeakScore(lastInterimSpoken, item, f);
+        setMicStatus("", "");
+      } else if (code === "not-allowed" || code === "service-not-allowed") {
+        setMicStatus(
+          IS_IOS
+            ? "🔒 아이폰 마이크/받아쓰기 권한이 꺼져 있어요! [설정 → Safari → 마이크 허용] 및 [일반 → 키보드 → 받아쓰기 활성화]를 켜주세요."
+            : "🔒 마이크 권한을 허용해 주세요!",
+          "warn"
+        );
+      } else if (code === "no-speech") {
+        setMicStatus(
+          state.direction === "ko_to_vi"
+            ? "🎤 목소리가 잘 안 들렸어요. 다시 누르고 크게 말해 보세요!"
+            : "🎤 Chưa nghe rõ giọng bạn. Bấm lại và nói to hơn nhé!",
+          "warn"
+        );
+      } else {
+        setMicStatus(
+          IS_IOS
+            ? "📱 아이폰 음성인식이 잠시 멈췄어요. 다시 누르시거나 아래 '셀프 체크' 버튼을 이용해 주세요!"
+            : t("micUnsupported"),
+          "warn"
+        );
+      }
+      resetSpeechUi();
     };
 
     rec.onend = () => {
-      state.isListening = false;
-      $("btnMic").classList.remove("listening");
-      if ($("speakWave")) $("speakWave").classList.add("hidden");
-      $("micBtnText").textContent = t("micBtnText");
+      if (lastInterimSpoken && !speechScoredCurrent) {
+        applySpeakScore(lastInterimSpoken, item, f);
+        setMicStatus("", "");
+      }
+      resetSpeechUi();
     };
 
     try {
       rec.start();
     } catch (_e) {
-      state.isListening = false;
-      $("btnMic").classList.remove("listening");
-      if ($("speakWave")) $("speakWave").classList.add("hidden");
-      $("micStatus").textContent = t("micUnsupported");
+      resetSpeechUi();
+      setMicStatus(
+        IS_IOS
+          ? "📱 아이폰 Safari에서 마이크 시작이 차단되었어요. Safari 설정에서 마이크·받아쓰기를 켜거나 아래 '셀프 체크'를 이용해 주세요!"
+          : t("micUnsupported"),
+        "warn"
+      );
     }
   }
 
@@ -2635,9 +2869,11 @@
 
     const stepCard = (delta) => {
       if (!state.items.length) return;
+      stopSpeechPractice(true);
       state.currentIndex = (state.currentIndex + delta + state.items.length) % state.items.length;
       $("learnFeedback").textContent = "";
       $("speakResultBox").classList.add("hidden");
+      setMicStatus("", "");
       renderCurrentCard();
     };
 
@@ -2651,7 +2887,7 @@
       const item = state.items[state.currentIndex];
       if (!item) return;
       markProgress(item.id, true, false);
-      $("micStatus").textContent = t("selfSpeakSuccess");
+      setMicStatus(t("selfSpeakSuccess"), "ok");
     });
 
     $("btnRestartQuiz").addEventListener("click", () => buildQuiz());
