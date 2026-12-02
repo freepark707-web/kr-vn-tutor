@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=8.3" />
+  <link rel="stylesheet" href="./styles.css?v=8.4" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -23,6 +23,7 @@
         <button id="btnQuickLevel" class="mobile-level-chip" type="button">🐣 유치원 ▾</button>
       </div>
       <div class="mobile-appbar-right">
+        <button id="btnStopAudioTop" class="mobile-stop-audio hidden" type="button" aria-label="소리 멈춤">⏹ 멈춤</button>
         <span id="mobileStatMini" class="mobile-stat-mini">0/2000</span>
         <button id="btnQuickDir" class="mobile-dir-chip" type="button">🇰🇷→🇻🇳</button>
       </div>
@@ -562,9 +563,9 @@
     </footer>
   </div>
 
-  <audio id="audioPlayer" playsinline preload="none"></audio>
+  <audio id="audioPlayer" playsinline preload="auto"></audio>
   <script src="./data.js?v=8.0"></script>
   <script src="./visuals.js?v=8.1"></script>
-  <script src="./app.js?v=8.3"></script>
+  <script src="./app.js?v=8.4"></script>
 </body>
 </html>

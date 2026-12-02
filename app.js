@@ -657,47 +657,46 @@
   }
 
   let dynamicSpeakToken = 0;
+  let audioToken = 0;
+  let activeSeqToken = 0;
+  let pendingAudioDone = null;
 
-  function playUrlWithSpeed(url, rate) {
-    return new Promise((resolve) => {
-      let settled = false;
-      const done = (ok) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        resolve(ok);
-      };
-      const timer = setTimeout(() => done(false), 15000);
-      const enforceRate = () => {
-        try {
-          audioPlayer.defaultPlaybackRate = rate;
-          audioPlayer.playbackRate = rate;
-        } catch (_e) { /* ignore */ }
-      };
-      try {
-        audioPlayer.pause();
-        audioPlayer.preservesPitch = true;
-        audioPlayer.webkitPreservesPitch = true;
-        enforceRate();
-        audioPlayer.onloadedmetadata = enforceRate;
-        audioPlayer.oncanplay = enforceRate;
-        audioPlayer.onplay = enforceRate;
-        audioPlayer.onplaying = () => {
-          enforceRate();
-          setTimeout(() => { if (!audioPlayer.paused) enforceRate(); }, 60);
-        };
-        audioPlayer.onended = () => done(true);
-        audioPlayer.onerror = () => done(false);
-        audioPlayer.src = url;
-        enforceRate();
-        const p = audioPlayer.play();
-        if (p && typeof p.catch === "function") {
-          p.catch(() => done(false));
-        }
-      } catch (_e) {
-        done(false);
+  function setAudioStopUi(playing) {
+    const btn = $("btnStopAudioTop");
+    if (btn) btn.classList.toggle("hidden", !playing);
+  }
+
+  function clearAudioHandlers() {
+    if (!audioPlayer) return;
+    audioPlayer.onloadedmetadata = null;
+    audioPlayer.oncanplay = null;
+    audioPlayer.onplay = null;
+    audioPlayer.onplaying = null;
+    audioPlayer.onended = null;
+    audioPlayer.onerror = null;
+  }
+
+  function stopAllAudio(clearSrc = true) {
+    audioToken += 1;
+    dynamicSpeakToken += 1;
+    if (pendingAudioDone) {
+      const fn = pendingAudioDone;
+      pendingAudioDone = null;
+      try { fn(false); } catch (_e) { /* ignore */ }
+    }
+    try {
+      clearAudioHandlers();
+      audioPlayer.pause();
+      if (clearSrc) {
+        try { audioPlayer.currentTime = 0; } catch (_e) { /* ignore */ }
+        audioPlayer.removeAttribute("src");
+        audioPlayer.load();
       }
-    });
+    } catch (_e) { /* ignore */ }
+    if ("speechSynthesis" in window) {
+      try { window.speechSynthesis.cancel(); } catch (_e) { /* ignore */ }
+    }
+    setAudioStopUi(false);
   }
 
   function speakNativeSpeechSynth(text, lang, slow = false) {
@@ -706,132 +705,167 @@
         resolve(false);
         return;
       }
+      const myToken = ++audioToken;
       let settled = false;
-      const done = () => {
+      const done = (ok = true) => {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
-        resolve(true);
+        if (pendingAudioDone === done) pendingAudioDone = null;
+        if (myToken === audioToken) setAudioStopUi(false);
+        resolve(ok);
       };
-      const timer = setTimeout(done, 12000);
-      window.speechSynthesis.cancel();
+      pendingAudioDone = done;
+      const timer = setTimeout(() => done(false), 12000);
+      try { window.speechSynthesis.cancel(); } catch (_e) { /* ignore */ }
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = lang === "vi" ? "vi-VN" : "ko-KR";
       const best = pickBestVoice(lang);
       if (best) utter.voice = best;
       utter.rate = getTtsRate(slow, lang);
-      utter.onend = done;
-      utter.onerror = done;
+      utter.onend = () => done(true);
+      utter.onerror = () => done(false);
+      setAudioStopUi(true);
       window.speechSynthesis.speak(utter);
     });
   }
 
   async function speakViaBrowserTTS(text, lang, slow = false) {
-    if (!text) return;
-    // For Vietnamese (AI Video Call / Chat / Examples / Slow mode), use Google Hanoi Northern TTS via <audio>
-    // with native server-side slow speed (ttsspeed=0.24) when speed <= 0.8x so iPhone Safari ALWAYS speaks slowly & clearly!
-    if (lang === "vi") {
-      const token = ++dynamicSpeakToken;
-      const chunks = splitTtsChunks(text, 150);
-      const userRate = getActiveSpeedRate("vi");
-      const useServerSlow = slow || userRate <= 0.8;
-      const ttsSpeedParam = useServerSlow ? "0.24" : "1";
-      // Since ttsspeed=0.24 is already ~0.75x natural speed, scale client playbackRate gently around it
-      let clientRate = 1.0;
-      if (useServerSlow) {
-        if (slow) clientRate = userRate <= 0.65 ? 0.78 : 0.85;
-        else if (userRate <= 0.55) clientRate = 0.78;
-        else if (userRate <= 0.7) clientRate = 0.88;
-        else clientRate = 0.96;
-      } else {
-        clientRate = userRate;
-      }
-
-      for (const chunk of chunks) {
-        if (token !== dynamicSpeakToken) return false;
-        const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=vi&ttsspeed=${ttsSpeedParam}&q=${encodeURIComponent(chunk)}`;
-        const ok = await playUrlWithSpeed(url, clientRate);
-        if (token !== dynamicSpeakToken) return false;
-        if (!ok) {
-          if (!IS_IOS) await speakNativeSpeechSynth(text, lang, slow);
-          return false;
-        }
-      }
-      return true;
-    }
+    if (!text) return false;
     return await speakNativeSpeechSynth(text, lang, slow);
   }
 
   function stopSequence() {
+    activeSeqToken += 1;
     state.sequenceAbort = true;
     state.rp.running = false;
-    audioPlayer.pause();
-    $("btnDlgStop").classList.add("hidden");
-    $("btnDlgPlayAll").classList.remove("hidden");
+    state.wb.playing = false;
+    stopAllAudio();
+    if ($("btnDlgStop")) $("btnDlgStop").classList.add("hidden");
+    if ($("btnDlgPlayAll")) $("btnDlgPlayAll").classList.remove("hidden");
+    if ($("btnWbStopLoop")) $("btnWbStopLoop").classList.add("hidden");
+    if ($("btnWbPlayLoop")) $("btnWbPlayLoop").classList.remove("hidden");
     document.querySelectorAll(".chat-bubble.speaking").forEach((el) => el.classList.remove("speaking"));
     document.querySelectorAll(".tone-card.playing").forEach((el) => el.classList.remove("playing"));
   }
 
   function playMp3ById(audioId, lang, fallbackText, slow = false) {
-    // 100% static local MP3 (Vietnamese pre-baked slow Hanoi ttsspeed=0.24, Korean Seoul Neural) ? zero external cutoff!
-    const mp3Url = `./audio/${lang}/${audioId}.mp3?v=7.0`;
+    // 100% static local MP3 (Vietnamese pre-baked slow Hanoi ttsspeed=0.24, Korean Seoul Neural)
+    // Android Chrome & iPhone Safari bulletproof playback with monotonic token cancellation!
+    stopAllAudio(false);
+    const myToken = ++audioToken;
+    const mp3Url = `./audio/${lang}/${audioId}.mp3?v=8.4`;
+
     return new Promise((resolve) => {
       let settled = false;
       const done = (ok) => {
         if (settled) return;
         settled = true;
         clearTimeout(safetyTimer);
+        if (pendingAudioDone === done) pendingAudioDone = null;
+        if (myToken === audioToken) {
+          clearAudioHandlers();
+          setAudioStopUi(false);
+        }
         resolve(ok);
       };
-      const safetyTimer = setTimeout(() => done(false), 12000);
+      pendingAudioDone = done;
+      const safetyTimer = setTimeout(() => done(false), 15000);
+
       try {
         const rate = getEffectiveRate(slow, lang);
         const enforceRate = () => {
+          if (myToken !== audioToken) return;
           try {
             audioPlayer.defaultPlaybackRate = rate;
             audioPlayer.playbackRate = rate;
           } catch (_e) { /* ignore */ }
         };
-        audioPlayer.pause();
+
         audioPlayer.preservesPitch = true;
         audioPlayer.webkitPreservesPitch = true;
-        enforceRate();
         audioPlayer.onloadedmetadata = enforceRate;
         audioPlayer.oncanplay = enforceRate;
         audioPlayer.onplay = enforceRate;
         audioPlayer.onplaying = () => {
           enforceRate();
-          setTimeout(() => { if (!audioPlayer.paused) enforceRate(); }, 60);
+          setTimeout(() => {
+            if (myToken === audioToken && !audioPlayer.paused) enforceRate();
+          }, 60);
         };
-        audioPlayer.onended = () => done(true);
+        audioPlayer.onended = () => {
+          if (myToken !== audioToken) {
+            done(false);
+            return;
+          }
+          done(true);
+        };
         audioPlayer.onerror = () => {
-          speakViaBrowserTTS(fallbackText, lang, slow);
-          done(false);
+          // NEVER trigger fallback if user stopped or switched track!
+          if (myToken !== audioToken) {
+            done(false);
+            return;
+          }
+          clearAudioHandlers();
+          if (fallbackText && !IS_IOS) {
+            speakNativeSpeechSynth(fallbackText, lang, slow).then(() => done(false));
+          } else {
+            done(false);
+          }
         };
+
         audioPlayer.src = mp3Url;
         enforceRate();
+        setAudioStopUi(true);
+
         const p = audioPlayer.play();
         if (p && typeof p.catch === "function") {
-          p.catch(() => {
-            speakViaBrowserTTS(fallbackText, lang, slow);
+          p.catch((err) => {
+            if (myToken !== audioToken) {
+              done(false);
+              return;
+            }
+            if (err && err.name === "AbortError") {
+              done(false);
+              return;
+            }
+            // Retry once on Android Chrome if interrupted during metadata load
+            if (err && err.name !== "NotAllowedError") {
+              setTimeout(() => {
+                if (myToken !== audioToken) { done(false); return; }
+                const p2 = audioPlayer.play();
+                if (p2 && typeof p2.catch === "function") {
+                  p2.catch(() => done(false));
+                }
+              }, 80);
+              return;
+            }
             done(false);
           });
         }
       } catch (_e) {
-        speakViaBrowserTTS(fallbackText, lang, slow);
         done(false);
       }
     });
   }
 
-  function playItemAudio(item, lang, slow = false) {
-    if (!item) return;
+  function playItemAudio(item, lang, slow = false, keepSequence = false) {
+    if (!item) return Promise.resolve(false);
+    if (!keepSequence) {
+      activeSeqToken += 1;
+      state.sequenceAbort = true;
+      state.rp.running = false;
+      state.wb.playing = false;
+      if ($("btnDlgStop")) $("btnDlgStop").classList.add("hidden");
+      if ($("btnDlgPlayAll")) $("btnDlgPlayAll").classList.remove("hidden");
+      if ($("btnWbStopLoop")) $("btnWbStopLoop").classList.add("hidden");
+      if ($("btnWbPlayLoop")) $("btnWbPlayLoop").classList.remove("hidden");
+    }
     const text = lang === "vi" ? item.vi : item.ko;
     if (!item.is_custom) {
-      playMp3ById(item.id, lang, text, slow);
-      return;
+      return playMp3ById(item.id, lang, text, slow);
     }
-    speakViaBrowserTTS(text, lang, slow);
+    return speakViaBrowserTTS(text, lang, slow);
   }
 
   function computeStats() {
@@ -1226,15 +1260,17 @@
 
   async function playAllSixTones() {
     stopSequence();
+    const mySeq = ++activeSeqToken;
     state.sequenceAbort = false;
     const tones = state.basics.vi_tones || [];
     for (const tone of tones) {
-      if (state.sequenceAbort) break;
+      if (mySeq !== activeSeqToken || state.sequenceAbort) break;
       const card = document.querySelector(`.tone-card[data-tone-id="${tone.id}"]`);
       if (card) card.classList.add("playing");
       await playMp3ById(tone.pair_ma.audio_id, "vi", tone.pair_ma.word, false);
-      await new Promise((r) => setTimeout(r, 450));
       if (card) card.classList.remove("playing");
+      if (mySeq !== activeSeqToken || state.sequenceAbort) break;
+      await new Promise((r) => setTimeout(r, 450));
     }
   }
 
@@ -1533,13 +1569,14 @@
     const activeDlg = state.dialogues.find((d) => d.id === state.activeDialogueId);
     if (!activeDlg) return;
     stopSequence();
+    const mySeq = ++activeSeqToken;
     state.sequenceAbort = false;
     $("btnDlgPlayAll").classList.add("hidden");
     $("btnDlgStop").classList.remove("hidden");
 
     const targetLang = getTargetLang();
     for (const line of activeDlg.lines) {
-      if (state.sequenceAbort) break;
+      if (mySeq !== activeSeqToken || state.sequenceAbort) break;
       const bubble = document.querySelector(`.chat-bubble[data-line-id="${line.id}"]`);
       if (bubble) {
         bubble.classList.add("speaking");
@@ -1547,13 +1584,15 @@
       }
       const targetText = state.direction === "ko_to_vi" ? line.vi : line.ko;
       await playMp3ById(line.id, targetLang, targetText, false);
-      if (state.sequenceAbort) break;
-      await new Promise((r) => setTimeout(r, 500));
       if (bubble) bubble.classList.remove("speaking");
+      if (mySeq !== activeSeqToken || state.sequenceAbort) break;
+      await new Promise((r) => setTimeout(r, 500));
     }
 
-    $("btnDlgStop").classList.add("hidden");
-    $("btnDlgPlayAll").classList.remove("hidden");
+    if (mySeq === activeSeqToken) {
+      $("btnDlgStop").classList.add("hidden");
+      $("btnDlgPlayAll").classList.remove("hidden");
+    }
   }
 
   // ==================== Review & Custom ====================
@@ -1880,31 +1919,33 @@
     const filtered = getWordbookFilteredItems();
     if (!filtered.length) return;
     stopSequence();
+    const mySeq = ++activeSeqToken;
     state.sequenceAbort = false;
     state.wb.playing = true;
     if ($("btnWbPlayLoop")) $("btnWbPlayLoop").classList.add("hidden");
     if ($("btnWbStopLoop")) $("btnWbStopLoop").classList.remove("hidden");
 
     const targetLang = getTargetLang();
-    while (!state.sequenceAbort && state.wb.index < filtered.length) {
+    while (mySeq === activeSeqToken && !state.sequenceAbort && state.wb.index < filtered.length) {
       const item = filtered[state.wb.index];
       renderWordbook();
       const text = targetLang === "vi" ? item.vi : item.ko;
       if (!item.is_custom) {
         await playMp3ById(item.id, targetLang, text, false);
       } else {
-        speakViaBrowserTTS(text, targetLang, false);
-        await new Promise((r) => setTimeout(r, 1500));
+        await speakViaBrowserTTS(text, targetLang, false);
       }
-      if (state.sequenceAbort) break;
+      if (mySeq !== activeSeqToken || state.sequenceAbort) break;
       await new Promise((r) => setTimeout(r, 700));
-      if (state.sequenceAbort) break;
+      if (mySeq !== activeSeqToken || state.sequenceAbort) break;
       state.wb.index = (state.wb.index + 1) % filtered.length;
     }
 
-    state.wb.playing = false;
-    if ($("btnWbStopLoop")) $("btnWbStopLoop").classList.add("hidden");
-    if ($("btnWbPlayLoop")) $("btnWbPlayLoop").classList.remove("hidden");
+    if (mySeq === activeSeqToken) {
+      state.wb.playing = false;
+      if ($("btnWbStopLoop")) $("btnWbStopLoop").classList.add("hidden");
+      if ($("btnWbPlayLoop")) $("btnWbPlayLoop").classList.remove("hidden");
+    }
   }
 
   function renderAll() {
@@ -2266,11 +2307,10 @@
     if (q.qmode === "listen") {
       $("quizPrompt").textContent = t("listenPrompt");
       $("quizSubPrompt").classList.add("hidden");
-      setTimeout(() => {
-        if (state.mode === "quiz" && state.quiz.questions[state.quiz.index] === q) {
-          playItemAudio(q.item, q.target_lang, false);
-        }
-      }, 150);
+      // Call synchronously inside user tap so Android Chrome allows autoplay!
+      if (state.mode === "quiz") {
+        playItemAudio(q.item, q.target_lang, false);
+      }
     } else if (q.qmode === "ox") {
       $("quizPrompt").textContent = q.source_text;
       $("quizSubPrompt").classList.remove("hidden");
@@ -2480,6 +2520,11 @@
     $("dirKoToVi").addEventListener("click", () => { switchDir("ko_to_vi"); closeDashDrawer(); });
     $("dirViToKo").addEventListener("click", () => { switchDir("vi_to_ko"); closeDashDrawer(); });
     if ($("btnOpenMenu")) $("btnOpenMenu").addEventListener("click", openDashDrawer);
+    if ($("btnStopAudioTop")) $("btnStopAudioTop").addEventListener("click", stopSequence);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stopSequence();
+    });
+    window.addEventListener("pagehide", stopSequence);
     if ($("btnQuickLevel")) $("btnQuickLevel").addEventListener("click", openDashDrawer);
     if ($("btnCloseMenu")) $("btnCloseMenu").addEventListener("click", closeDashDrawer);
     if ($("dashBackdrop")) $("dashBackdrop").addEventListener("click", closeDashDrawer);

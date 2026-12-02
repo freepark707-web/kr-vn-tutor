@@ -3091,3 +3091,19 @@ body.kids-mode .btn-big {
     font-size: 1.24rem;
   }
 }
+
+/* ==================== v8.4 Global Audio Stop Pill ==================== */
+.mobile-stop-audio {
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1.5px solid #dc2626;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 900;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(220, 38, 38, 0.35);
+}
