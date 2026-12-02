@@ -59,12 +59,34 @@
       msgReview: "🔁 복습장에 담아두었어요. 나중에 다시 연습해요!",
       quizScorePrefix: "점수: ",
       btnRestartQuiz: "🔄 새 퀴즈",
-      btnQuizAudio: "🔊 정답 발음 힌트 듣기",
+      btnQuizAudio: "🔊 듣기",
+      btnQuizSlow: "🐢 천천히",
       btnQuizNext: "다음 문제 ➡",
       quizCorrect: "🎉 정답입니다! 아주 잘했어요!",
       quizWrongPrefix: "아쉬워요! 정답은: ",
       quizDoneTitle: "퀴즈 완료!",
       quizDoneDesc: "점수를 기록했어요. 새 퀴즈로 다시 도전해 보세요!",
+      qModeChoice: "🧠 4지선다",
+      qModeListen: "🎧 듣기",
+      qModeOx: "⚡ OX",
+      qModeBuild: "🧩 문장조립",
+      qScopeLevel: "현재 단계",
+      qScopeDue: "복습·오답 집중",
+      qScopeAll: "전체 2,000개",
+      qHintOn: "💡 힌트 ON",
+      qHintOff: "🙈 힌트 OFF",
+      labelOxTrue: "맞아요!",
+      labelOxFalse: "틀려요!",
+      btnBuildClear: "↩ 다시 선택",
+      btnBuildCheck: "✅ 정답 확인",
+      buildPlaceholder: "아래 단어 블록을 순서대로 눌러 문장을 완성해 보세요",
+      listenPrompt: "🎧 소리를 잘 듣고 알맞은 뜻을 고르세요!",
+      oxQuestionLabel: "이 뜻이 맞을까요?",
+      buildPromptHint: "단어를 순서대로 조립해 보세요",
+      labelQuizWrongTitle: "📝 틀린 문제 바로 복습",
+      btnRetryWrong: "🔁 틀린 문제만 다시 풀기",
+      btnSummaryNewQuiz: "🔄 새 퀴즈 도전",
+      tapToListen: "🔊 터치해서 바로 듣기",
       labelDueList: "🔁 복습이 필요한 표현",
       dueEmpty: "복습할 항목이 없어요! '배우기'에서 새로운 표현을 익혀보세요.",
       dueDoneBtn: "✅ 완료",
@@ -191,12 +213,34 @@
       msgReview: "🔁 Đã đưa vào danh sách ôn tập. Cùng luyện lại sau nhé!",
       quizScorePrefix: "Điểm: ",
       btnRestartQuiz: "🔄 Đề mới",
-      btnQuizAudio: "🔊 Nghe gợi ý phát âm",
+      btnQuizAudio: "🔊 Nghe",
+      btnQuizSlow: "🐢 Chậm",
       btnQuizNext: "Câu tiếp theo ➡",
       quizCorrect: "🎉 Chính xác! Bạn làm rất tốt!",
       quizWrongPrefix: "Tiếc quá! Đáp án đúng là: ",
       quizDoneTitle: "Hoàn thành bài trắc nghiệm!",
       quizDoneDesc: "Bạn có thể bấm 'Đề mới' để luyện thêm nhé!",
+      qModeChoice: "🧠 4 đáp án",
+      qModeListen: "🎧 Nghe",
+      qModeOx: "⚡ Đúng/Sai",
+      qModeBuild: "🧩 Ghép câu",
+      qScopeLevel: "Cấp độ này",
+      qScopeDue: "Câu cần ôn",
+      qScopeAll: "Tất cả 2.000",
+      qHintOn: "💡 Gợi ý BẬT",
+      qHintOff: "🙈 Gợi ý TẮT",
+      labelOxTrue: "Đúng rồi!",
+      labelOxFalse: "Sai rồi!",
+      btnBuildClear: "↩ Chọn lại",
+      btnBuildCheck: "✅ Kiểm tra",
+      buildPlaceholder: "Bấm lần lượt các từ bên dưới để ghép thành câu đúng",
+      listenPrompt: "🎧 Nghe thật kỹ và chọn nghĩa đúng!",
+      oxQuestionLabel: "Nghĩa này đúng hay sai?",
+      buildPromptHint: "Hãy ghép các từ theo đúng thứ tự",
+      labelQuizWrongTitle: "📝 Ôn ngay các câu làm sai",
+      btnRetryWrong: "🔁 Làm lại câu sai",
+      btnSummaryNewQuiz: "🔄 Đề mới",
+      tapToListen: "🔊 Chạm để nghe ngay",
       labelDueList: "🔁 Các câu cần ôn tập",
       dueEmpty: "Chưa có mục nào cần ôn tập! Hãy học thêm ở tab 'Học bài'.",
       dueDoneBtn: "✅ Xong",
@@ -314,9 +358,16 @@
     searchQuery: "",
     currentIndex: 0,
     quiz: {
+      qmode: "choice", // "choice" | "listen" | "ox" | "build"
+      scope: "level", // "level" | "due" | "all"
+      showHints: true,
       questions: [],
       index: 0,
       score: 0,
+      streak: 0,
+      bestStreak: 0,
+      wrongItems: [],
+      buildPicked: [],
       answered: false,
       count: 10,
     },
@@ -776,7 +827,10 @@
       "labelViTonesDesc", "btnPlayAllTones", "labelViSpecialTitle", "labelKoConsTitle",
       "labelKoVowelTitle", "labelKoDoubleTitle", "btnDlgPlayAll", "btnDlgStop",
       "btnSpeakListen", "btnSpeakSlow", "btnSelfSpeakDone", "labelYouSaid",
-      "btnRestartQuiz", "btnQuizAudio", "btnQuizNext", "labelDueList", "labelAddCustom",
+      "btnRestartQuiz", "btnQuizAudio", "btnQuizSlow", "btnQuizNext", "labelDueList", "labelAddCustom",
+      "qModeChoice", "qModeListen", "qModeOx", "qModeBuild",
+      "labelOxTrue", "labelOxFalse", "btnBuildClear", "btnBuildCheck",
+      "labelQuizWrongTitle", "btnRetryWrong", "btnSummaryNewQuiz",
       "labelFormLevel", "labelFormKo", "labelFormVi", "labelFormPron", "btnAddCustom",
       "footerFree", "footerIosTip",
       "btnDlgModeStudy", "btnDlgModeRoleplay", "btnRpStart", "rpTurnLabel",
@@ -807,6 +861,16 @@
     Array.from($("quizCountSelect").options).forEach((opt) => {
       opt.textContent = `${opt.value}${t("quizCountUnit")}`;
     });
+    if ($("quizScopeSelect")) {
+      const opts = $("quizScopeSelect").options;
+      if (opts[0]) opts[0].textContent = t("qScopeLevel");
+      if (opts[1]) opts[1].textContent = t("qScopeDue");
+      if (opts[2]) opts[2].textContent = t("qScopeAll");
+    }
+    if ($("btnQuizHintToggle")) {
+      $("btnQuizHintToggle").textContent = state.quiz.showHints ? t("qHintOn") : t("qHintOff");
+      $("btnQuizHintToggle").classList.toggle("active", state.quiz.showHints);
+    }
 
     $("dirKoToVi").classList.toggle("active", state.direction === "ko_to_vi");
     $("dirViToKo").classList.toggle("active", state.direction === "vi_to_ko");
@@ -888,9 +952,13 @@
   }
 
   function renderCurrentCard() {
+    const V = window.KR_VN_VISUALS;
     if (!state.items.length) {
       $("learnCounter").textContent = "0 / 0";
-      $("learnEmoji").textContent = "🔍";
+      if (V) {
+        V.renderVisualBanner($("learnVisual"), { emoji: "🔍", badgeLeft: t("allCategory"), badgeRight: "0 / 0", forceTheme: "warm" });
+        V.renderVisualBanner($("speakVisual"), { emoji: "🔍", badgeLeft: t("allCategory"), badgeRight: "0 / 0", forceTheme: "warm" });
+      }
       $("learnSource").textContent = "";
       $("learnTarget").textContent = t("noSearchResult");
       $("learnPron").classList.add("hidden");
@@ -902,10 +970,28 @@
 
     const item = state.items[state.currentIndex];
     const f = getFields(item);
+    const counterStr = `${state.currentIndex + 1} / ${state.items.length}`;
 
     $("learnCategory").textContent = f.category;
-    $("learnCounter").textContent = `${state.currentIndex + 1} / ${state.items.length}`;
-    $("learnEmoji").textContent = item.emoji || "⭐";
+    $("learnCounter").textContent = counterStr;
+    if (V) {
+      V.renderVisualBanner($("learnVisual"), {
+        item,
+        emoji: item.emoji || "⭐",
+        badgeLeft: f.category,
+        badgeRight: counterStr,
+        subtitle: t("tapToListen"),
+        onClick: () => playItemAudio(item, getTargetLang(), false),
+      });
+      V.renderVisualBanner($("speakVisual"), {
+        item,
+        emoji: item.emoji || "⭐",
+        badgeLeft: f.category,
+        badgeRight: counterStr,
+        subtitle: t("tapToListen"),
+        onClick: () => playItemAudio(item, getTargetLang(), false),
+      });
+    }
     $("learnSource").textContent = f.source;
     $("learnTarget").textContent = f.target;
     $("learnPron").textContent = f.pron ? `${t("pronPrefix")}${f.pron}` : "";
@@ -919,7 +1005,6 @@
     $("learnTipBox").classList.toggle("hidden", !f.tip);
     $("learnTip").textContent = f.tip;
 
-    $("speakEmoji").textContent = item.emoji || "⭐";
     $("speakSource").textContent = f.source;
     $("speakTarget").textContent = f.target;
     $("speakPron").textContent = f.pron ? `${t("pronPrefix")}${f.pron}` : "";
@@ -1511,7 +1596,7 @@
     }
   }
 
-  // ==================== Quiz ====================
+  // ==================== Quiz v8.1 (4 Modes + Combo + Wrong-Answer Review) ====================
   function shuffle(arr) {
     const copy = arr.slice();
     for (let i = copy.length - 1; i > 0; i--) {
@@ -1521,99 +1606,414 @@
     return copy;
   }
 
-  function buildQuiz() {
+  function tokenizeSentence(text) {
+    return (text || "")
+      .replace(/[.,!?~"'()]/g, " ")
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+  }
+
+  function getQuizPool(customItemsList) {
+    if (Array.isArray(customItemsList) && customItemsList.length) {
+      return customItemsList.slice();
+    }
+    const scope = ($("quizScopeSelect") && $("quizScopeSelect").value) || state.quiz.scope || "level";
+    state.quiz.scope = scope;
+    if (scope === "all") return getAllItems();
+    if (scope === "due") {
+      const stats = computeStats();
+      if (stats.dueItems.length >= 2) return stats.dueItems.slice();
+    }
+    const lvlPool = state.allLevelItems.slice();
+    return lvlPool.length >= 4 ? lvlPool : getAllItems();
+  }
+
+  function buildQuiz(customItemsList = null) {
+    stopSequence();
     const quizCount = parseInt($("quizCountSelect").value, 10) || 10;
-    let pool = state.allLevelItems.slice();
-    if (pool.length < 4) pool = getAllItems();
-    const selected = shuffle(pool).slice(0, Math.min(quizCount, pool.length));
+    const qmode = state.quiz.qmode || "choice";
+    const distractorBase = state.allLevelItems.length >= 4 ? state.allLevelItems : getAllItems();
+    let pool = getQuizPool(customItemsList);
+
+    if (qmode === "build") {
+      const multiWord = pool.filter((item) => tokenizeSentence(getFields(item).target).length >= 2);
+      if (multiWord.length >= 3) pool = multiWord;
+      else pool = getAllItems().filter((item) => tokenizeSentence(getFields(item).target).length >= 2);
+    }
+
+    const selected = customItemsList
+      ? shuffle(pool)
+      : shuffle(pool).slice(0, Math.min(quizCount, pool.length));
 
     const questions = selected.map((item) => {
-      const wrong = shuffle(pool.filter((o) => o.id !== item.id)).slice(0, 3);
-      const choices = shuffle([item].concat(wrong));
       const f = getFields(item);
-      return {
+      const others = distractorBase.filter((o) => o.id !== item.id);
+      const wrong = shuffle(others).slice(0, 3);
+      const choices = shuffle([item].concat(wrong));
+      const base = {
+        qmode,
         item,
         item_id: item.id,
-        emoji: item.emoji,
+        emoji: item.emoji || "🎯",
+        category: f.category,
         prompt: f.source,
         answer_id: item.id,
         answer_text: f.target,
+        answer_pron: f.pron,
+        source_text: f.source,
         target_lang: getTargetLang(),
-        options: choices.map((o) => {
+      };
+
+      if (qmode === "listen") {
+        base.options = choices.map((o) => {
+          const of = getFields(o);
+          return { id: o.id, text: of.source, hint: "" };
+        });
+      } else if (qmode === "ox") {
+        const isTrue = Math.random() < 0.5 || !wrong.length;
+        const shownItem = isTrue ? item : wrong[0];
+        const sf = getFields(shownItem);
+        base.oxIsTrue = isTrue;
+        base.oxShownTarget = sf.target;
+        base.oxShownPron = sf.pron;
+      } else if (qmode === "build") {
+        const tokens = tokenizeSentence(f.target);
+        let shuffledTokens = shuffle(tokens.map((word, idx) => ({ idx, word })));
+        if (tokens.length > 1 && shuffledTokens.map((x) => x.word).join(" ") === tokens.join(" ")) {
+          shuffledTokens = shuffledTokens.slice(1).concat(shuffledTokens[0]);
+        }
+        base.buildTokens = tokens;
+        base.buildBank = shuffledTokens;
+      } else {
+        base.options = choices.map((o) => {
           const of = getFields(o);
           return { id: o.id, text: of.target, hint: of.pron };
-        }),
-      };
+        });
+      }
+      return base;
     });
 
-    state.quiz = { questions, index: 0, score: 0, answered: false, count: quizCount };
+    state.quiz.questions = questions;
+    state.quiz.index = 0;
+    state.quiz.score = 0;
+    state.quiz.streak = 0;
+    state.quiz.bestStreak = 0;
+    state.quiz.wrongItems = [];
+    state.quiz.buildPicked = [];
+    state.quiz.answered = false;
+    state.quiz.count = questions.length;
     renderQuizQuestion();
+  }
+
+  function updateQuizHud() {
+    const qState = state.quiz;
+    const total = qState.questions.length || 1;
+    const currentNum = Math.min(qState.index + 1, total);
+    const pct = qState.index >= total ? 100 : Math.round(((qState.index + (qState.answered ? 1 : 0)) / total) * 100);
+    $("quizProgress").textContent = qState.index >= total ? `${total} / ${total}` : `${currentNum} / ${total}`;
+    $("quizScoreText").textContent = `${t("quizScorePrefix")}${qState.score}`;
+    if ($("quizProgressFill")) $("quizProgressFill").style.width = `${Math.max(5, pct)}%`;
+    const streakEl = $("quizStreakBadge");
+    if (streakEl) {
+      if (qState.streak >= 2) {
+        streakEl.textContent = `🔥 ${qState.streak}${state.direction === "ko_to_vi" ? "연속!" : " liên tiếp!"}`;
+        streakEl.classList.remove("hidden");
+      } else {
+        streakEl.classList.add("hidden");
+      }
+    }
+  }
+
+  function renderQuizSummary() {
+    const qState = state.quiz;
+    const total = qState.questions.length || 1;
+    const pct = Math.round((qState.score / total) * 100);
+    const V = window.KR_VN_VISUALS;
+
+    updateQuizHud();
+    if (V) {
+      V.renderVisualBanner($("quizVisual"), {
+        emoji: pct >= 80 ? "🏆" : pct >= 50 ? "🌟" : "💪",
+        badgeLeft: t("quizDoneTitle"),
+        badgeRight: `${pct}%`,
+        forceTheme: pct >= 80 ? "play" : "warm",
+        compact: true,
+      });
+    }
+
+    $("quizPrompt").textContent = "";
+    $("quizSubPrompt").classList.add("hidden");
+    $("quizAudioRow").classList.add("hidden");
+    $("quizOptions").innerHTML = "";
+    $("quizOptions").classList.add("hidden");
+    $("quizOxWrap").classList.add("hidden");
+    $("quizBuildWrap").classList.add("hidden");
+    $("quizFeedback").textContent = "";
+    $("btnQuizNext").classList.add("hidden");
+
+    const summary = $("quizSummaryBox");
+    summary.classList.remove("hidden");
+    const grade = pct === 100 ? "🏆 S" : pct >= 80 ? "🌟 A" : pct >= 60 ? "👍 B" : "💪 C";
+    const isKo = state.direction === "ko_to_vi";
+    const gradeTitle = pct === 100
+      ? (isKo ? "완벽 마스터!" : "Xuất sắc tuyệt đối!")
+      : pct >= 80
+        ? (isKo ? "아주 훌륭해요!" : "Rất giỏi!")
+        : pct >= 60
+          ? (isKo ? "잘하고 있어요!" : "Khá tốt rồi!")
+          : (isKo ? "조금만 더 복습해 봐요!" : "Ôn lại thêm chút nữa nhé!");
+
+    $("quizGradeBadge").textContent = grade;
+    $("quizGradeTitle").textContent = gradeTitle;
+    $("quizGradeMeta").textContent = isKo
+      ? `${qState.score} / ${total} (${pct}%) · 최고 콤보 🔥 ${qState.bestStreak}`
+      : `${qState.score} / ${total} (${pct}%) · Chuỗi cao nhất 🔥 ${qState.bestStreak}`;
+
+    const wrongWrap = $("quizWrongListWrap");
+    const wrongList = $("quizWrongList");
+    const retryBtn = $("btnRetryWrong");
+    wrongList.innerHTML = "";
+
+    if (qState.wrongItems.length) {
+      wrongWrap.classList.remove("hidden");
+      retryBtn.classList.remove("hidden");
+      qState.wrongItems.forEach((item) => {
+        const f = getFields(item);
+        const row = document.createElement("div");
+        row.className = "quiz-wrong-item";
+        row.innerHTML = `
+          <div class="qwi-text">
+            <strong>${item.emoji || "⭐"} ${f.target}</strong>
+            <span>${f.source}${f.pron ? ` · ${f.pron}` : ""}</span>
+          </div>
+          <button type="button" class="btn btn-mini qwi-play">🔊</button>
+        `;
+        row.querySelector(".qwi-play").addEventListener("click", () => {
+          playItemAudio(item, getTargetLang(), false);
+        });
+        wrongList.appendChild(row);
+      });
+    } else {
+      wrongWrap.classList.add("hidden");
+      retryBtn.classList.add("hidden");
+    }
+  }
+
+  function renderBuildQuizStage(q) {
+    const slotsEl = $("quizBuildSlots");
+    const bankEl = $("quizBuildBank");
+    slotsEl.innerHTML = "";
+    bankEl.innerHTML = "";
+
+    if (!state.quiz.buildPicked.length) {
+      const ph = document.createElement("span");
+      ph.className = "build-placeholder";
+      ph.textContent = t("buildPlaceholder");
+      slotsEl.appendChild(ph);
+    } else {
+      state.quiz.buildPicked.forEach((bankIdx, pos) => {
+        const tok = q.buildBank[bankIdx];
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "build-chip picked";
+        chip.textContent = tok.word;
+        chip.disabled = state.quiz.answered;
+        chip.addEventListener("click", () => {
+          if (state.quiz.answered) return;
+          state.quiz.buildPicked.splice(pos, 1);
+          renderBuildQuizStage(q);
+        });
+        slotsEl.appendChild(chip);
+      });
+    }
+
+    q.buildBank.forEach((tok, bankIdx) => {
+      const used = state.quiz.buildPicked.includes(bankIdx);
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = `build-chip ${used ? "used" : ""}`;
+      chip.textContent = tok.word;
+      chip.disabled = used || state.quiz.answered;
+      chip.addEventListener("click", () => {
+        if (state.quiz.answered || used) return;
+        state.quiz.buildPicked.push(bankIdx);
+        renderBuildQuizStage(q);
+      });
+      bankEl.appendChild(chip);
+    });
+
+    $("btnBuildCheck").disabled = state.quiz.answered || !state.quiz.buildPicked.length;
+    $("btnBuildClear").disabled = state.quiz.answered || !state.quiz.buildPicked.length;
   }
 
   function renderQuizQuestion() {
     const qState = state.quiz;
     const total = qState.questions.length;
-    $("quizScoreText").textContent = `${t("quizScorePrefix")}${qState.score}`;
+    const V = window.KR_VN_VISUALS;
 
     if (!total || qState.index >= total) {
-      $("quizProgress").textContent = `${total} / ${total}`;
-      $("quizEmoji").textContent = "🏆";
-      $("quizPrompt").textContent = `${t("quizDoneTitle")} (${qState.score} / ${total})`;
-      $("quizOptions").innerHTML = "";
-      $("quizFeedback").textContent = t("quizDoneDesc");
-      $("btnQuizNext").classList.add("hidden");
-      $("btnQuizAudio").classList.add("hidden");
+      renderQuizSummary();
       return;
     }
 
     const q = qState.questions[qState.index];
     qState.answered = false;
-    $("quizProgress").textContent = `${qState.index + 1} / ${total}`;
-    $("quizEmoji").textContent = q.emoji || "🎯";
-    $("quizPrompt").textContent = q.prompt;
+    qState.buildPicked = [];
+    updateQuizHud();
+
+    $("quizSummaryBox").classList.add("hidden");
     $("quizFeedback").textContent = "";
     $("btnQuizNext").classList.add("hidden");
-    $("btnQuizAudio").classList.remove("hidden");
+    $("quizAudioRow").classList.remove("hidden");
 
-    const optionsEl = $("quizOptions");
-    optionsEl.innerHTML = "";
-    q.options.forEach((opt) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "quiz-opt";
-      btn.innerHTML = `
-        <span>${opt.text}</span>
-        ${opt.hint ? `<span class="quiz-opt-hint">${opt.hint}</span>` : ""}
-      `;
-      btn.addEventListener("click", () => handleQuizAnswer(btn, opt.id, q));
-      optionsEl.appendChild(btn);
-    });
+    const modeBadgeMap = {
+      choice: t("qModeChoice"),
+      listen: t("qModeListen"),
+      ox: t("qModeOx"),
+      build: t("qModeBuild"),
+    };
+
+    if (V) {
+      if (q.qmode === "listen") {
+        V.renderVisualBanner($("quizVisual"), {
+          emoji: "🎧",
+          badgeLeft: modeBadgeMap.listen,
+          badgeRight: `${qState.index + 1} / ${total}`,
+          subtitle: t("tapToListen"),
+          forceTheme: "listen",
+          compact: true,
+          onClick: () => playItemAudio(q.item, q.target_lang, false),
+        });
+      } else {
+        V.renderVisualBanner($("quizVisual"), {
+          item: q.item,
+          emoji: q.emoji || "🎯",
+          badgeLeft: `${modeBadgeMap[q.qmode] || ""} · ${q.category}`,
+          badgeRight: `${qState.index + 1} / ${total}`,
+          compact: true,
+          onClick: () => playItemAudio(q.item, q.target_lang, false),
+        });
+      }
+    }
+
+    $("quizOptions").classList.toggle("hidden", q.qmode !== "choice" && q.qmode !== "listen");
+    $("quizOxWrap").classList.toggle("hidden", q.qmode !== "ox");
+    $("quizBuildWrap").classList.toggle("hidden", q.qmode !== "build");
+
+    if (q.qmode === "listen") {
+      $("quizPrompt").textContent = t("listenPrompt");
+      $("quizSubPrompt").classList.add("hidden");
+      setTimeout(() => {
+        if (state.mode === "quiz" && state.quiz.questions[state.quiz.index] === q) {
+          playItemAudio(q.item, q.target_lang, false);
+        }
+      }, 150);
+    } else if (q.qmode === "ox") {
+      $("quizPrompt").textContent = q.source_text;
+      $("quizSubPrompt").classList.remove("hidden");
+      const pronLine = qState.showHints && q.oxShownPron ? ` <span class="ox-pron">(${q.oxShownPron})</span>` : "";
+      $("quizSubPrompt").innerHTML = `<span class="ox-eq">=</span> <strong>${q.oxShownTarget}</strong>${pronLine}`;
+      $("btnOxTrue").disabled = false;
+      $("btnOxFalse").disabled = false;
+      $("btnOxTrue").classList.remove("correct", "wrong");
+      $("btnOxFalse").classList.remove("correct", "wrong");
+    } else if (q.qmode === "build") {
+      $("quizPrompt").textContent = q.source_text;
+      $("quizSubPrompt").classList.remove("hidden");
+      $("quizSubPrompt").textContent = qState.showHints && q.answer_pron
+        ? `${t("pronPrefix")}${q.answer_pron}`
+        : t("buildPromptHint");
+      renderBuildQuizStage(q);
+    } else {
+      $("quizPrompt").textContent = q.prompt;
+      $("quizSubPrompt").classList.add("hidden");
+    }
+
+    if (q.qmode === "choice" || q.qmode === "listen") {
+      const optionsEl = $("quizOptions");
+      optionsEl.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "quiz-opt";
+        const showHint = qState.showHints && opt.hint;
+        btn.innerHTML = `
+          <span class="quiz-opt-letter">${letters[idx] || idx + 1}</span>
+          <span class="quiz-opt-body">
+            <span class="quiz-opt-main">${opt.text}</span>
+            ${showHint ? `<span class="quiz-opt-hint">${opt.hint}</span>` : ""}
+          </span>
+        `;
+        btn.addEventListener("click", () => handleQuizAnswer(btn, opt.id, q));
+        optionsEl.appendChild(btn);
+      });
+    }
+  }
+
+  function finalizeQuizResult(isCorrect, q, customMsg = null) {
+    state.quiz.answered = true;
+    if (isCorrect) {
+      state.quiz.score += 1;
+      state.quiz.streak += 1;
+      if (state.quiz.streak > state.quiz.bestStreak) state.quiz.bestStreak = state.quiz.streak;
+      $("quizFeedback").textContent = customMsg || t("quizCorrect");
+      $("quizFeedback").style.color = "var(--success)";
+    } else {
+      state.quiz.streak = 0;
+      if (!state.quiz.wrongItems.some((x) => x.id === q.item_id)) {
+        state.quiz.wrongItems.push(q.item);
+      }
+      const correctDisplay = q.qmode === "listen"
+        ? `${q.answer_text} (${q.source_text})`
+        : `${q.answer_text}${q.answer_pron ? ` [${q.answer_pron}]` : ""}`;
+      $("quizFeedback").textContent = customMsg || `${t("quizWrongPrefix")}${correctDisplay}`;
+      $("quizFeedback").style.color = "var(--danger)";
+    }
+
+    updateQuizHud();
+    $("btnQuizNext").classList.remove("hidden");
+    playItemAudio(q.item, q.target_lang, false);
+    markProgress(q.item_id, isCorrect, false);
   }
 
   function handleQuizAnswer(clickedBtn, chosenId, q) {
     if (state.quiz.answered) return;
-    state.quiz.answered = true;
     const isCorrect = chosenId === q.answer_id;
 
     document.querySelectorAll(".quiz-opt").forEach((btn, i) => {
       btn.disabled = true;
-      if (q.options[i].id === q.answer_id) btn.classList.add("correct");
+      if (q.options[i] && q.options[i].id === q.answer_id) btn.classList.add("correct");
     });
+    if (!isCorrect && clickedBtn) clickedBtn.classList.add("wrong");
+    finalizeQuizResult(isCorrect, q);
+  }
 
-    if (isCorrect) {
-      state.quiz.score += 1;
-      $("quizFeedback").textContent = t("quizCorrect");
-      $("quizFeedback").style.color = "var(--success)";
-    } else {
-      clickedBtn.classList.add("wrong");
-      $("quizFeedback").textContent = `${t("quizWrongPrefix")}${q.answer_text}`;
-      $("quizFeedback").style.color = "var(--danger)";
-    }
+  function handleOxAnswer(userSaysTrue) {
+    const q = state.quiz.questions[state.quiz.index];
+    if (!q || state.quiz.answered) return;
+    const isCorrect = userSaysTrue === q.oxIsTrue;
+    $("btnOxTrue").disabled = true;
+    $("btnOxFalse").disabled = true;
+    const correctBtn = q.oxIsTrue ? $("btnOxTrue") : $("btnOxFalse");
+    const chosenBtn = userSaysTrue ? $("btnOxTrue") : $("btnOxFalse");
+    correctBtn.classList.add("correct");
+    if (!isCorrect) chosenBtn.classList.add("wrong");
+    const msg = isCorrect
+      ? `${t("quizCorrect")} (${q.answer_text})`
+      : `${t("quizWrongPrefix")}${q.answer_text}${q.answer_pron ? ` [${q.answer_pron}]` : ""}`;
+    finalizeQuizResult(isCorrect, q, msg);
+  }
 
-    $("quizScoreText").textContent = `${t("quizScorePrefix")}${state.quiz.score}`;
-    $("btnQuizNext").classList.remove("hidden");
-    playItemAudio(q.item, q.target_lang, false);
-    markProgress(q.item_id, isCorrect, false);
+  function handleBuildCheck() {
+    const q = state.quiz.questions[state.quiz.index];
+    if (!q || state.quiz.answered || !state.quiz.buildPicked.length) return;
+    const userBuilt = state.quiz.buildPicked.map((i) => q.buildBank[i].word).join(" ");
+    const targetClean = q.buildTokens.join(" ");
+    const isCorrect = normalizeSpeech(userBuilt) === normalizeSpeech(targetClean);
+    finalizeQuizResult(isCorrect, q);
+    renderBuildQuizStage(q);
   }
 
   // ==================== Speech Recognition ====================
@@ -1659,6 +2059,7 @@
 
     state.isListening = true;
     $("btnMic").classList.add("listening");
+    if ($("speakWave")) $("speakWave").classList.remove("hidden");
     $("micBtnText").textContent = t("micListening");
     $("micStatus").textContent = "";
 
@@ -1685,6 +2086,7 @@
     rec.onend = () => {
       state.isListening = false;
       $("btnMic").classList.remove("listening");
+      if ($("speakWave")) $("speakWave").classList.add("hidden");
       $("micBtnText").textContent = t("micBtnText");
     };
 
@@ -1693,6 +2095,7 @@
     } catch (_e) {
       state.isListening = false;
       $("btnMic").classList.remove("listening");
+      if ($("speakWave")) $("speakWave").classList.add("hidden");
       $("micStatus").textContent = t("micUnsupported");
     }
   }
@@ -1844,8 +2247,28 @@
       $("micStatus").textContent = t("selfSpeakSuccess");
     });
 
-    $("btnRestartQuiz").addEventListener("click", buildQuiz);
-    $("quizCountSelect").addEventListener("change", buildQuiz);
+    $("btnRestartQuiz").addEventListener("click", () => buildQuiz());
+    $("quizCountSelect").addEventListener("change", () => buildQuiz());
+    if ($("quizScopeSelect")) $("quizScopeSelect").addEventListener("change", () => buildQuiz());
+    document.querySelectorAll(".qmode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.quiz.qmode = btn.dataset.qmode;
+        document.querySelectorAll(".qmode-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.qmode === state.quiz.qmode);
+        });
+        buildQuiz();
+      });
+    });
+    if ($("btnQuizHintToggle")) {
+      $("btnQuizHintToggle").addEventListener("click", () => {
+        state.quiz.showHints = !state.quiz.showHints;
+        $("btnQuizHintToggle").textContent = state.quiz.showHints ? t("qHintOn") : t("qHintOff");
+        $("btnQuizHintToggle").classList.toggle("active", state.quiz.showHints);
+        if (state.quiz.questions.length && state.quiz.index < state.quiz.questions.length && !state.quiz.answered) {
+          renderQuizQuestion();
+        }
+      });
+    }
     $("btnQuizNext").addEventListener("click", () => {
       state.quiz.index += 1;
       renderQuizQuestion();
@@ -1854,6 +2277,30 @@
       const q = state.quiz.questions[state.quiz.index];
       if (q) playItemAudio(q.item, q.target_lang, false);
     });
+    if ($("btnQuizSlow")) {
+      $("btnQuizSlow").addEventListener("click", () => {
+        const q = state.quiz.questions[state.quiz.index];
+        if (q) playItemAudio(q.item, q.target_lang, true);
+      });
+    }
+    if ($("btnOxTrue")) $("btnOxTrue").addEventListener("click", () => handleOxAnswer(true));
+    if ($("btnOxFalse")) $("btnOxFalse").addEventListener("click", () => handleOxAnswer(false));
+    if ($("btnBuildClear")) {
+      $("btnBuildClear").addEventListener("click", () => {
+        const q = state.quiz.questions[state.quiz.index];
+        if (!q || state.quiz.answered) return;
+        state.quiz.buildPicked = [];
+        renderBuildQuizStage(q);
+      });
+    }
+    if ($("btnBuildCheck")) $("btnBuildCheck").addEventListener("click", handleBuildCheck);
+    if ($("btnRetryWrong")) {
+      $("btnRetryWrong").addEventListener("click", () => {
+        const missed = state.quiz.wrongItems.slice();
+        if (missed.length) buildQuiz(missed);
+      });
+    }
+    if ($("btnSummaryNewQuiz")) $("btnSummaryNewQuiz").addEventListener("click", () => buildQuiz());
 
     $("searchInput").addEventListener("input", (e) => {
       state.searchQuery = e.target.value;

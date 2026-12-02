@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=8.0" />
+  <link rel="stylesheet" href="./styles.css?v=8.1" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -112,36 +112,38 @@
           />
         </div>
 
-        <div class="flashcard" id="learnCard">
-          <div class="card-emoji" id="learnEmoji">👋</div>
-          <div class="source-text" id="learnSource">안녕하세요</div>
-          <div class="target-text" id="learnTarget">Xin chào</div>
-          <div class="pron-text" id="learnPron">발음: 신 짜오</div>
+        <div class="flashcard card-visual-shell" id="learnCard">
+          <div class="visual-hero" id="learnVisual"></div>
+          <div class="card-body">
+            <div class="source-text" id="learnSource">안녕하세요</div>
+            <div class="target-text" id="learnTarget">Xin chào</div>
+            <div class="pron-text" id="learnPron">발음: 신 짜오</div>
 
-          <div class="audio-actions">
-            <button id="btnPlayNormal" class="btn btn-primary btn-big" type="button">🔊 듣기</button>
-            <button id="btnPlaySlow" class="btn btn-soft btn-big" type="button">🐢 천천히 듣기</button>
-          </div>
-
-          <div class="example-box" id="exampleBox">
-            <div class="example-header">
-              <span id="labelExample">예문</span>
-              <button id="btnPlayExample" class="btn btn-mini" type="button">🔊 예문 듣기</button>
+            <div class="audio-actions">
+              <button id="btnPlayNormal" class="btn btn-primary btn-big" type="button">🔊 듣기</button>
+              <button id="btnPlaySlow" class="btn btn-soft btn-big" type="button">🐢 천천히 듣기</button>
             </div>
-            <div class="example-target" id="learnExampleTarget"></div>
-            <div class="example-source" id="learnExampleSource"></div>
-          </div>
 
-          <div class="tip-box" id="learnTipBox">
-            <span class="tip-icon">💡</span>
-            <span id="learnTip"></span>
-          </div>
+            <div class="example-box" id="exampleBox">
+              <div class="example-header">
+                <span id="labelExample">예문</span>
+                <button id="btnPlayExample" class="btn btn-mini" type="button">🔊 예문 듣기</button>
+              </div>
+              <div class="example-target" id="learnExampleTarget"></div>
+              <div class="example-source" id="learnExampleSource"></div>
+            </div>
 
-          <div class="srs-actions">
-            <button id="btnNeedReview" class="btn btn-warn" type="button">🔁 다시 볼래요</button>
-            <button id="btnKnown" class="btn btn-success" type="button">✅ 알겠어요!</button>
+            <div class="tip-box" id="learnTipBox">
+              <span class="tip-icon">💡</span>
+              <span id="learnTip"></span>
+            </div>
+
+            <div class="srs-actions">
+              <button id="btnNeedReview" class="btn btn-warn" type="button">🔁 다시 볼래요</button>
+              <button id="btnKnown" class="btn btn-success" type="button">✅ 알겠어요!</button>
+            </div>
+            <div id="learnFeedback" class="inline-feedback" aria-live="polite"></div>
           </div>
-          <div id="learnFeedback" class="inline-feedback" aria-live="polite"></div>
         </div>
 
         <div class="nav-controls">
@@ -278,37 +280,42 @@
         </div>
       </section>
 
-      <!-- 5. 따라 말하기 모드 -->
+      <!-- 4. 따라 말하기 모드 -->
       <section id="panelSpeak" class="panel">
-        <div class="speak-card">
-          <div class="card-emoji" id="speakEmoji">👋</div>
-          <div class="source-text" id="speakSource">안녕하세요</div>
-          <div class="target-text" id="speakTarget">Xin chào</div>
-          <div class="pron-text" id="speakPron">발음: 신 짜오</div>
+        <div class="speak-card card-visual-shell">
+          <div class="visual-hero" id="speakVisual"></div>
+          <div class="card-body">
+            <div class="source-text" id="speakSource">안녕하세요</div>
+            <div class="target-text" id="speakTarget">Xin chào</div>
+            <div class="pron-text" id="speakPron">발음: 신 짜오</div>
 
-          <div class="audio-actions">
-            <button id="btnSpeakListen" class="btn btn-soft btn-big" type="button">🔊 먼저 듣기</button>
-            <button id="btnSpeakSlow" class="btn btn-soft btn-big" type="button">🐢 천천히</button>
-          </div>
-
-          <div class="mic-area">
-            <button id="btnMic" class="mic-btn" type="button">
-              <span class="mic-icon">🎤</span>
-              <span id="micBtnText">누르고 따라 말하기</span>
-            </button>
-            <p id="micStatus" class="mic-status"></p>
-            <button id="btnSelfSpeakDone" class="btn btn-soft" type="button">
-              👍 소리 내어 따라 읽었어요 (셀프 체크)
-            </button>
-          </div>
-
-          <div id="speakResultBox" class="speak-result hidden">
-            <div class="score-badge" id="speakScoreBadge">95%</div>
-            <div class="recognized-line">
-              <span id="labelYouSaid">내 발음 인식:</span>
-              <strong id="speakRecognized"></strong>
+            <div class="audio-actions">
+              <button id="btnSpeakListen" class="btn btn-primary btn-big" type="button">🔊 먼저 듣기</button>
+              <button id="btnSpeakSlow" class="btn btn-soft btn-big" type="button">🐢 천천히</button>
             </div>
-            <p id="speakComment" class="speak-comment"></p>
+
+            <div class="mic-area">
+              <button id="btnMic" class="mic-btn" type="button">
+                <span class="mic-icon">🎤</span>
+                <span id="micBtnText">누르고 따라 말하기</span>
+              </button>
+              <div id="speakWave" class="speak-wave hidden" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <p id="micStatus" class="mic-status"></p>
+              <button id="btnSelfSpeakDone" class="btn btn-soft btn-self-speak" type="button">
+                👍 소리 내어 따라 읽었어요 (셀프 체크)
+              </button>
+            </div>
+
+            <div id="speakResultBox" class="speak-result hidden">
+              <div class="score-badge" id="speakScoreBadge">95%</div>
+              <div class="recognized-line">
+                <span id="labelYouSaid">내 발음 인식:</span>
+                <strong id="speakRecognized"></strong>
+              </div>
+              <p id="speakComment" class="speak-comment"></p>
+            </div>
           </div>
         </div>
 
@@ -318,30 +325,99 @@
         </div>
       </section>
 
-      <!-- 5. 퀴즈 모드 -->
+      <!-- 5. 퀴즈 모드 (4가지 실전 퀴즈 + 콤보 + 오답노트) -->
       <section id="panelQuiz" class="panel">
-        <div class="quiz-top">
-          <span id="quizProgress" class="badge">1 / 10</span>
-          <span id="quizScoreText" class="counter">점수: 0</span>
-          <div class="quiz-controls-inline">
-            <select id="quizCountSelect" class="quiz-count-select" aria-label="Quiz Count">
-              <option value="10" selected>10문제</option>
-              <option value="20">20문제</option>
-              <option value="30">30문제</option>
-            </select>
-            <button id="btnRestartQuiz" class="btn btn-mini" type="button">🔄 새 퀴즈</button>
+        <div class="quiz-mode-bar" id="quizModeBar" role="tablist">
+          <button type="button" class="qmode-btn active" data-qmode="choice" id="qModeChoice">🧠 4지선다</button>
+          <button type="button" class="qmode-btn" data-qmode="listen" id="qModeListen">🎧 듣기</button>
+          <button type="button" class="qmode-btn" data-qmode="ox" id="qModeOx">⚡ OX</button>
+          <button type="button" class="qmode-btn" data-qmode="build" id="qModeBuild">🧩 문장조립</button>
+        </div>
+
+        <div class="quiz-controls-bar">
+          <select id="quizScopeSelect" class="quiz-count-select" aria-label="Quiz Scope">
+            <option value="level" selected>현재 단계 (500)</option>
+            <option value="due">복습·오답 집중</option>
+            <option value="all">전체 2,000개</option>
+          </select>
+          <select id="quizCountSelect" class="quiz-count-select" aria-label="Quiz Count">
+            <option value="10" selected>10문제</option>
+            <option value="20">20문제</option>
+            <option value="30">30문제</option>
+          </select>
+          <button id="btnQuizHintToggle" class="btn btn-mini qhint-btn active" type="button">💡 발음힌트</button>
+          <button id="btnRestartQuiz" class="btn btn-mini" type="button">🔄 새 퀴즈</button>
+        </div>
+
+        <div class="quiz-hud">
+          <div class="quiz-hud-top">
+            <span id="quizProgress" class="badge">1 / 10</span>
+            <span id="quizStreakBadge" class="streak-pill hidden">🔥 0연속</span>
+            <span id="quizScoreText" class="counter">점수: 0</span>
+          </div>
+          <div class="quiz-progress-track">
+            <div id="quizProgressFill" class="quiz-progress-fill" style="width: 10%"></div>
           </div>
         </div>
 
-        <div class="quiz-card" id="quizCard">
-          <div class="card-emoji" id="quizEmoji">🎯</div>
-          <div class="quiz-prompt" id="quizPrompt"></div>
-          <div class="audio-actions">
-            <button id="btnQuizAudio" class="btn btn-soft" type="button">🔊 정답 발음 힌트 듣기</button>
+        <div class="quiz-card card-visual-shell" id="quizCard">
+          <div class="visual-hero visual-hero-compact" id="quizVisual"></div>
+          <div class="card-body">
+            <div class="quiz-prompt" id="quizPrompt"></div>
+            <div class="quiz-subprompt hidden" id="quizSubPrompt"></div>
+
+            <div class="audio-actions quiz-audio-row" id="quizAudioRow">
+              <button id="btnQuizAudio" class="btn btn-primary btn-big" type="button">🔊 듣기</button>
+              <button id="btnQuizSlow" class="btn btn-soft btn-big" type="button">🐢 천천히</button>
+            </div>
+
+            <!-- 4지선다 & 듣기 보기 -->
+            <div class="quiz-options" id="quizOptions"></div>
+
+            <!-- OX 스피드 보기 -->
+            <div class="quiz-ox-wrap hidden" id="quizOxWrap">
+              <button type="button" class="ox-btn ox-true" id="btnOxTrue">
+                <span class="ox-mark">⭕</span>
+                <span id="labelOxTrue">맞아요!</span>
+              </button>
+              <button type="button" class="ox-btn ox-false" id="btnOxFalse">
+                <span class="ox-mark">❌</span>
+                <span id="labelOxFalse">틀려요!</span>
+              </button>
+            </div>
+
+            <!-- 듀오링고 스타일 문장 조립 -->
+            <div class="quiz-build-wrap hidden" id="quizBuildWrap">
+              <div class="build-slots" id="quizBuildSlots"></div>
+              <div class="build-bank" id="quizBuildBank"></div>
+              <div class="build-actions">
+                <button type="button" class="btn btn-soft" id="btnBuildClear">↩ 다시 선택</button>
+                <button type="button" class="btn btn-primary" id="btnBuildCheck">✅ 정답 확인</button>
+              </div>
+            </div>
+
+            <div id="quizFeedback" class="inline-feedback"></div>
+            <button id="btnQuizNext" class="btn btn-primary btn-quiz-next hidden" type="button">다음 문제 ➡</button>
+
+            <!-- 퀴즈 완료 성적표 & 오답노트 -->
+            <div id="quizSummaryBox" class="quiz-summary hidden">
+              <div class="quiz-grade-row">
+                <div class="quiz-grade-badge" id="quizGradeBadge">🏆 S</div>
+                <div class="quiz-grade-stats">
+                  <div class="quiz-grade-title" id="quizGradeTitle">완벽해요!</div>
+                  <div class="quiz-grade-meta" id="quizGradeMeta">10 / 10 (100%) · 최고 콤보 🔥 10</div>
+                </div>
+              </div>
+              <div id="quizWrongListWrap" class="quiz-wrong-wrap hidden">
+                <div class="quiz-wrong-title" id="labelQuizWrongTitle">📝 틀린 문제 바로 복습</div>
+                <div id="quizWrongList" class="quiz-wrong-list"></div>
+              </div>
+              <div class="quiz-summary-actions">
+                <button type="button" class="btn btn-warn hidden" id="btnRetryWrong">🔁 틀린 문제만 다시 풀기</button>
+                <button type="button" class="btn btn-primary" id="btnSummaryNewQuiz">🔄 새 퀴즈 도전</button>
+              </div>
+            </div>
           </div>
-          <div class="quiz-options" id="quizOptions"></div>
-          <div id="quizFeedback" class="inline-feedback"></div>
-          <button id="btnQuizNext" class="btn btn-primary hidden" type="button">다음 문제 ➡</button>
         </div>
       </section>
 
@@ -400,6 +476,7 @@
 
   <audio id="audioPlayer" playsinline preload="none"></audio>
   <script src="./data.js?v=8.0"></script>
-  <script src="./app.js?v=8.0"></script>
+  <script src="./visuals.js?v=8.1"></script>
+  <script src="./app.js?v=8.1"></script>
 </body>
 </html>
