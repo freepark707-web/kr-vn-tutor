@@ -93,10 +93,17 @@
       wbSubDuePrefix: "🔁 복습장",
       wbSubAdd: "➕ 단어 추가",
       wbSearchPlaceholder: "🔍 전체 단어장 검색 (한국어·베트남어·발음·주제)",
-      btnWbPlayLoop: "▶ 연속 듣기",
-      btnWbStopLoop: "⏹ 멈추기",
+      btnWbPlayLoop: "▶ 자동",
+      btnWbStopLoop: "⏹ 멈춤",
       btnWbHideSource: "🙈 뜻 가리기",
-      btnWbHideTarget: "🙈 외국어 가리기",
+      btnWbHideTarget: "🙈 외국어",
+      btnWbToggleFilter: "🔍 필터",
+      btnWbCardPlay: "🔊 듣기",
+      btnWbCardSlow: "🐢 천천히",
+      btnWbCardAgain: "🔁 몰라요",
+      btnWbCardKnown: "✅ 외웠어요!",
+      btnWbRandom: "🔀 랜덤",
+      wbSwipeHint: "👈 좌우로 밀거나 아래 버튼으로 1개씩 넘기세요 👉",
       wbCatAll: "전체 주제",
       wbStatusAll: "전체 상태",
       wbStatusStar: "⭐ 즐겨찾기",
@@ -268,10 +275,17 @@
       wbSubDuePrefix: "🔁 Ôn tập",
       wbSubAdd: "➕ Thêm từ",
       wbSearchPlaceholder: "🔍 Tìm trong toàn bộ sổ từ (Hàn · Việt · Phát âm)",
-      btnWbPlayLoop: "▶ Nghe liên tục",
-      btnWbStopLoop: "⏹ Dừng lại",
+      btnWbPlayLoop: "▶ Tự động",
+      btnWbStopLoop: "⏹ Dừng",
       btnWbHideSource: "🙈 Ẩn nghĩa",
-      btnWbHideTarget: "🙈 Ẩn từ học",
+      btnWbHideTarget: "🙈 Ẩn từ",
+      btnWbToggleFilter: "🔍 Lọc",
+      btnWbCardPlay: "🔊 Nghe",
+      btnWbCardSlow: "🐢 Chậm",
+      btnWbCardAgain: "🔁 Chưa nhớ",
+      btnWbCardKnown: "✅ Đã thuộc!",
+      btnWbRandom: "🔀 Ngẫu nhiên",
+      wbSwipeHint: "👈 Vuốt trái/phải hoặc bấm nút để chuyển từng từ 👉",
       wbCatAll: "Tất cả chủ đề",
       wbStatusAll: "Mọi trạng thái",
       wbStatusStar: "⭐ Yêu thích",
@@ -404,7 +418,7 @@
       query: "",
       hideSource: false,
       hideTarget: false,
-      limit: 50,
+      index: 0,
       playing: false,
     },
     allLevelItems: [],
@@ -920,7 +934,15 @@
     if ($("btnWbStopLoop")) $("btnWbStopLoop").textContent = t("btnWbStopLoop");
     if ($("btnWbHideSource")) $("btnWbHideSource").textContent = t("btnWbHideSource");
     if ($("btnWbHideTarget")) $("btnWbHideTarget").textContent = t("btnWbHideTarget");
-    if ($("btnWbScrollTop")) $("btnWbScrollTop").textContent = t("btnWbScrollTop");
+    if ($("btnWbToggleFilter")) $("btnWbToggleFilter").textContent = t("btnWbToggleFilter");
+    if ($("btnWbCardPlay")) $("btnWbCardPlay").textContent = t("btnWbCardPlay");
+    if ($("btnWbCardSlow")) $("btnWbCardSlow").textContent = t("btnWbCardSlow");
+    if ($("btnWbCardAgain")) $("btnWbCardAgain").textContent = t("btnWbCardAgain");
+    if ($("btnWbCardKnown")) $("btnWbCardKnown").textContent = t("btnWbCardKnown");
+    if ($("btnWbPrev")) $("btnWbPrev").textContent = t("btnPrev");
+    if ($("btnWbNext")) $("btnWbNext").textContent = t("btnNext");
+    if ($("btnWbRandom")) $("btnWbRandom").textContent = t("btnWbRandom");
+    if ($("wbSwipeHint")) $("wbSwipeHint").textContent = t("wbSwipeHint");
     if ($("wbStatusSelect")) {
       const sopts = $("wbStatusSelect").options;
       if (sopts[0]) sopts[0].textContent = t("wbStatusAll");
@@ -1680,7 +1702,7 @@
   }
 
   function renderWordbook(statsOverride = null) {
-    if (!$("wbList")) return;
+    if (!$("wbSingleCard")) return;
     const allItems = getAllItems();
     const stats = statsOverride || computeStats();
     const isKo = state.direction === "ko_to_vi";
@@ -1694,7 +1716,7 @@
         : `Đồng bộ trực tiếp ${totalFmt} câu · Tự động tăng khi mở rộng kho bài`;
     }
 
-    // Dynamic level filter chips (scales automatically with any future expansion!)
+    // Dynamic level filter chips (auto-scales with any future expansion!)
     const lvlBar = $("wbLevelBar");
     if (lvlBar) {
       lvlBar.innerHTML = "";
@@ -1716,7 +1738,7 @@
           stopSequence();
           state.wb.level = c.id;
           state.wb.category = "ALL";
-          state.wb.limit = 50;
+          state.wb.index = 0;
           renderWordbook();
         });
         lvlBar.appendChild(btn);
@@ -1749,98 +1771,113 @@
     if ($("btnWbHideTarget")) $("btnWbHideTarget").classList.toggle("active", state.wb.hideTarget);
 
     const filtered = getWordbookFilteredItems();
-    const visible = filtered.slice(0, state.wb.limit);
+    const V = window.KR_VN_VISUALS;
 
-    if ($("wbResultCount")) {
-      $("wbResultCount").textContent = isKo
-        ? `${visible.length.toLocaleString()} / ${filtered.length.toLocaleString()}개`
-        : `${visible.length.toLocaleString()} / ${filtered.length.toLocaleString()} từ`;
+    // Active filter summary chip
+    if ($("wbActiveFilterLabel")) {
+      const parts = [];
+      if (state.wb.level !== "ALL") {
+        const lo = state.levels.find((l) => l.id === state.wb.level);
+        if (lo) parts.push(`${lo.icon} ${isKo ? lo.name_ko : lo.name_vi}`);
+      } else {
+        parts.push(t("allCategory"));
+      }
+      if (state.wb.category !== "ALL") parts.push(state.wb.category);
+      if (state.wb.status !== "all") {
+        const stMap = {
+          star: t("wbStatusStar"),
+          unstudied: t("wbStatusUnstudied"),
+          mastered: t("wbStatusMastered"),
+          due: t("wbStatusDue"),
+        };
+        parts.push(stMap[state.wb.status] || "");
+      }
+      $("wbActiveFilterLabel").textContent = parts.filter(Boolean).join(" · ");
     }
 
-    const listEl = $("wbList");
-    listEl.innerHTML = "";
-
-    if (!visible.length) {
-      listEl.innerHTML = `<div class="subcard"><p class="subtitle">${t("wbEmpty")}</p></div>`;
-      if ($("btnWbLoadMore")) $("btnWbLoadMore").classList.add("hidden");
+    if (!filtered.length) {
+      if ($("wbResultCount")) $("wbResultCount").textContent = "0 / 0";
+      if ($("wbDeckProgressFill")) $("wbDeckProgressFill").style.width = "0%";
+      if (V) {
+        V.renderVisualBanner($("wbVisual"), { emoji: "🔍", badgeLeft: t("allCategory"), badgeRight: "0 / 0", forceTheme: "warm", compact: true });
+      }
+      $("wbCardTarget").textContent = t("wbEmpty");
+      $("wbCardPron").classList.add("hidden");
+      $("wbCardSource").textContent = "";
       return;
     }
 
-    const lvlIconMap = {};
-    state.levels.forEach((l) => { lvlIconMap[l.id] = l.icon; });
-    const targetLang = getTargetLang();
+    if (state.wb.index >= filtered.length) state.wb.index = 0;
+    if (state.wb.index < 0) state.wb.index = filtered.length - 1;
 
-    const frag = document.createDocumentFragment();
-    visible.forEach((item, idx) => {
-      const f = getFields(item);
-      const p = getProgress(item.id);
-      const mastered = p && p.mastery_level >= 2;
-      const starred = isStarred(item.id);
+    const item = filtered[state.wb.index];
+    const f = getFields(item);
+    const p = getProgress(item.id);
+    const mastered = p && p.mastery_level >= 2;
+    const starred = isStarred(item.id);
+    const lvlObj = state.levels.find((l) => l.id === item.level);
+    const counterStr = `${(state.wb.index + 1).toLocaleString()} / ${filtered.length.toLocaleString()}`;
+    const pct = Math.max(2, Math.round(((state.wb.index + 1) / filtered.length) * 100));
 
-      const card = document.createElement("div");
-      card.className = `wb-card ${mastered ? "wb-mastered" : ""}`;
-      card.dataset.wbId = item.id;
+    if ($("wbResultCount")) $("wbResultCount").textContent = counterStr;
+    if ($("wbDeckProgressFill")) $("wbDeckProgressFill").style.width = `${pct}%`;
 
-      const targetMasked = state.wb.hideTarget ? "wb-masked" : "";
-      const sourceMasked = state.wb.hideSource ? "wb-masked" : "";
+    const cardEl = $("wbSingleCard");
+    cardEl.classList.toggle("wb-mastered", Boolean(mastered));
 
-      card.innerHTML = `
-        <div class="wb-card-main">
-          <div class="wb-card-meta">
-            <span class="wb-num">#${idx + 1}</span>
-            <span class="wb-tag">${lvlIconMap[item.level] || "⭐"} ${f.category}</span>
-            ${mastered ? `<span class="wb-done-pill">✅</span>` : ""}
-          </div>
-          <div class="wb-target ${targetMasked}" title="Tap to reveal">${item.emoji || "⭐"} ${f.target}</div>
-          ${f.pron ? `<div class="wb-pron ${targetMasked}">${f.pron}</div>` : ""}
-          <div class="wb-source ${sourceMasked}" title="Tap to reveal">${f.source}</div>
-        </div>
-        <div class="wb-card-actions">
-          <button type="button" class="wb-act-btn wb-star ${starred ? "on" : ""}" aria-label="Star">${starred ? "⭐" : "☆"}</button>
-          <button type="button" class="wb-act-btn wb-play" aria-label="Play">🔊</button>
-          <button type="button" class="wb-act-btn wb-slow" aria-label="Slow">🐢</button>
-          <button type="button" class="wb-act-btn wb-check ${mastered ? "on" : ""}" aria-label="Mastered">✅</button>
-        </div>
-      `;
-
-      // Tap masked text to peek!
-      card.querySelectorAll(".wb-masked").forEach((el) => {
-        el.addEventListener("click", () => el.classList.toggle("wb-revealed"));
+    if (V) {
+      V.renderVisualBanner($("wbVisual"), {
+        item,
+        emoji: item.emoji || "⭐",
+        badgeLeft: `${lvlObj ? lvlObj.icon : "⭐"} ${f.category}`,
+        badgeRight: `${mastered ? "✅ " : ""}${counterStr}`,
+        compact: true,
+        onClick: () => {
+          stopSequence();
+          playItemAudio(item, getTargetLang(), false);
+        },
       });
-      card.querySelector(".wb-star").addEventListener("click", () => toggleStar(item.id));
-      card.querySelector(".wb-play").addEventListener("click", () => {
-        stopSequence();
-        playItemAudio(item, targetLang, false);
-      });
-      card.querySelector(".wb-slow").addEventListener("click", () => {
-        stopSequence();
-        playItemAudio(item, targetLang, true);
-      });
-      card.querySelector(".wb-check").addEventListener("click", () => {
-        markProgress(item.id, !mastered, false);
-      });
+    }
 
-      frag.appendChild(card);
-    });
-    listEl.appendChild(frag);
+    const targetWrap = $("wbCardTargetWrap");
+    const sourceWrap = $("wbCardSourceWrap");
+    $("wbCardTarget").textContent = f.target;
+    $("wbCardPron").textContent = f.pron || "";
+    $("wbCardPron").classList.toggle("hidden", !f.pron);
+    $("wbCardSource").textContent = f.source;
 
-    const moreBtn = $("btnWbLoadMore");
-    if (moreBtn) {
-      const remaining = filtered.length - visible.length;
-      if (remaining > 0) {
-        const nextChunk = Math.min(50, remaining);
-        moreBtn.textContent = isKo
-          ? `⬇ ${nextChunk}개 더 보기 (남은 ${remaining.toLocaleString()}개)`
-          : `⬇ Xem thêm ${nextChunk} từ (còn ${remaining.toLocaleString()})`;
-        moreBtn.classList.remove("hidden");
-      } else {
-        moreBtn.classList.add("hidden");
-      }
+    targetWrap.classList.toggle("wb-masked", state.wb.hideTarget);
+    targetWrap.classList.remove("wb-revealed");
+    sourceWrap.classList.toggle("wb-masked", state.wb.hideSource);
+    sourceWrap.classList.remove("wb-revealed");
+
+    const starBtn = $("btnWbCardStar");
+    if (starBtn) {
+      starBtn.textContent = starred ? t("starSaved") : t("starSave");
+      starBtn.classList.toggle("active", starred);
     }
   }
 
+  function stepWordbookCard(delta) {
+    const filtered = getWordbookFilteredItems();
+    if (!filtered.length) return;
+    state.wb.index = (state.wb.index + delta + filtered.length) % filtered.length;
+    renderWordbook();
+  }
+
+  function randomWordbookCard() {
+    const filtered = getWordbookFilteredItems();
+    if (filtered.length <= 1) return;
+    let nextIdx = state.wb.index;
+    while (nextIdx === state.wb.index) {
+      nextIdx = Math.floor(Math.random() * filtered.length);
+    }
+    state.wb.index = nextIdx;
+    renderWordbook();
+  }
+
   async function playWordbookLoop() {
-    const filtered = getWordbookFilteredItems().slice(0, state.wb.limit);
+    const filtered = getWordbookFilteredItems();
     if (!filtered.length) return;
     stopSequence();
     state.sequenceAbort = false;
@@ -1849,13 +1886,9 @@
     if ($("btnWbStopLoop")) $("btnWbStopLoop").classList.remove("hidden");
 
     const targetLang = getTargetLang();
-    for (const item of filtered) {
-      if (state.sequenceAbort) break;
-      const card = document.querySelector(`.wb-card[data-wb-id="${item.id}"]`);
-      if (card) {
-        card.classList.add("wb-playing");
-        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
+    while (!state.sequenceAbort && state.wb.index < filtered.length) {
+      const item = filtered[state.wb.index];
+      renderWordbook();
       const text = targetLang === "vi" ? item.vi : item.ko;
       if (!item.is_custom) {
         await playMp3ById(item.id, targetLang, text, false);
@@ -1863,9 +1896,10 @@
         speakViaBrowserTTS(text, targetLang, false);
         await new Promise((r) => setTimeout(r, 1500));
       }
-      if (card) card.classList.remove("wb-playing");
       if (state.sequenceAbort) break;
-      await new Promise((r) => setTimeout(r, 550));
+      await new Promise((r) => setTimeout(r, 700));
+      if (state.sequenceAbort) break;
+      state.wb.index = (state.wb.index + 1) % filtered.length;
     }
 
     state.wb.playing = false;
@@ -2645,24 +2679,29 @@
     document.querySelectorAll(".wb-subtab").forEach((btn) => {
       btn.addEventListener("click", () => setWbSubtab(btn.dataset.wbsub));
     });
+    if ($("btnWbToggleFilter")) {
+      $("btnWbToggleFilter").addEventListener("click", () => {
+        if ($("wbFilterBox")) $("wbFilterBox").classList.toggle("hidden");
+      });
+    }
     if ($("wbSearchInput")) {
       $("wbSearchInput").addEventListener("input", (e) => {
         state.wb.query = e.target.value;
-        state.wb.limit = 50;
+        state.wb.index = 0;
         renderWordbook();
       });
     }
     if ($("wbCategorySelect")) {
       $("wbCategorySelect").addEventListener("change", (e) => {
         state.wb.category = e.target.value;
-        state.wb.limit = 50;
+        state.wb.index = 0;
         renderWordbook();
       });
     }
     if ($("wbStatusSelect")) {
       $("wbStatusSelect").addEventListener("change", (e) => {
         state.wb.status = e.target.value;
-        state.wb.limit = 50;
+        state.wb.index = 0;
         renderWordbook();
       });
     }
@@ -2678,16 +2717,78 @@
         renderWordbook();
       });
     }
-    if ($("btnWbLoadMore")) {
-      $("btnWbLoadMore").addEventListener("click", () => {
-        state.wb.limit += 50;
-        renderWordbook();
+    if ($("wbCardTargetWrap")) {
+      $("wbCardTargetWrap").addEventListener("click", () => {
+        if (state.wb.hideTarget) $("wbCardTargetWrap").classList.toggle("wb-revealed");
       });
     }
-    if ($("btnWbScrollTop")) {
-      $("btnWbScrollTop").addEventListener("click", () => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+    if ($("wbCardSourceWrap")) {
+      $("wbCardSourceWrap").addEventListener("click", () => {
+        if (state.wb.hideSource) $("wbCardSourceWrap").classList.toggle("wb-revealed");
       });
+    }
+    const getCurWbItem = () => {
+      const f = getWordbookFilteredItems();
+      return f[state.wb.index] || null;
+    };
+    if ($("btnWbCardPlay")) {
+      $("btnWbCardPlay").addEventListener("click", () => {
+        stopSequence();
+        const item = getCurWbItem();
+        if (item) playItemAudio(item, getTargetLang(), false);
+      });
+    }
+    if ($("btnWbCardSlow")) {
+      $("btnWbCardSlow").addEventListener("click", () => {
+        stopSequence();
+        const item = getCurWbItem();
+        if (item) playItemAudio(item, getTargetLang(), true);
+      });
+    }
+    if ($("btnWbCardStar")) {
+      $("btnWbCardStar").addEventListener("click", () => {
+        const item = getCurWbItem();
+        if (item) toggleStar(item.id);
+      });
+    }
+    if ($("btnWbCardAgain")) {
+      $("btnWbCardAgain").addEventListener("click", () => {
+        stopSequence();
+        const item = getCurWbItem();
+        if (!item) return;
+        markProgress(item.id, false, false);
+        stepWordbookCard(1);
+      });
+    }
+    if ($("btnWbCardKnown")) {
+      $("btnWbCardKnown").addEventListener("click", () => {
+        stopSequence();
+        const item = getCurWbItem();
+        if (!item) return;
+        markProgress(item.id, true, false);
+        stepWordbookCard(1);
+      });
+    }
+    if ($("btnWbPrev")) $("btnWbPrev").addEventListener("click", () => { stopSequence(); stepWordbookCard(-1); });
+    if ($("btnWbNext")) $("btnWbNext").addEventListener("click", () => { stopSequence(); stepWordbookCard(1); });
+    if ($("btnWbRandom")) $("btnWbRandom").addEventListener("click", () => { stopSequence(); randomWordbookCard(); });
+    if ($("wbSingleCard")) {
+      let touchStartX = 0;
+      let touchStartY = 0;
+      $("wbSingleCard").addEventListener("touchstart", (e) => {
+        if (!e.touches || !e.touches.length) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+      $("wbSingleCard").addEventListener("touchend", (e) => {
+        if (!e.changedTouches || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          stopSequence();
+          stepWordbookCard(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
     }
     if ($("btnWbPlayLoop")) $("btnWbPlayLoop").addEventListener("click", playWordbookLoop);
     if ($("btnWbStopLoop")) {

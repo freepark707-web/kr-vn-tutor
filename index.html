@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=8.2" />
+  <link rel="stylesheet" href="./styles.css?v=8.3" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -432,22 +432,19 @@
           <button type="button" class="wb-subtab" data-wbsub="add" id="wbSubAdd">➕ 단어 추가</button>
         </div>
 
-        <!-- 6-A. 전체 단어장 (2,000개+ 카드 자동 연동) -->
+        <!-- 6-A. 전체 단어장 (1개씩 넘기기 카드형 · 2,000개+ 자동 연동) -->
         <div id="wbAllWrap">
-          <div class="subcard wb-header-card">
-            <div class="wb-header-top">
-              <div>
-                <h3 id="wbTitle" class="wb-title">📚 한·베 자동 연동 단어장</h3>
-                <p id="wbSubtitle" class="wb-subtitle">전체 2,000개 자동 연동 · 단어카드 추가 시 자동 증가</p>
-              </div>
-              <div class="wb-play-ctrl">
-                <button type="button" id="btnWbPlayLoop" class="btn btn-primary btn-mini">▶ 연속 듣기</button>
-                <button type="button" id="btnWbStopLoop" class="btn btn-warn btn-mini hidden">⏹ 멈추기</button>
-              </div>
-            </div>
+          <div class="wb-topbar">
+            <button type="button" id="btnWbHideSource" class="btn btn-mini wb-mask-btn">🙈 뜻 가리기</button>
+            <button type="button" id="btnWbHideTarget" class="btn btn-mini wb-mask-btn">🙈 외국어</button>
+            <button type="button" id="btnWbPlayLoop" class="btn btn-primary btn-mini">▶ 자동</button>
+            <button type="button" id="btnWbStopLoop" class="btn btn-warn btn-mini hidden">⏹ 멈춤</button>
+            <button type="button" id="btnWbToggleFilter" class="btn btn-mini wb-filter-toggle">🔍 필터</button>
+          </div>
 
+          <div id="wbFilterBox" class="subcard wb-filter-box hidden">
+            <p id="wbSubtitle" class="wb-subtitle">전체 2,000개 실시간 연동 · 학습 카드가 늘어나면 자동 증가</p>
             <div id="wbLevelBar" class="wb-level-chips"></div>
-
             <div class="wb-filter-row">
               <input
                 id="wbSearchInput"
@@ -456,7 +453,6 @@
                 placeholder="🔍 전체 단어장 검색 (한국어·베트남어·발음·주제)"
               />
             </div>
-
             <div class="wb-tools-row">
               <select id="wbCategorySelect" class="quiz-count-select" aria-label="Wordbook Category">
                 <option value="ALL">전체 주제</option>
@@ -469,19 +465,45 @@
                 <option value="due">🔁 복습필요</option>
               </select>
             </div>
+          </div>
 
-            <div class="wb-hide-row">
-              <button type="button" id="btnWbHideSource" class="btn btn-mini wb-mask-btn">🙈 뜻 가리기</button>
-              <button type="button" id="btnWbHideTarget" class="btn btn-mini wb-mask-btn">🙈 외국어 가리기</button>
-              <span id="wbResultCount" class="wb-result-count">2,000개</span>
+          <div class="wb-deck-hud">
+            <span id="wbResultCount" class="badge">1 / 2,000</span>
+            <span id="wbActiveFilterLabel" class="wb-active-filter">전체 · 자동 연동</span>
+            <div class="quiz-progress-track wb-deck-track">
+              <div id="wbDeckProgressFill" class="quiz-progress-fill" style="width: 1%"></div>
             </div>
           </div>
 
-          <div id="wbList" class="wb-list"></div>
+          <div id="wbSingleCard" class="flashcard card-visual-shell wb-single-card">
+            <div class="visual-hero visual-hero-compact" id="wbVisual"></div>
+            <div class="card-body">
+              <div id="wbCardTargetWrap" class="wb-card-target-wrap">
+                <div id="wbCardTarget" class="wb-big-target">Xin chào</div>
+                <div id="wbCardPron" class="pron-text wb-big-pron">신 짜오</div>
+              </div>
+              <div id="wbCardSourceWrap" class="wb-card-source-wrap">
+                <div id="wbCardSource" class="wb-big-source">안녕하세요</div>
+              </div>
 
-          <div class="wb-footer-actions">
-            <button type="button" id="btnWbLoadMore" class="btn btn-primary wb-more-btn hidden">⬇ 50개 더 보기</button>
-            <button type="button" id="btnWbScrollTop" class="btn btn-soft wb-top-btn">⬆ 맨 위로</button>
+              <div class="audio-actions wb-card-audio">
+                <button type="button" id="btnWbCardPlay" class="btn btn-primary btn-big">🔊 듣기</button>
+                <button type="button" id="btnWbCardSlow" class="btn btn-soft btn-big">🐢 천천히</button>
+              </div>
+
+              <div class="wb-card-judge">
+                <button type="button" id="btnWbCardStar" class="btn btn-soft wb-judge-star">☆ 저장</button>
+                <button type="button" id="btnWbCardAgain" class="btn btn-warn">🔁 몰라요</button>
+                <button type="button" id="btnWbCardKnown" class="btn btn-success">✅ 외웠어요!</button>
+              </div>
+              <div id="wbSwipeHint" class="wb-swipe-hint">👈 좌우로 밀거나 아래 버튼으로 1개씩 넘기세요 👉</div>
+            </div>
+          </div>
+
+          <div class="wb-deck-nav">
+            <button type="button" id="btnWbPrev" class="btn btn-outline">⬅ 이전</button>
+            <button type="button" id="btnWbRandom" class="btn btn-soft">🔀 랜덤</button>
+            <button type="button" id="btnWbNext" class="btn btn-outline">다음 ➡</button>
           </div>
         </div>
 
@@ -543,6 +565,6 @@
   <audio id="audioPlayer" playsinline preload="none"></audio>
   <script src="./data.js?v=8.0"></script>
   <script src="./visuals.js?v=8.1"></script>
-  <script src="./app.js?v=8.2"></script>
+  <script src="./app.js?v=8.3"></script>
 </body>
 </html>
