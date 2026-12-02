@@ -1466,6 +1466,94 @@ body.kids-mode .btn-big {
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18);
 }
 
+/* ==================== v8.6 iPhone Guaranteed Speak Toolkit ==================== */
+.ios-speak-tools {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+}
+
+.ios-speak-tools.tools-spotlight {
+  border-color: #2563eb;
+  background: #eff6ff;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.ios-rec-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.btn-voice-rec,
+.btn-voice-play {
+  flex: 1;
+  padding: 11px 10px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.btn-voice-rec.recording {
+  background: linear-gradient(135deg, #dc2626, #ea580c);
+  color: #ffffff;
+  border-color: #dc2626;
+  animation: micGlow 1.1s ease-in-out infinite;
+}
+
+.voice-meter-wrap {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.voice-meter-fill {
+  width: 12%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #22c55e, #f59e0b, #ef4444);
+  transition: width 0.08s linear;
+}
+
+.ios-dictation-row {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+}
+
+.ios-dictation-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  font-size: 0.94rem;
+  font-family: inherit;
+  color: #0f172a;
+}
+
+.ios-dictation-input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+.btn-dictation-grade {
+  padding: 10px 14px;
+  font-size: 0.88rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
 .speak-result {
   margin-top: 16px;
   padding: 16px;

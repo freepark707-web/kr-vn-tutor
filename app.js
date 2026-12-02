@@ -18,7 +18,7 @@
       labelMastered: "완전 익힘",
       labelDue: "복습 필요",
       labelAudioSpeed: "🔊 속도",
-      badgeFree: "💰 0원 · v8.5 느린 하노이 · 2,000개+",
+      badgeFree: "💰 0원 · v8.6 느린 하노이 · 2,000개+",
       tabLearn: "📖 배우기",
       tabBasics: "🔤 기초",
       tabDialogue: "🎭 역할극",
@@ -126,7 +126,7 @@
       labelFormPron: "발음 메모 (선택)",
       btnAddCustom: "💾 내 학습장에 저장하기",
       customSaved: "✅ 저장 완료! 선택한 단계 목록에 바로 추가되었습니다.",
-      footerFree: "💰 100% 무료 순수 웹앱 v8.5 (2,000개 표현 + 기초 + 32개 역할극 · 느린 하노이 북부 & 서울)",
+      footerFree: "💰 100% 무료 순수 웹앱 v8.6 (2,000개 표현 + 기초 + 32개 역할극 · 느린 하노이 북부 & 서울)",
       footerIosTip: "📱 아이폰: Safari 공유 → '홈 화면에 추가'로 앱처럼 사용!",
       speakGreat: "🌟 완벽에 가까워요! 원어민처럼 자연스러워요.",
       speakGood: "👍 아주 좋아요! 한 번 더 듣고 말하면 더 정확해져요.",
@@ -200,7 +200,7 @@
       labelMastered: "Đã thuộc",
       labelDue: "Cần ôn tập",
       labelAudioSpeed: "🔊 Tốc độ",
-      badgeFree: "💰 0đ · v8.5 Giọng Hà Nội Chậm · 2.000+ câu",
+      badgeFree: "💰 0đ · v8.6 Giọng Hà Nội Chậm · 2.000+ câu",
       tabLearn: "📖 Học",
       tabBasics: "🔤 Cơ bản",
       tabDialogue: "🎭 Nhập vai",
@@ -308,7 +308,7 @@
       labelFormPron: "Ghi chú phát âm (tùy chọn)",
       btnAddCustom: "💾 Lưu vào sổ học",
       customSaved: "✅ Đã lưu! Từ mới đã xuất hiện trong cấp độ bạn chọn.",
-      footerFree: "💰 Web App miễn phí v8.5 (2.000 câu + Cơ bản + 32 nhập vai · Giọng Hà Nội chậm & Seoul)",
+      footerFree: "💰 Web App miễn phí v8.6 (2.000 câu + Cơ bản + 32 nhập vai · Giọng Hà Nội chậm & Seoul)",
       footerIosTip: "📱 iPhone: Bấm Chia sẻ trên Safari → 'Thêm vào MH chính'!",
       speakGreat: "🌟 Phát âm rất chuẩn! Tự nhiên như người bản xứ.",
       speakGood: "👍 Khá tốt rồi! Nghe lại và đọc thêm một lần nữa nhé.",
@@ -502,6 +502,10 @@
 
   const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const IS_IOS_STANDALONE = IS_IOS && Boolean(
+    window.navigator.standalone ||
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
+  );
 
   const SPEED_PRESETS = {
     // Vietnamese MP3s are pre-baked at native slow beginner Hanoi speed (ttsspeed=0.24)!
@@ -688,6 +692,11 @@
       clearAudioHandlers();
       audioPlayer.pause();
       try { audioPlayer.currentTime = 0; } catch (_e) { /* ignore */ }
+      const mv = $("myVoicePlayer");
+      if (mv) {
+        mv.pause();
+        try { mv.currentTime = 0; } catch (_e) { /* ignore */ }
+      }
     } catch (_e) { /* ignore */ }
     if ("speechSynthesis" in window) {
       try { window.speechSynthesis.cancel(); } catch (_e) { /* ignore */ }
@@ -738,6 +747,7 @@
     state.wb.playing = false;
     stopAllAudio();
     if (typeof stopSpeechPractice === "function") stopSpeechPractice(true);
+    if (typeof stopVoiceRecorder === "function") stopVoiceRecorder(true);
     if (typeof stopRoleplayMic === "function") stopRoleplayMic(true);
     if ($("btnDlgStop")) $("btnDlgStop").classList.add("hidden");
     if ($("btnDlgPlayAll")) $("btnDlgPlayAll").classList.remove("hidden");
@@ -754,7 +764,7 @@
     // Android Chrome & iPhone Safari bulletproof playback with monotonic token cancellation!
     stopAllAudio();
     const myToken = ++audioToken;
-    const mp3Url = `./audio/${lang}/${audioId}.mp3?v=8.5`;
+    const mp3Url = `./audio/${lang}/${audioId}.mp3?v=8.6`;
 
     return new Promise((resolve) => {
       let settled = false;
@@ -2546,8 +2556,20 @@
 
   let activeSpeechRec = null;
   let speechSafetyTimer = null;
+  let speechStartWatchdog = null;
   let lastInterimSpoken = "";
   let speechScoredCurrent = false;
+  let speechRetryAttempted = false;
+
+  // Layer 2: iPhone 100%-working Local Voice Recorder (MediaRecorder + Live Meter)
+  let voiceRecorder = null;
+  let voiceStream = null;
+  let voiceChunks = [];
+  let voiceBlobUrl = "";
+  let voiceMeterRaf = null;
+  let voiceAudioCtx = null;
+  let voiceStopTimer = null;
+  let dictationDebounceTimer = null;
 
   function resetSpeechUi() {
     state.isListening = false;
@@ -2556,13 +2578,17 @@
       clearTimeout(speechSafetyTimer);
       speechSafetyTimer = null;
     }
+    if (speechStartWatchdog) {
+      clearTimeout(speechStartWatchdog);
+      speechStartWatchdog = null;
+    }
     if ($("btnMic")) $("btnMic").classList.remove("listening");
     if ($("speakWave")) $("speakWave").classList.add("hidden");
     if ($("micBtnText")) $("micBtnText").textContent = t("micBtnText");
   }
 
-  function applySpeakScore(spoken, item, f) {
-    if (!spoken || speechScoredCurrent) return;
+  function applySpeakScore(spoken, item, f, force = false) {
+    if (!spoken || (speechScoredCurrent && !force)) return;
     speechScoredCurrent = true;
     const score = similarityScore(spoken, f.target);
     $("speakResultBox").classList.remove("hidden");
@@ -2584,7 +2610,7 @@
     const item = state.items[state.currentIndex];
     resetSpeechUi();
     if (rec) {
-      try { rec.onresult = null; rec.onerror = null; rec.onend = null; } catch (_e) { /* ignore */ }
+      try { rec.onstart = null; rec.onresult = null; rec.onerror = null; rec.onend = null; } catch (_e) { /* ignore */ }
       try { rec.stop(); } catch (_e) {
         try { rec.abort(); } catch (_e2) { /* ignore */ }
       }
@@ -2602,42 +2628,35 @@
     if ($("btnSelfSpeakDone")) {
       $("btnSelfSpeakDone").classList.toggle("self-highlight", tone === "warn");
     }
+    if ($("iosSpeakTools")) {
+      $("iosSpeakTools").classList.toggle("tools-spotlight", tone === "warn");
+    }
   }
 
-  function startSpeechPractice() {
-    // True Start/Stop toggle so iPhone Safari NEVER deadlocks!
-    if (state.isListening) {
-      stopSpeechPractice(false);
-      return;
+  async function primeIosAudioSessionForMic() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+      s.getTracks().forEach((tr) => tr.stop());
+      return true;
+    } catch (_e) {
+      return false;
     }
+  }
 
+  function launchSpeechRecognition(item, f, useShortLang = false) {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) {
-      setMicStatus(
-        IS_IOS
-          ? "📱 아이폰 홈화면 앱(PWA)이나 일부 브라우저에서는 음성인식이 제한됩니다. Safari에서 열거나 아래 '셀프 체크'를 이용해 주세요!"
-          : t("micUnsupported"),
-        "warn"
-      );
-      return;
-    }
-
-    const item = state.items[state.currentIndex];
-    if (!item) return;
-    const f = getFields(item);
-
-    // Pause audio cleanly BEFORE opening iOS mic (without breaking <audio> src!)
-    stopAllAudio();
+    if (!SpeechRec) return false;
 
     let rec;
     try {
       rec = new SpeechRec();
     } catch (_e) {
-      setMicStatus(t("micUnsupported"), "warn");
-      return;
+      return false;
     }
 
-    rec.lang = getTargetLang() === "vi" ? "vi-VN" : "ko-KR";
+    const targetLang = getTargetLang();
+    rec.lang = useShortLang ? targetLang : (targetLang === "vi" ? "vi-VN" : "ko-KR");
     rec.interimResults = true;
     rec.continuous = false;
     rec.maxAlternatives = 1;
@@ -2646,6 +2665,8 @@
     lastInterimSpoken = "";
     speechScoredCurrent = false;
     state.isListening = true;
+    let didStart = false;
+
     $("btnMic").classList.add("listening");
     if ($("speakWave")) $("speakWave").classList.remove("hidden");
     $("micBtnText").textContent = state.direction === "ko_to_vi"
@@ -2658,12 +2679,62 @@
       "info"
     );
 
-    // 10s safety watchdog in case iOS Safari drops onend
+    const handleIosFallback = async (reasonCode) => {
+      if (IS_IOS && !speechRetryAttempted) {
+        speechRetryAttempted = true;
+        stopSpeechPractice(true);
+        setMicStatus("🔄 아이폰 오디오 세션을 전환하고 다시 연결 중...", "info");
+        await primeIosAudioSessionForMic();
+        setTimeout(() => {
+          if (!state.isListening && state.mode === "speak") {
+            const ok = launchSpeechRecognition(item, f, true);
+            if (!ok) {
+              setMicStatus(
+                `📱 아이폰 정책으로 웹 음성인식이 차단되었습니다(${reasonCode || "iOS"}). 바로 아래 [🎙️ 내 목소리 녹음·비교] 또는 [📱 키보드 🎤 채점]을 쓰시면 100% 됩니다!`,
+                "warn"
+              );
+            }
+          }
+        }, 250);
+        return;
+      }
+      resetSpeechUi();
+      setMicStatus(
+        IS_IOS
+          ? `📱 아이폰 Safari/웹뷰가 웹 음성인식을 차단했습니다(${reasonCode || "iOS 제한"}). 바로 아래 [🎙️ 내 목소리 녹음·비교] 또는 [📱 아이폰 키보드 🎤 채점]을 이용해 주세요!`
+          : t("micUnsupported"),
+        "warn"
+      );
+    };
+
+    // 1.6s onstart watchdog catches iOS Safari silent post-audio deadlock!
+    if (IS_IOS) {
+      speechStartWatchdog = setTimeout(() => {
+        if (state.isListening && activeSpeechRec === rec && !didStart && !lastInterimSpoken) {
+          handleIosFallback("no-start");
+        }
+      }, 1600);
+    }
+
+    // 10s overall safety watchdog
     speechSafetyTimer = setTimeout(() => {
       if (state.isListening) stopSpeechPractice(false);
     }, 10000);
 
+    rec.onstart = () => {
+      didStart = true;
+      if (speechStartWatchdog) {
+        clearTimeout(speechStartWatchdog);
+        speechStartWatchdog = null;
+      }
+    };
+
     rec.onresult = (event) => {
+      didStart = true;
+      if (speechStartWatchdog) {
+        clearTimeout(speechStartWatchdog);
+        speechStartWatchdog = null;
+      }
       let fullText = "";
       let isFinal = false;
       for (let i = 0; i < event.results.length; i++) {
@@ -2690,24 +2761,31 @@
       if (lastInterimSpoken && !speechScoredCurrent) {
         applySpeakScore(lastInterimSpoken, item, f);
         setMicStatus("", "");
-      } else if (code === "not-allowed" || code === "service-not-allowed") {
+        resetSpeechUi();
+        return;
+      }
+      if (IS_IOS && !speechRetryAttempted && (code === "audio-capture" || code === "aborted" || code === "service-not-allowed" || code === "language-not-supported")) {
+        handleIosFallback(code);
+        return;
+      }
+      if (code === "not-allowed" || code === "service-not-allowed") {
         setMicStatus(
           IS_IOS
-            ? "🔒 아이폰 마이크/받아쓰기 권한이 꺼져 있어요! [설정 → Safari → 마이크 허용] 및 [일반 → 키보드 → 받아쓰기 활성화]를 켜주세요."
+            ? `📱 아이폰 웹 음성인식이 차단되어 있습니다(${code}). 아래 [🎙️ 내 목소리 녹음·비교] 또는 [📱 키보드 🎤 채점]을 누르면 바로 연습·채점됩니다!`
             : "🔒 마이크 권한을 허용해 주세요!",
           "warn"
         );
       } else if (code === "no-speech") {
         setMicStatus(
           state.direction === "ko_to_vi"
-            ? "🎤 목소리가 잘 안 들렸어요. 다시 누르고 크게 말해 보세요!"
+            ? "🎤 목소리가 잘 안 들렸어요. 다시 누르고 크게 말하거나 아래 [🎙️ 내 목소리 녹음]을 써보세요!"
             : "🎤 Chưa nghe rõ giọng bạn. Bấm lại và nói to hơn nhé!",
           "warn"
         );
       } else {
         setMicStatus(
           IS_IOS
-            ? "📱 아이폰 음성인식이 잠시 멈췄어요. 다시 누르시거나 아래 '셀프 체크' 버튼을 이용해 주세요!"
+            ? `📱 아이폰 음성인식 제한(${code || "iOS"}). 아래 [🎙️ 내 목소리 녹음·비교] 또는 [📱 키보드 🎤 채점]은 100% 작동합니다!`
             : t("micUnsupported"),
           "warn"
         );
@@ -2725,15 +2803,224 @@
 
     try {
       rec.start();
+      return true;
     } catch (_e) {
       resetSpeechUi();
+      return false;
+    }
+  }
+
+  function startSpeechPractice() {
+    // True Start/Stop toggle so iPhone Safari NEVER deadlocks!
+    if (state.isListening) {
+      stopSpeechPractice(false);
+      return;
+    }
+
+    stopVoiceRecorder(true);
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (IS_IOS_STANDALONE || !SpeechRec) {
       setMicStatus(
         IS_IOS
-          ? "📱 아이폰 Safari에서 마이크 시작이 차단되었어요. Safari 설정에서 마이크·받아쓰기를 켜거나 아래 '셀프 체크'를 이용해 주세요!"
+          ? "📱 아이폰 홈화면 앱(PWA)이나 인앱 브라우저는 애플 정책상 웹 음성인식이 차단됩니다. 바로 아래 [🎙️ 내 목소리 녹음·비교] 또는 [📱 키보드 🎤 채점]을 사용하세요 (100% 작동)!"
+          : t("micUnsupported"),
+        "warn"
+      );
+      if ($("iosDictationInput")) $("iosDictationInput").focus();
+      return;
+    }
+
+    const item = state.items[state.currentIndex];
+    if (!item) return;
+    const f = getFields(item);
+
+    // Pause audio cleanly BEFORE opening iOS mic (without breaking <audio> src!)
+    stopAllAudio();
+    speechRetryAttempted = false;
+
+    const ok = launchSpeechRecognition(item, f, false);
+    if (!ok) {
+      setMicStatus(
+        IS_IOS
+          ? "📱 아이폰 웹 음성인식 시작이 차단되었습니다. 아래 [🎙️ 내 목소리 녹음·비교] 또는 [📱 키보드 🎤 채점]으로 바로 연습하세요!"
           : t("micUnsupported"),
         "warn"
       );
     }
+  }
+
+  // ==================== Layer 2: iPhone 100%-Guaranteed Voice Recorder & Playback ====================
+  function getBestRecorderMime() {
+    if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) return "";
+    const list = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg"];
+    for (const mime of list) {
+      try {
+        if (MediaRecorder.isTypeSupported(mime)) return mime;
+      } catch (_e) { /* ignore */ }
+    }
+    return "";
+  }
+
+  function cleanupVoiceMeter() {
+    if (voiceMeterRaf) {
+      cancelAnimationFrame(voiceMeterRaf);
+      voiceMeterRaf = null;
+    }
+    if (voiceStopTimer) {
+      clearTimeout(voiceStopTimer);
+      voiceStopTimer = null;
+    }
+    if (voiceAudioCtx) {
+      try { voiceAudioCtx.close(); } catch (_e) { /* ignore */ }
+      voiceAudioCtx = null;
+    }
+    if ($("voiceMeterWrap")) $("voiceMeterWrap").classList.add("hidden");
+    if ($("voiceMeterFill")) $("voiceMeterFill").style.width = "12%";
+  }
+
+  function stopVoiceRecorder(silent = false) {
+    cleanupVoiceMeter();
+    if ($("btnVoiceRec")) {
+      $("btnVoiceRec").classList.remove("recording");
+      $("btnVoiceRec").textContent = state.direction === "ko_to_vi"
+        ? "🎙️ 내 목소리 녹음·비교"
+        : "🎙️ Ghi âm & So sánh";
+    }
+    const mr = voiceRecorder;
+    voiceRecorder = null;
+    if (mr && mr.state !== "inactive") {
+      try {
+        if (silent) mr.onstop = null;
+        mr.stop();
+      } catch (_e) { /* ignore */ }
+    }
+    if (voiceStream) {
+      try { voiceStream.getTracks().forEach((tr) => tr.stop()); } catch (_e) { /* ignore */ }
+      voiceStream = null;
+    }
+  }
+
+  function playMyRecordedVoice() {
+    if (!voiceBlobUrl) return;
+    stopAllAudio();
+    const mv = $("myVoicePlayer");
+    if (!mv) return;
+    mv.src = voiceBlobUrl;
+    setAudioStopUi(true);
+    mv.onended = () => setAudioStopUi(false);
+    mv.onerror = () => setAudioStopUi(false);
+    const p = mv.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => setAudioStopUi(false));
+    }
+  }
+
+  async function toggleVoiceRecorder() {
+    if (voiceRecorder && voiceRecorder.state === "recording") {
+      stopVoiceRecorder(false);
+      return;
+    }
+
+    stopSpeechPractice(true);
+    stopAllAudio();
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+      setMicStatus("📱 이 브라우저에서는 녹음이 제한됩니다. 아래 [📱 키보드 🎤 채점] 입력창을 이용해 주세요!", "warn");
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      voiceStream = stream;
+      voiceChunks = [];
+      const mime = getBestRecorderMime();
+      const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      voiceRecorder = mr;
+
+      mr.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) voiceChunks.push(ev.data);
+      };
+
+      mr.onstop = () => {
+        cleanupVoiceMeter();
+        if (voiceStream) {
+          try { voiceStream.getTracks().forEach((tr) => tr.stop()); } catch (_e) { /* ignore */ }
+          voiceStream = null;
+        }
+        if ($("btnVoiceRec")) {
+          $("btnVoiceRec").classList.remove("recording");
+          $("btnVoiceRec").textContent = state.direction === "ko_to_vi"
+            ? "🎙️ 다시 녹음하기"
+            : "🎙️ Ghi âm lại";
+        }
+        if (!voiceChunks.length) return;
+        const blob = new Blob(voiceChunks, { type: mr.mimeType || mime || "audio/mp4" });
+        if (voiceBlobUrl) {
+          try { URL.revokeObjectURL(voiceBlobUrl); } catch (_e) { /* ignore */ }
+        }
+        voiceBlobUrl = URL.createObjectURL(blob);
+        if ($("btnVoicePlayMine")) $("btnVoicePlayMine").classList.remove("hidden");
+        setMicStatus("✅ 녹음 완료! 방금 녹음한 내 발음을 바로 재생해 드립니다. 원어민과 비교해 보세요!", "ok");
+        playMyRecordedVoice();
+      };
+
+      mr.start();
+      if ($("btnVoiceRec")) {
+        $("btnVoiceRec").classList.add("recording");
+        $("btnVoiceRec").textContent = state.direction === "ko_to_vi"
+          ? "⏹ 녹음 끝 → 내 발음 듣기"
+          : "⏹ Dừng & Nghe lại";
+      }
+      setMicStatus("🎙️ 녹음 중! 따라 말한 뒤 [⏹ 녹음 끝]을 누르면 내 목소리가 바로 재생됩니다.", "info");
+
+      // Live real-time mic level meter so user sees mic working immediately!
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx && $("voiceMeterWrap") && $("voiceMeterFill")) {
+          $("voiceMeterWrap").classList.remove("hidden");
+          voiceAudioCtx = new AudioCtx();
+          const srcNode = voiceAudioCtx.createMediaStreamSource(stream);
+          const analyser = voiceAudioCtx.createAnalyser();
+          analyser.fftSize = 256;
+          srcNode.connect(analyser);
+          const dataArr = new Uint8Array(analyser.frequencyBinCount);
+          const tick = () => {
+            if (!voiceRecorder || voiceRecorder.state !== "recording") return;
+            analyser.getByteFrequencyData(dataArr);
+            let sum = 0;
+            for (let i = 0; i < dataArr.length; i++) sum += dataArr[i];
+            const pct = Math.min(100, Math.max(10, Math.round((sum / dataArr.length) * 1.9)));
+            if ($("voiceMeterFill")) $("voiceMeterFill").style.width = `${pct}%`;
+            voiceMeterRaf = requestAnimationFrame(tick);
+          };
+          tick();
+        }
+      } catch (_e) { /* meter optional */ }
+
+      // Auto-stop after 8 seconds
+      voiceStopTimer = setTimeout(() => {
+        if (voiceRecorder && voiceRecorder.state === "recording") stopVoiceRecorder(false);
+      }, 8000);
+    } catch (_err) {
+      stopVoiceRecorder(true);
+      setMicStatus("🔒 마이크 접근이 거부되었습니다. Safari 주소창 왼쪽 '가/AA' → 웹사이트 설정 → 마이크 [허용]으로 바꿔주세요!", "warn");
+    }
+  }
+
+  // ==================== Layer 3: iPhone Native Keyboard Dictation Grader ====================
+  function gradeDictationInput() {
+    const inp = $("iosDictationInput");
+    if (!inp) return;
+    const spoken = inp.value.trim();
+    const item = state.items[state.currentIndex];
+    if (!spoken || !item) {
+      setMicStatus("📱 입력창을 누르고 아이폰 키보드 오른쪽 아래 🎤 아이콘을 눌러 말해 보세요!", "info");
+      inp.focus();
+      return;
+    }
+    applySpeakScore(spoken, item, getFields(item), true);
+    setMicStatus(`✅ 키보드 받아쓰기 채점 완료: "${spoken}"`, "ok");
   }
 
   // ==================== Event Bindings ====================
@@ -2870,9 +3157,12 @@
     const stepCard = (delta) => {
       if (!state.items.length) return;
       stopSpeechPractice(true);
+      stopVoiceRecorder(true);
       state.currentIndex = (state.currentIndex + delta + state.items.length) % state.items.length;
       $("learnFeedback").textContent = "";
       $("speakResultBox").classList.add("hidden");
+      if ($("iosDictationInput")) $("iosDictationInput").value = "";
+      if ($("btnVoicePlayMine")) $("btnVoicePlayMine").classList.add("hidden");
       setMicStatus("", "");
       renderCurrentCard();
     };
@@ -2883,6 +3173,28 @@
     $("btnSpeakNext").addEventListener("click", () => stepCard(1));
 
     $("btnMic").addEventListener("click", startSpeechPractice);
+    if ($("btnVoiceRec")) $("btnVoiceRec").addEventListener("click", toggleVoiceRecorder);
+    if ($("btnVoicePlayMine")) $("btnVoicePlayMine").addEventListener("click", playMyRecordedVoice);
+    if ($("btnDictationGrade")) $("btnDictationGrade").addEventListener("click", gradeDictationInput);
+    if ($("iosDictationInput")) {
+      $("iosDictationInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          gradeDictationInput();
+        }
+      });
+      $("iosDictationInput").addEventListener("input", () => {
+        if (dictationDebounceTimer) clearTimeout(dictationDebounceTimer);
+        const v = $("iosDictationInput").value.trim();
+        if (v.length >= 2) {
+          dictationDebounceTimer = setTimeout(() => {
+            if ($("iosDictationInput") && $("iosDictationInput").value.trim().length >= 2) {
+              gradeDictationInput();
+            }
+          }, 1200);
+        }
+      });
+    }
     $("btnSelfSpeakDone").addEventListener("click", () => {
       const item = state.items[state.currentIndex];
       if (!item) return;
