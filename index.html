@@ -12,61 +12,75 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=7.0" />
+  <link rel="stylesheet" href="./styles.css?v=7.1" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
-    <!-- 상단 헤더 -->
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-logo">🌏</span>
-        <div>
-          <h1 id="appTitle">한·베 무료 양방향 학습실</h1>
-          <p id="appSubtitle" class="subtitle">500개 표현 · 한글/6성조 기초 · 16개 실전 대화 · 평생 무료</p>
-        </div>
+    <!-- 모바일 전용 고정 상단 앱 바 (52px 초슬림) -->
+    <header class="mobile-appbar" aria-label="Mobile App Header">
+      <div class="mobile-appbar-left">
+        <button id="btnOpenMenu" class="menu-hamburger-btn" type="button" aria-label="메뉴 열기">☰</button>
+        <button id="btnQuickLevel" class="mobile-level-chip" type="button">🐣 유치원 ▾</button>
       </div>
-
-      <div class="direction-switch" role="group" aria-label="Learning Direction">
-        <button id="dirKoToVi" class="dir-btn active" type="button">
-          🇰🇷 한국어 → 🇻🇳 베트남어
-        </button>
-        <button id="dirViToKo" class="dir-btn" type="button">
-          🇻🇳 Tiếng Việt → 🇰🇷 한국어
-        </button>
+      <div class="mobile-appbar-right">
+        <span id="mobileStatMini" class="mobile-stat-mini">0/1000</span>
+        <button id="btnQuickDir" class="mobile-dir-chip" type="button">🇰🇷→🇻🇳</button>
       </div>
     </header>
 
-    <!-- 진도 요약 바 -->
-    <section class="summary-strip">
-      <div class="summary-pill">
-        <span id="labelStudied">학습 완료</span>
-        <strong id="statStudied">0 / 500</strong>
+    <!-- 대시보드 & 메뉴 드로어 (모바일: 슬라이드 메뉴 / PC: 상단 대시보드) -->
+    <div id="dashBackdrop" class="dash-backdrop hidden"></div>
+    <aside id="dashDrawer" class="dash-drawer" aria-label="Dashboard & Menu">
+      <div class="dash-drawer-head">
+        <div class="brand">
+          <span class="brand-logo">🌏</span>
+          <div>
+            <h1 id="appTitle">한·베 무료 양방향 학습실</h1>
+            <p id="appSubtitle" class="subtitle">1,000개 표현 · 느린 하노이 · 32개 역할극 · 평생 무료</p>
+          </div>
+        </div>
+        <button id="btnCloseMenu" class="drawer-close-btn" type="button" aria-label="메뉴 닫기">✕</button>
       </div>
-      <div class="summary-pill">
-        <span id="labelMastered">완전 익힘</span>
-        <strong id="statMastered">0</strong>
-      </div>
-      <div class="summary-pill highlight">
-        <span id="labelDue">복습 필요</span>
-        <strong id="statDue">0</strong>
-      </div>
-      <div class="free-pill" id="badgeFree">💰 0원 · 1,000개 + 기초 + 실전대화</div>
-      <div class="speed-pill" role="group" aria-label="Audio Playback Speed">
-        <span id="labelAudioSpeed" class="speed-label">🔊 속도</span>
-        <div class="speed-btns" id="speedBtns">
-          <button type="button" class="speed-btn" data-rate="0.5">0.5x</button>
-          <button type="button" class="speed-btn" data-rate="0.65">0.65x</button>
-          <button type="button" class="speed-btn active" data-rate="0.75">0.75x</button>
-          <button type="button" class="speed-btn" data-rate="0.9">0.9x</button>
-          <button type="button" class="speed-btn" data-rate="1.0">1.0x</button>
+
+      <div class="dash-section">
+        <div class="direction-switch" role="group" aria-label="Learning Direction">
+          <button id="dirKoToVi" class="dir-btn active" type="button">
+            🇰🇷 한국어 → 🇻🇳 베트남어
+          </button>
+          <button id="dirViToKo" class="dir-btn" type="button">
+            🇻🇳 Tiếng Việt → 🇰🇷 한국어
+          </button>
         </div>
       </div>
-    </section>
 
-    <!-- 연령/단계 선택 -->
-    <nav class="level-bar" id="levelBar" aria-label="Level Selector"></nav>
+      <section class="summary-strip">
+        <div class="summary-pill">
+          <span id="labelStudied">학습 완료</span>
+          <strong id="statStudied">0 / 1000</strong>
+        </div>
+        <div class="summary-pill">
+          <span id="labelMastered">완전 익힘</span>
+          <strong id="statMastered">0</strong>
+        </div>
+        <div class="summary-pill highlight">
+          <span id="labelDue">복습 필요</span>
+          <strong id="statDue">0</strong>
+        </div>
+        <div class="free-pill" id="badgeFree">💰 0원 · v7.1 느린 하노이 · 1,000개</div>
+        <div class="speed-pill" role="group" aria-label="Audio Playback Speed">
+          <span id="labelAudioSpeed" class="speed-label">🔊 속도</span>
+          <div class="speed-btns" id="speedBtns">
+            <button type="button" class="speed-btn" data-rate="0.85">0.85x</button>
+            <button type="button" class="speed-btn active" data-rate="1">1x</button>
+            <button type="button" class="speed-btn" data-rate="1.2">1.2x</button>
+          </div>
+        </div>
+      </section>
 
-    <!-- 학습 모드 탭 (7개) -->
+      <nav class="level-bar" id="levelBar" aria-label="Level Selector"></nav>
+    </aside>
+
+    <!-- 학습 모드 탭 (6개 — PC 상단 / 모바일 하단 고정 앱 탭바) -->
     <nav class="mode-tabs" role="tablist">
       <button class="mode-tab active" data-mode="learn" type="button" id="tabLearn">📖 배우기</button>
       <button class="mode-tab" data-mode="basics" type="button" id="tabBasics">🔤 한글·성조</button>
@@ -80,19 +94,22 @@
     <main class="main-stage">
       <!-- 1. 배우기 모드 -->
       <section id="panelLearn" class="panel active">
-        <div class="filter-toolbar">
+        <div class="card-counter-row">
+          <div class="counter-left">
+            <span id="learnCategory" class="badge">인사</span>
+            <span id="learnCounter" class="counter">1 / 250</span>
+          </div>
+          <button id="btnToggleFilter" class="btn btn-mini filter-toggle-btn" type="button">🔍 주제·검색</button>
+        </div>
+
+        <div id="learnFilterToolbar" class="filter-toolbar collapsed-mobile">
           <div class="category-chips" id="categoryChips"></div>
           <input
             id="searchInput"
             class="search-input"
             type="search"
-            placeholder="🔍 500개 표현 검색 (예: 병원, 품질, 커피, xin chào)"
+            placeholder="🔍 1,000개 표현 검색 (예: 병원, 품질, 커피, xin chào)"
           />
-        </div>
-
-        <div class="card-counter-row">
-          <span id="learnCategory" class="badge">인사</span>
-          <span id="learnCounter" class="counter">1 / 125</span>
         </div>
 
         <div class="flashcard" id="learnCard">
@@ -133,8 +150,11 @@
         </div>
 
         <div class="quick-list-wrap">
-          <h3 id="labelQuickList">이 단계 전체 목록 (눌러서 바로 이동)</h3>
-          <div class="quick-list" id="quickList"></div>
+          <button id="btnToggleQuickList" class="quick-list-toggle" type="button">
+            <span id="labelQuickList">📋 이 단계 전체 목록 보기</span>
+            <span id="quickListArrow">▾</span>
+          </button>
+          <div class="quick-list hidden" id="quickList"></div>
         </div>
       </section>
 
@@ -380,6 +400,6 @@
 
   <audio id="audioPlayer" playsinline preload="none"></audio>
   <script src="./data.js?v=7.0"></script>
-  <script src="./app.js?v=7.0"></script>
+  <script src="./app.js?v=7.1"></script>
 </body>
 </html>

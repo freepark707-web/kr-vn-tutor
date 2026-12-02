@@ -12,19 +12,18 @@
   const UI_TEXT = {
     ko_to_vi: {
       appTitle: "한·베 무료 양방향 학습실",
-      appSubtitle: "1,000개 표현 · 하노이 북부 신경망 음성 · 32개 역할극 · AI 자유회화 · 평생 무료",
+      appSubtitle: "1,000개 표현 · 느린 하노이 북부 · 한글/6성조 · 32개 역할극 · 평생 무료",
       labelStudied: "학습 완료",
       labelMastered: "완전 익힘",
       labelDue: "복습 필요",
       labelAudioSpeed: "🔊 속도",
-      badgeFree: "💰 0원 · v6.2 초보 느린 하노이 · 1,000개",
+      badgeFree: "💰 0원 · v7.1 느린 하노이 · 1,000개",
       tabLearn: "📖 배우기",
-      tabBasics: "🔤 한글·성조",
-      tabDialogue: "🎭 실전 역할극",
-      tabAiChat: "📹 AI 영상통화",
-      tabSpeak: "🎤 따라 말하기",
+      tabBasics: "🔤 기초",
+      tabDialogue: "🎭 역할극",
+      tabSpeak: "🎤 말하기",
       tabQuiz: "🎯 퀴즈",
-      tabReview: "⭐ 복습·추가",
+      tabReview: "⭐ 복습",
       btnPlayNormal: "🔊 듣기",
       btnPlaySlow: "🐢 천천히 듣기",
       labelExample: "예문",
@@ -145,19 +144,18 @@
     },
     vi_to_ko: {
       appTitle: "Phòng Học Hàn - Việt Miễn Phí",
-      appSubtitle: "1.000 câu · Giọng bản xứ chuẩn Hà Nội & Seoul · 32 nhập vai · AI tự do · 0đ",
+      appSubtitle: "1.000 câu · Giọng Hà Nội chậm & Seoul · Hangul · 32 nhập vai · 0đ",
       labelStudied: "Đã học",
       labelMastered: "Đã thuộc",
       labelDue: "Cần ôn tập",
       labelAudioSpeed: "🔊 Tốc độ",
-      badgeFree: "💰 0đ · v6.2 Giọng Hà Nội Chậm · 1.000 câu",
-      tabLearn: "📖 Học bài",
-      tabBasics: "🔤 Hangul & Thanh",
+      badgeFree: "💰 0đ · v7.1 Giọng Hà Nội Chậm · 1.000 câu",
+      tabLearn: "📖 Học",
+      tabBasics: "🔤 Cơ bản",
       tabDialogue: "🎭 Nhập vai",
-      tabAiChat: "📹 Gọi Video AI",
-      tabSpeak: "🎤 Luyện nói",
-      tabQuiz: "🎯 Trắc nghiệm",
-      tabReview: "⭐ Ôn tập & Thêm",
+      tabSpeak: "🎤 Nói",
+      tabQuiz: "🎯 Quiz",
+      tabReview: "⭐ Ôn tập",
       btnPlayNormal: "🔊 Nghe",
       btnPlaySlow: "🐢 Nghe chậm",
       labelExample: "Câu ví dụ",
@@ -1428,12 +1426,40 @@
     });
   }
 
+  function openDashDrawer() {
+    if ($("dashDrawer")) $("dashDrawer").classList.add("open");
+    if ($("dashBackdrop")) $("dashBackdrop").classList.remove("hidden");
+  }
+
+  function closeDashDrawer() {
+    if ($("dashDrawer")) $("dashDrawer").classList.remove("open");
+    if ($("dashBackdrop")) $("dashBackdrop").classList.add("hidden");
+  }
+
+  function updateMobileAppBar(stats) {
+    const lvlObj = state.levels.find((l) => l.id === state.level);
+    if ($("btnQuickLevel") && lvlObj) {
+      const name = state.direction === "ko_to_vi" ? lvlObj.name_ko : lvlObj.name_vi;
+      $("btnQuickLevel").textContent = `${lvlObj.icon} ${name} ▾`;
+    }
+    if ($("mobileStatMini") && stats) {
+      $("mobileStatMini").textContent = `${stats.studied}/${stats.total}`;
+    }
+    if ($("btnQuickDir")) {
+      $("btnQuickDir").textContent = state.direction === "ko_to_vi" ? "🇰🇷→🇻🇳" : "🇻🇳→🇰🇷";
+    }
+    if ($("btnToggleFilter")) {
+      $("btnToggleFilter").textContent = state.direction === "ko_to_vi" ? "🔍 주제·검색" : "🔍 Chủ đề·Tìm";
+    }
+  }
+
   function renderAll() {
     const stats = computeStats();
     $("statStudied").textContent = `${stats.studied} / ${stats.total}`;
     $("statMastered").textContent = `${stats.mastered}`;
     $("statDue").textContent = `${stats.dueCount}`;
     renderLevels(stats);
+    updateMobileAppBar(stats);
     applyFilters();
     renderBasics();
     renderDialogues();
@@ -1445,6 +1471,7 @@
     state.level = levelId;
     state.selectedCategory = "ALL";
     state.currentIndex = 0;
+    closeDashDrawer();
     savePrefs();
     refreshLevelItems();
     renderAll();
@@ -1453,6 +1480,7 @@
 
   function switchMode(mode) {
     stopSequence();
+    closeDashDrawer();
     state.mode = mode;
     document.querySelectorAll(".mode-tab").forEach((tab) => {
       tab.classList.toggle("active", tab.dataset.mode === mode);
@@ -1468,6 +1496,7 @@
     Object.entries(panels).forEach(([k, id]) => {
       $(id).classList.toggle("active", k === mode);
     });
+    window.scrollTo({ top: 0, behavior: "instant" });
 
     if (mode === "quiz" && !state.quiz.questions.length) {
       buildQuiz();
@@ -1675,8 +1704,29 @@
       if (state.mode === "quiz") buildQuiz();
     };
 
-    $("dirKoToVi").addEventListener("click", () => switchDir("ko_to_vi"));
-    $("dirViToKo").addEventListener("click", () => switchDir("vi_to_ko"));
+    $("dirKoToVi").addEventListener("click", () => { switchDir("ko_to_vi"); closeDashDrawer(); });
+    $("dirViToKo").addEventListener("click", () => { switchDir("vi_to_ko"); closeDashDrawer(); });
+    if ($("btnOpenMenu")) $("btnOpenMenu").addEventListener("click", openDashDrawer);
+    if ($("btnQuickLevel")) $("btnQuickLevel").addEventListener("click", openDashDrawer);
+    if ($("btnCloseMenu")) $("btnCloseMenu").addEventListener("click", closeDashDrawer);
+    if ($("dashBackdrop")) $("dashBackdrop").addEventListener("click", closeDashDrawer);
+    if ($("btnQuickDir")) {
+      $("btnQuickDir").addEventListener("click", () => {
+        switchDir(state.direction === "ko_to_vi" ? "vi_to_ko" : "ko_to_vi");
+      });
+    }
+    if ($("btnToggleFilter")) {
+      $("btnToggleFilter").addEventListener("click", () => {
+        $("learnFilterToolbar").classList.toggle("collapsed-mobile");
+      });
+    }
+    if ($("btnToggleQuickList")) {
+      $("btnToggleQuickList").addEventListener("click", () => {
+        const ql = $("quickList");
+        const isHidden = ql.classList.toggle("hidden");
+        if ($("quickListArrow")) $("quickListArrow").textContent = isHidden ? "▾" : "▴";
+      });
+    }
     renderSpeedButtons();
 
     document.querySelectorAll(".mode-tab").forEach((tab) => {
