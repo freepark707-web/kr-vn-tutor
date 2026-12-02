@@ -12,12 +12,12 @@
   const UI_TEXT = {
     ko_to_vi: {
       appTitle: "한·베 무료 양방향 학습실",
-      appSubtitle: "1,000개 표현 · 느린 하노이 북부 · 한글/6성조 · 32개 역할극 · 평생 무료",
+      appSubtitle: "2,000개 표현 · 느린 하노이 북부 · 한글/6성조 · 32개 역할극 · 평생 무료",
       labelStudied: "학습 완료",
       labelMastered: "완전 익힘",
       labelDue: "복습 필요",
       labelAudioSpeed: "🔊 속도",
-      badgeFree: "💰 0원 · v7.1 느린 하노이 · 1,000개",
+      badgeFree: "💰 0원 · v8.0 느린 하노이 · 2,000개",
       tabLearn: "📖 배우기",
       tabBasics: "🔤 기초",
       tabDialogue: "🎭 역할극",
@@ -75,14 +75,14 @@
       labelFormPron: "발음 메모 (선택)",
       btnAddCustom: "💾 내 학습장에 저장하기",
       customSaved: "✅ 저장 완료! 선택한 단계 목록에 바로 추가되었습니다.",
-      footerFree: "💰 100% 무료 순수 웹앱 v4.0 (1,000개 + 32개 역할극 + AI 회화 · 하노이 북부 신경망 음성)",
+      footerFree: "💰 100% 무료 순수 웹앱 v8.0 (2,000개 표현 + 기초 + 32개 역할극 · 느린 하노이 북부 & 서울)",
       footerIosTip: "📱 아이폰: Safari 공유 → '홈 화면에 추가'로 앱처럼 사용!",
       speakGreat: "🌟 완벽에 가까워요! 원어민처럼 자연스러워요.",
       speakGood: "👍 아주 좋아요! 한 번 더 듣고 말하면 더 정확해져요.",
       speakTry: "💪 좋아요! '천천히'로 다시 듣고 따라 해볼까요?",
       deleteLabel: "삭제",
       allCategory: "전체",
-      searchPlaceholder: "🔍 1,000개 표현 검색 (예: 병원, 품질, 커피, xin chào)",
+      searchPlaceholder: "🔍 2,000개 표현 검색 (예: 병원, 품질, 커피, xin chào)",
       noSearchResult: "검색 결과가 없어요. 다른 단어로 검색해 보세요.",
       quizCountUnit: "문제",
       dlgPlayLine: "🔊 듣기",
@@ -144,12 +144,12 @@
     },
     vi_to_ko: {
       appTitle: "Phòng Học Hàn - Việt Miễn Phí",
-      appSubtitle: "1.000 câu · Giọng Hà Nội chậm & Seoul · Hangul · 32 nhập vai · 0đ",
+      appSubtitle: "2.000 câu · Giọng Hà Nội chậm & Seoul · Hangul · 32 nhập vai · 0đ",
       labelStudied: "Đã học",
       labelMastered: "Đã thuộc",
       labelDue: "Cần ôn tập",
       labelAudioSpeed: "🔊 Tốc độ",
-      badgeFree: "💰 0đ · v7.1 Giọng Hà Nội Chậm · 1.000 câu",
+      badgeFree: "💰 0đ · v8.0 Giọng Hà Nội Chậm · 2.000 câu",
       tabLearn: "📖 Học",
       tabBasics: "🔤 Cơ bản",
       tabDialogue: "🎭 Nhập vai",
@@ -207,14 +207,14 @@
       labelFormPron: "Ghi chú phát âm (tùy chọn)",
       btnAddCustom: "💾 Lưu vào sổ học",
       customSaved: "✅ Đã lưu! Từ mới đã xuất hiện trong cấp độ bạn chọn.",
-      footerFree: "💰 Web App miễn phí v4.0 (1.000 câu + 32 nhập vai + AI · Giọng bản xứ Hà Nội & Seoul)",
+      footerFree: "💰 Web App miễn phí v8.0 (2.000 câu + Cơ bản + 32 nhập vai · Giọng Hà Nội chậm & Seoul)",
       footerIosTip: "📱 iPhone: Bấm Chia sẻ trên Safari → 'Thêm vào MH chính'!",
       speakGreat: "🌟 Phát âm rất chuẩn! Tự nhiên như người bản xứ.",
       speakGood: "👍 Khá tốt rồi! Nghe lại và đọc thêm một lần nữa nhé.",
       speakTry: "💪 Cố lên! Hãy bấm 'Nghe chậm' rồi thử đọc lại nhé.",
       deleteLabel: "Xóa",
       allCategory: "Tất cả",
-      searchPlaceholder: "🔍 Tìm trong 1.000 câu (VD: bệnh viện, cà phê, 안녕)",
+      searchPlaceholder: "🔍 Tìm trong 2.000 câu (VD: bệnh viện, cà phê, 안녕)",
       noSearchResult: "Không tìm thấy kết quả phù hợp. Hãy thử từ khóa khác.",
       quizCountUnit: " câu",
       dlgPlayLine: "🔊 Nghe",
@@ -771,7 +771,6 @@
     document.documentElement.lang = state.direction === "ko_to_vi" ? "ko" : "vi";
     const idMap = [
       "appTitle", "appSubtitle", "labelStudied", "labelMastered", "labelDue", "labelAudioSpeed", "badgeFree",
-      "tabLearn", "tabBasics", "tabDialogue", "tabSpeak", "tabQuiz", "tabReview",
       "btnPlayNormal", "btnPlaySlow", "labelExample", "btnPlayExample", "btnNeedReview",
       "btnKnown", "labelQuickList", "btnBasicsVi", "btnBasicsKo", "labelViTonesTitle",
       "labelViTonesDesc", "btnPlayAllTones", "labelViSpecialTitle", "labelKoConsTitle",
@@ -786,6 +785,15 @@
     ];
     idMap.forEach((id) => {
       if ($(id)) $(id).textContent = t(id);
+    });
+    ["tabLearn", "tabBasics", "tabDialogue", "tabSpeak", "tabQuiz", "tabReview"].forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      const raw = t(id) || "";
+      const idx = raw.indexOf(" ");
+      const ic = idx > 0 ? raw.slice(0, idx) : "";
+      const tx = idx > 0 ? raw.slice(idx + 1) : raw;
+      el.innerHTML = `<span class="tab-ic">${ic}</span><span class="tab-tx">${tx}</span>`;
     });
     $("btnRpHideCue").textContent = state.rp.hideCue ? t("btnRpShowCue") : t("btnRpHideCue");
     $("btnPrevCard").textContent = t("btnPrev");

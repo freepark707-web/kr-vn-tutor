@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=7.1" />
+  <link rel="stylesheet" href="./styles.css?v=8.0" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -23,7 +23,7 @@
         <button id="btnQuickLevel" class="mobile-level-chip" type="button">🐣 유치원 ▾</button>
       </div>
       <div class="mobile-appbar-right">
-        <span id="mobileStatMini" class="mobile-stat-mini">0/1000</span>
+        <span id="mobileStatMini" class="mobile-stat-mini">0/2000</span>
         <button id="btnQuickDir" class="mobile-dir-chip" type="button">🇰🇷→🇻🇳</button>
       </div>
     </header>
@@ -36,7 +36,7 @@
           <span class="brand-logo">🌏</span>
           <div>
             <h1 id="appTitle">한·베 무료 양방향 학습실</h1>
-            <p id="appSubtitle" class="subtitle">1,000개 표현 · 느린 하노이 · 32개 역할극 · 평생 무료</p>
+            <p id="appSubtitle" class="subtitle">2,000개 표현 · 느린 하노이 · 32개 역할극 · 평생 무료</p>
           </div>
         </div>
         <button id="btnCloseMenu" class="drawer-close-btn" type="button" aria-label="메뉴 닫기">✕</button>
@@ -56,7 +56,7 @@
       <section class="summary-strip">
         <div class="summary-pill">
           <span id="labelStudied">학습 완료</span>
-          <strong id="statStudied">0 / 1000</strong>
+          <strong id="statStudied">0 / 2000</strong>
         </div>
         <div class="summary-pill">
           <span id="labelMastered">완전 익힘</span>
@@ -66,7 +66,7 @@
           <span id="labelDue">복습 필요</span>
           <strong id="statDue">0</strong>
         </div>
-        <div class="free-pill" id="badgeFree">💰 0원 · v7.1 느린 하노이 · 1,000개</div>
+        <div class="free-pill" id="badgeFree">💰 0원 · v8.0 느린 하노이 · 2,000개</div>
         <div class="speed-pill" role="group" aria-label="Audio Playback Speed">
           <span id="labelAudioSpeed" class="speed-label">🔊 속도</span>
           <div class="speed-btns" id="speedBtns">
@@ -82,12 +82,12 @@
 
     <!-- 학습 모드 탭 (6개 — PC 상단 / 모바일 하단 고정 앱 탭바) -->
     <nav class="mode-tabs" role="tablist">
-      <button class="mode-tab active" data-mode="learn" type="button" id="tabLearn">📖 배우기</button>
-      <button class="mode-tab" data-mode="basics" type="button" id="tabBasics">🔤 한글·성조</button>
-      <button class="mode-tab" data-mode="dialogue" type="button" id="tabDialogue">🎭 실전 역할극</button>
-      <button class="mode-tab" data-mode="speak" type="button" id="tabSpeak">🎤 따라 말하기</button>
-      <button class="mode-tab" data-mode="quiz" type="button" id="tabQuiz">🎯 퀴즈</button>
-      <button class="mode-tab" data-mode="review" type="button" id="tabReview">⭐ 복습·추가</button>
+      <button class="mode-tab active" data-mode="learn" type="button" id="tabLearn"><span class="tab-ic">📖</span><span class="tab-tx">배우기</span></button>
+      <button class="mode-tab" data-mode="basics" type="button" id="tabBasics"><span class="tab-ic">🔤</span><span class="tab-tx">기초</span></button>
+      <button class="mode-tab" data-mode="dialogue" type="button" id="tabDialogue"><span class="tab-ic">🎭</span><span class="tab-tx">역할극</span></button>
+      <button class="mode-tab" data-mode="speak" type="button" id="tabSpeak"><span class="tab-ic">🎤</span><span class="tab-tx">말하기</span></button>
+      <button class="mode-tab" data-mode="quiz" type="button" id="tabQuiz"><span class="tab-ic">🎯</span><span class="tab-tx">퀴즈</span></button>
+      <button class="mode-tab" data-mode="review" type="button" id="tabReview"><span class="tab-ic">⭐</span><span class="tab-tx">복습</span></button>
     </nav>
 
     <!-- 메인 영역 -->
@@ -97,7 +97,7 @@
         <div class="card-counter-row">
           <div class="counter-left">
             <span id="learnCategory" class="badge">인사</span>
-            <span id="learnCounter" class="counter">1 / 250</span>
+            <span id="learnCounter" class="counter">1 / 500</span>
           </div>
           <button id="btnToggleFilter" class="btn btn-mini filter-toggle-btn" type="button">🔍 주제·검색</button>
         </div>
@@ -108,7 +108,7 @@
             id="searchInput"
             class="search-input"
             type="search"
-            placeholder="🔍 1,000개 표현 검색 (예: 병원, 품질, 커피, xin chào)"
+            placeholder="🔍 2,000개 표현 검색 (예: 병원, 품질, 커피, xin chào)"
           />
         </div>
 
@@ -393,13 +393,13 @@
 
     <!-- 하단 안내 -->
     <footer class="footer-bar">
-      <span id="footerFree">💰 100% 무료 순수 웹앱 v2.0 (500개 + 기초 + 실전대화 · 토큰 0원)</span>
+      <span id="footerFree">💰 100% 무료 순수 웹앱 v8.0 (2,000개 + 기초 + 32개 역할극 · 느린 하노이 북부 & 서울)</span>
       <span id="footerIosTip" class="lan-badge">📱 아이폰: Safari 공유 → '홈 화면에 추가'로 앱처럼 사용!</span>
     </footer>
   </div>
 
   <audio id="audioPlayer" playsinline preload="none"></audio>
-  <script src="./data.js?v=7.0"></script>
-  <script src="./app.js?v=7.1"></script>
+  <script src="./data.js?v=8.0"></script>
+  <script src="./app.js?v=8.0"></script>
 </body>
 </html>
