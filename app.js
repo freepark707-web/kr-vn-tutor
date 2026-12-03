@@ -3591,6 +3591,13 @@
     const ko = isKoUi();
     if ($("btnOpenDictMobile")) $("btnOpenDictMobile").textContent = ko ? "🔍 사전" : "🔍 Từ điển";
     if ($("btnOpenDictDesktop")) $("btnOpenDictDesktop").textContent = ko ? "🔍 한·베 무제한 사전" : "🔍 Từ điển Hàn-Việt";
+    if ($("dqbTitle")) $("dqbTitle").textContent = ko ? "한·베 무제한 사전" : "Từ điển Hàn - Việt";
+    if ($("dqbSub")) {
+      $("dqbSub").textContent = ko
+        ? "단어·문장 검색 · 발음 듣기 · 단어장 저장"
+        : "Tra từ & câu · nghe phát âm · lưu sổ từ";
+    }
+    if ($("dqbCta")) $("dqbCta").textContent = ko ? "바로 검색 ▸" : "Tra ngay ▸";
     if ($("dictModalTitle")) $("dictModalTitle").textContent = ko ? "🔍 한·베 무제한 사전" : "🔍 Từ điển Hàn - Việt không giới hạn";
     if ($("dictModalSub")) {
       $("dictModalSub").textContent = ko
@@ -3978,6 +3985,7 @@
   function bindDictEvents() {
     if ($("btnOpenDictMobile")) $("btnOpenDictMobile").addEventListener("click", () => openDictModal());
     if ($("btnOpenDictDesktop")) $("btnOpenDictDesktop").addEventListener("click", () => openDictModal());
+    if ($("btnDictQuickBanner")) $("btnDictQuickBanner").addEventListener("click", () => openDictModal());
     if ($("btnCloseDict")) $("btnCloseDict").addEventListener("click", closeDictModal);
     if ($("dictBackdrop")) {
       $("dictBackdrop").addEventListener("click", (e) => {
