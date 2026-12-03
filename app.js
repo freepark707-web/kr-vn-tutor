@@ -1146,6 +1146,7 @@
 
     $("dirKoToVi").classList.toggle("active", state.direction === "ko_to_vi");
     $("dirViToKo").classList.toggle("active", state.direction === "vi_to_ko");
+    applyDictLabels();
   }
 
   function renderLevels(stats) {
@@ -3560,10 +3561,473 @@
     });
   }
 
+  /* ==================== 🔍 한·베 무제한 실시간 사전 (v8.8) ==================== */
+  const DICT_HISTORY_KEY = "krvn_dict_history_v1";
+  let dictDirMode = "auto"; // auto | ko_vi | vi_ko
+  let dictSearchSeq = 0;
+
+  function isKoUi() {
+    return state.direction === "ko_to_vi";
+  }
+
+  function stripViDiacritics(str) {
+    return String(str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[đĐ]/g, (m) => (m === "đ" ? "d" : "D"))
+      .toLowerCase()
+      .trim();
+  }
+
+  function escapeHtmlDict(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function applyDictLabels() {
+    const ko = isKoUi();
+    if ($("btnOpenDictMobile")) $("btnOpenDictMobile").textContent = ko ? "🔍 사전" : "🔍 Từ điển";
+    if ($("btnOpenDictDesktop")) $("btnOpenDictDesktop").textContent = ko ? "🔍 한·베 무제한 사전" : "🔍 Từ điển Hàn-Việt";
+    if ($("dictModalTitle")) $("dictModalTitle").textContent = ko ? "🔍 한·베 무제한 사전" : "🔍 Từ điển Hàn - Việt không giới hạn";
+    if ($("dictModalSub")) {
+      $("dictModalSub").textContent = ko
+        ? "내장 2,000단어 + 실시간 무제한 단어·문장 검색 (0원)"
+        : "2.000 từ sẵn có + tra cứu không giới hạn miễn phí";
+    }
+    if ($("dictQueryInput")) {
+      $("dictQueryInput").placeholder = ko
+        ? "한국어 또는 베트남어 입력 (성조 없이도 OK: cam on, 약속...)"
+        : "Nhập tiếng Việt hoặc tiếng Hàn (vd: hạnh phúc, 약속...)";
+    }
+    if ($("btnDictSearch")) $("btnDictSearch").textContent = ko ? "검색" : "Tra";
+    if ($("dictDirAuto")) $("dictDirAuto").textContent = ko ? "✨ 자동감지" : "✨ Tự động";
+    if ($("dictDirKoVi")) $("dictDirKoVi").textContent = ko ? "🇰🇷→🇻🇳 한→베" : "🇰🇷→🇻🇳 Hàn→Việt";
+    if ($("dictDirViKo")) $("dictDirViKo").textContent = ko ? "🇻🇳→🇰🇷 베→한" : "🇻🇳→🇰🇷 Việt→Hàn";
+    if ($("dictEmptyHint")) {
+      $("dictEmptyHint").innerHTML = ko
+        ? "💡 궁금한 단어·문장을 입력하세요! (예: <b>약속</b>, <b>회의</b>, <b>cam on</b>, <b>hạnh phúc</b>)<br/>찾은 단어는 <b>➕ 내 단어장 저장</b>으로 복습장·퀴즈에 바로 추가할 수 있어요."
+        : "💡 Nhập từ hoặc câu bất kỳ! (vd: <b>hạnh phúc</b>, <b>약속</b>, <b>cảm ơn</b>)<br/>Bấm <b>➕ Lưu vào sổ từ</b> để ôn tập & làm trắc nghiệm ngay.";
+    }
+  }
+
+  function loadDictHistory() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(DICT_HISTORY_KEY) || "[]");
+      return Array.isArray(arr) ? arr.slice(0, 10) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function pushDictHistory(term) {
+    const clean = (term || "").trim();
+    if (!clean) return;
+    const prev = loadDictHistory().filter((x) => x.toLowerCase() !== clean.toLowerCase());
+    prev.unshift(clean);
+    try {
+      localStorage.setItem(DICT_HISTORY_KEY, JSON.stringify(prev.slice(0, 10)));
+    } catch (_) {}
+    renderDictHistory();
+  }
+
+  function renderDictHistory() {
+    const row = $("dictHistoryRow");
+    if (!row) return;
+    const hist = loadDictHistory();
+    if (!hist.length) {
+      row.classList.add("hidden");
+      row.innerHTML = "";
+      return;
+    }
+    row.classList.remove("hidden");
+    row.innerHTML = "";
+    hist.forEach((term) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "dict-hist-chip";
+      b.textContent = `🕘 ${term}`;
+      b.addEventListener("click", () => {
+        $("dictQueryInput").value = term;
+        runDictLookup(term);
+      });
+      row.appendChild(b);
+    });
+  }
+
+  function detectDictLangPair(query) {
+    if (dictDirMode === "ko_vi") return { sl: "ko", tl: "vi" };
+    if (dictDirMode === "vi_ko") return { sl: "vi", tl: "ko" };
+    const hasHangul = /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(query);
+    return hasHangul ? { sl: "ko", tl: "vi" } : { sl: "vi", tl: "ko" };
+  }
+
+  function searchLocalDictionary(query) {
+    const qRaw = (query || "").trim().toLowerCase();
+    const qFlat = stripViDiacritics(query);
+    if (!qRaw) return [];
+    const all = getAllItems();
+    const scored = [];
+    for (let i = 0; i < all.length; i++) {
+      const it = all[i];
+      const koL = (it.ko || "").toLowerCase();
+      const viL = (it.vi || "").toLowerCase();
+      const viFlat = stripViDiacritics(it.vi || "");
+      const pronL = (it.vi_pron_ko || "").toLowerCase();
+      let score = 0;
+      if (koL === qRaw || viL === qRaw || viFlat === qFlat) score = 100;
+      else if (koL.startsWith(qRaw) || viL.startsWith(qRaw) || viFlat.startsWith(qFlat)) score = 75;
+      else if (koL.includes(qRaw) || viL.includes(qRaw) || viFlat.includes(qFlat) || pronL.includes(qRaw)) score = 45;
+      if (score > 0) scored.push({ score, item: it });
+    }
+    scored.sort((a, b) => b.score - a.score);
+    return scored.slice(0, 12).map((x) => x.item);
+  }
+
+  function saveDictWordToVault(koText, viText, pronText, btnEl) {
+    const ko = (koText || "").trim();
+    const vi = (viText || "").trim();
+    if (!ko || !vi) return;
+    const exists = getAllItems().some(
+      (it) => (it.ko || "").trim().toLowerCase() === ko.toLowerCase() && (it.vi || "").trim().toLowerCase() === vi.toLowerCase()
+    );
+    if (exists) {
+      if (btnEl) {
+        btnEl.textContent = isKoUi() ? "✅ 이미 단어장에 있음" : "✅ Đã có trong sổ từ";
+        btnEl.disabled = true;
+      }
+      return;
+    }
+    const newItem = {
+      id: `custom_${Date.now().toString(36)}`,
+      level: state.level || "adult",
+      category_ko: "사전 저장",
+      category_vi: "Lưu từ điển",
+      emoji: "🔍",
+      ko,
+      ko_rom: isKoUi() ? "" : (pronText || ""),
+      ko_example: "",
+      vi,
+      vi_pron_ko: isKoUi() ? (pronText || "") : "",
+      vi_example: "",
+      tip_ko: "한·베 무제한 사전에서 저장한 단어예요.",
+      tip_vi: "Từ vựng lưu từ Từ điển Hàn-Việt.",
+      is_custom: true,
+    };
+    state.customItems.unshift(newItem);
+    writeJson(STORAGE_KEYS.CUSTOM, state.customItems);
+    refreshLevelItems();
+    renderAll();
+    if (btnEl) {
+      btnEl.textContent = isKoUi() ? "✅ 내 단어장 저장 완료!" : "✅ Đã lưu vào sổ từ!";
+      btnEl.disabled = true;
+    }
+  }
+
+  async function fetchOnlineDictionary(query, sl, tl) {
+    const qEnc = encodeURIComponent(query);
+    const gUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&dt=bd&dt=at&dt=rm&q=${qEnc}`;
+    const mmUrl = `https://api.mymemory.translated.net/get?q=${qEnc}&langpair=${sl}|${tl}`;
+
+    const withTimeout = (url, ms) => {
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const tid = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
+      return fetch(url, ctrl ? { signal: ctrl.signal } : {})
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null)
+        .finally(() => { if (tid) clearTimeout(tid); });
+    };
+
+    const [gData, mmData] = await Promise.all([withTimeout(gUrl, 7000), withTimeout(mmUrl, 7000)]);
+
+    let mainTrans = "";
+    let roman = "";
+    const alts = [];
+    const posGroups = [];
+
+    if (Array.isArray(gData)) {
+      if (Array.isArray(gData[0])) {
+        mainTrans = gData[0].map((seg) => (Array.isArray(seg) && seg[0] ? seg[0] : "")).join("").trim();
+        const lastSeg = gData[0][gData[0].length - 1];
+        if (Array.isArray(lastSeg)) {
+          roman = (lastSeg[2] || "").trim();
+        }
+      }
+      if (Array.isArray(gData[1])) {
+        gData[1].forEach((grp) => {
+          if (Array.isArray(grp) && grp[0] && Array.isArray(grp[1])) {
+            posGroups.push({ pos: grp[0], terms: grp[1].slice(0, 6) });
+          }
+        });
+      }
+      if (Array.isArray(gData[5]) && Array.isArray(gData[5][0]) && Array.isArray(gData[5][0][2])) {
+        gData[5][0][2].forEach((cand) => {
+          if (Array.isArray(cand) && cand[0] && cand[0].toLowerCase() !== mainTrans.toLowerCase()) {
+            if (!alts.includes(cand[0])) alts.push(cand[0]);
+          }
+        });
+      }
+    }
+
+    const phrases = [];
+    if (mmData && mmData.responseData) {
+      if (!mainTrans && mmData.responseData.translatedText) {
+        mainTrans = String(mmData.responseData.translatedText).trim();
+      }
+      const seen = new Set();
+      (mmData.matches || []).forEach((m) => {
+        const seg = String(m.segment || "").trim();
+        const tr = String(m.translation || "").trim();
+        if (!seg || !tr) return;
+        const key = `${seg.toLowerCase()}||${tr.toLowerCase()}`;
+        if (seen.has(key)) return;
+        if (seg.toLowerCase() === query.toLowerCase() && tr.toLowerCase() === mainTrans.toLowerCase()) return;
+        if (seg.length > 90 || tr.length > 90) return;
+        seen.add(key);
+        phrases.push({ src: seg, dst: tr });
+      });
+    }
+
+    if (!mainTrans) return null;
+    return { mainTrans, roman, alts: alts.slice(0, 5), posGroups, phrases: phrases.slice(0, 4) };
+  }
+
+  function renderLocalMatches(matches) {
+    const box = $("dictLocalBox");
+    if (!box) return;
+    if (!matches.length) {
+      box.classList.add("hidden");
+      box.innerHTML = "";
+      return;
+    }
+    const ko = isKoUi();
+    box.classList.remove("hidden");
+    box.innerHTML = `<div class="dict-section-title">${ko ? `📚 앱 내장 단어장 일치 (${matches.length}개 · 오프라인 즉시 재생)` : `📚 Khớp trong sổ từ (${matches.length} mục)`}</div>`;
+    matches.forEach((it) => {
+      const row = document.createElement("div");
+      row.className = "dict-match-item";
+      const primary = ko ? it.vi : it.ko;
+      const secondary = ko ? it.ko : it.vi;
+      const pron = ko ? (it.vi_pron_ko || "") : (it.ko_rom || "");
+      const lang = ko ? "vi" : "ko";
+      row.innerHTML = `
+        <div class="dict-match-texts">
+          <div class="dict-match-primary">${escapeHtmlDict(it.emoji || "📘")} ${escapeHtmlDict(primary)}</div>
+          <div class="dict-match-secondary">${escapeHtmlDict(secondary)}</div>
+          ${pron ? `<div class="dict-match-pron">[${escapeHtmlDict(pron)}]</div>` : ""}
+        </div>
+        <div class="dict-match-btns">
+          <button type="button" class="btn btn-soft btn-mini dict-play-loc" aria-label="발음 듣기">🔊</button>
+          <button type="button" class="btn btn-soft btn-mini dict-slow-loc" aria-label="천천히 듣기">🐢</button>
+        </div>
+      `;
+      row.querySelector(".dict-play-loc").addEventListener("click", () => playItemAudio(it, lang, false));
+      row.querySelector(".dict-slow-loc").addEventListener("click", () => playItemAudio(it, lang, true));
+      box.appendChild(row);
+    });
+  }
+
+  function renderOnlineResult(query, sl, tl, data) {
+    const box = $("dictOnlineBox");
+    if (!box) return;
+    const ko = isKoUi();
+    box.classList.remove("hidden");
+
+    if (!data) {
+      box.innerHTML = `<div class="dict-empty-hint">${ko ? "⚠️ 인터넷 연결이 약하거나 오프라인 상태입니다. 아래 내장 2,000단어 검색 결과만 표시됩니다." : "⚠️ Không có mạng — chỉ hiển thị kết quả từ sổ từ sẵn có."}</div>`;
+      return;
+    }
+
+    const koText = sl === "ko" ? query : data.mainTrans;
+    const viText = sl === "vi" ? query : data.mainTrans;
+    const dirTag = sl === "ko" ? "🇰🇷 한국어 → 🇻🇳 베트남어" : "🇻🇳 베트남어 → 🇰🇷 한국어";
+    const naverUrl = `https://dict.naver.com/vikodict/#/search?query=${encodeURIComponent(query)}`;
+
+    let altsHtml = "";
+    if (data.alts && data.alts.length) {
+      altsHtml = `<div class="dict-alts-row">${data.alts.map((a) => `<span class="dict-alt-pill" data-alt="${escapeHtmlDict(a)}">${escapeHtmlDict(a)}</span>`).join("")}</div>`;
+    }
+    let posHtml = "";
+    if (data.posGroups && data.posGroups.length) {
+      posHtml = data.posGroups
+        .map((g) => `<div class="dict-rom-text"><b>[${escapeHtmlDict(g.pos)}]</b> ${g.terms.map(escapeHtmlDict).join(", ")}</div>`)
+        .join("");
+    }
+
+    let phrasesHtml = "";
+    if (data.phrases && data.phrases.length) {
+      phrasesHtml = `
+        <div style="margin-top:6px;">
+          <div class="dict-section-title">${ko ? "💬 관련 표현 · 예문" : "💬 Cụm từ & ví dụ liên quan"}</div>
+          ${data.phrases
+            .map(
+              (p, idx) => `
+            <div class="dict-match-item">
+              <div class="dict-match-texts">
+                <div class="dict-match-primary">${escapeHtmlDict(p.dst)}</div>
+                <div class="dict-match-secondary">${escapeHtmlDict(p.src)}</div>
+              </div>
+              <div class="dict-match-btns">
+                <button type="button" class="btn btn-soft btn-mini dict-phrase-play" data-pidx="${idx}">🔊</button>
+              </div>
+            </div>`
+            )
+            .join("")}
+        </div>`;
+    }
+
+    box.innerHTML = `
+      <div class="dict-card">
+        <span class="dict-card-badge">🌐 ${dirTag} · ${ko ? "실시간 무제한 사전" : "Từ điển trực tuyến"}</span>
+        <div class="dict-main-pair">
+          <div class="dict-src-text">${escapeHtmlDict(query)}</div>
+          <div class="dict-dst-text">${escapeHtmlDict(data.mainTrans)}</div>
+          ${data.roman ? `<div class="dict-rom-text">[${escapeHtmlDict(data.roman)}]</div>` : ""}
+        </div>
+        ${altsHtml}
+        ${posHtml}
+        <div class="dict-actions">
+          <button type="button" class="btn btn-primary" id="btnDictPlayTarget">🔊 ${tl === "vi" ? (ko ? "베트남어 듣기" : "Nghe tiếng Việt") : (ko ? "한국어 듣기" : "Nghe tiếng Hàn")}</button>
+          <button type="button" class="btn btn-soft" id="btnDictPlaySlow">🐢 ${ko ? "천천히" : "Chậm"}</button>
+          <button type="button" class="btn btn-success" id="btnDictSaveWord">➕ ${ko ? "내 단어장 저장" : "Lưu vào sổ từ"}</button>
+          <a class="dict-naver-link" href="${naverUrl}" target="_blank" rel="noopener noreferrer">📖 ${ko ? "네이버 사전" : "Naver Dict"}</a>
+        </div>
+        ${phrasesHtml}
+      </div>
+    `;
+
+    $("btnDictPlayTarget").addEventListener("click", () => {
+      speakViaBrowserTTS(data.mainTrans, tl, false);
+    });
+    $("btnDictPlaySlow").addEventListener("click", () => {
+      speakViaBrowserTTS(data.mainTrans, tl, true);
+    });
+    $("btnDictSaveWord").addEventListener("click", (e) => {
+      saveDictWordToVault(koText, viText, data.roman || "", e.currentTarget);
+    });
+    box.querySelectorAll(".dict-alt-pill").forEach((pill) => {
+      pill.addEventListener("click", () => {
+        speakViaBrowserTTS(pill.getAttribute("data-alt") || "", tl, false);
+      });
+    });
+    box.querySelectorAll(".dict-phrase-play").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = data.phrases[Number(btn.getAttribute("data-pidx"))];
+        if (p) speakViaBrowserTTS(p.dst, tl, false);
+      });
+    });
+  }
+
+  async function runDictLookup(rawQuery) {
+    const query = (rawQuery || "").trim();
+    const emptyHint = $("dictEmptyHint");
+    const onlineBox = $("dictOnlineBox");
+    const localBox = $("dictLocalBox");
+    if (!query) {
+      if (emptyHint) emptyHint.classList.remove("hidden");
+      if (onlineBox) { onlineBox.classList.add("hidden"); onlineBox.innerHTML = ""; }
+      if (localBox) { localBox.classList.add("hidden"); localBox.innerHTML = ""; }
+      return;
+    }
+
+    const seq = ++dictSearchSeq;
+    if (emptyHint) emptyHint.classList.add("hidden");
+    pushDictHistory(query);
+
+    // 1. Instant 0.01s local 2,000-word + custom wordbook lookup (works offline!)
+    const localMatches = searchLocalDictionary(query);
+    renderLocalMatches(localMatches);
+
+    // 2. Unlimited real-time online lookup (0 KRW, 0 MB, user's own data/Wi-Fi)
+    const { sl, tl } = detectDictLangPair(query);
+    if (onlineBox) {
+      onlineBox.classList.remove("hidden");
+      onlineBox.innerHTML = `<div class="dict-loading">🔍 ${isKoUi() ? "실시간 한·베 사전 검색 중..." : "Đang tra từ điển..."}</div>`;
+    }
+    const online = await fetchOnlineDictionary(query, sl, tl);
+    if (seq !== dictSearchSeq) return;
+    renderOnlineResult(query, sl, tl, online);
+  }
+
+  function openDictModal(prefill = "") {
+    const bd = $("dictBackdrop");
+    if (!bd) return;
+    applyDictLabels();
+    renderDictHistory();
+    bd.classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+    const inp = $("dictQueryInput");
+    if (inp) {
+      if (prefill) {
+        inp.value = prefill;
+        runDictLookup(prefill);
+      }
+      setTimeout(() => inp.focus(), 60);
+    }
+  }
+
+  function closeDictModal() {
+    const bd = $("dictBackdrop");
+    if (!bd) return;
+    bd.classList.add("hidden");
+    document.body.style.overflow = "";
+  }
+
+  function bindDictEvents() {
+    if ($("btnOpenDictMobile")) $("btnOpenDictMobile").addEventListener("click", () => openDictModal());
+    if ($("btnOpenDictDesktop")) $("btnOpenDictDesktop").addEventListener("click", () => openDictModal());
+    if ($("btnCloseDict")) $("btnCloseDict").addEventListener("click", closeDictModal);
+    if ($("dictBackdrop")) {
+      $("dictBackdrop").addEventListener("click", (e) => {
+        if (e.target === $("dictBackdrop")) closeDictModal();
+      });
+    }
+    if ($("dictSearchForm")) {
+      $("dictSearchForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        runDictLookup($("dictQueryInput").value);
+      });
+    }
+    if ($("dictQueryInput")) {
+      // Instant local preview while typing!
+      $("dictQueryInput").addEventListener("input", () => {
+        const q = $("dictQueryInput").value.trim();
+        if (!q) {
+          if ($("dictEmptyHint")) $("dictEmptyHint").classList.remove("hidden");
+          if ($("dictLocalBox")) $("dictLocalBox").classList.add("hidden");
+          return;
+        }
+        const m = searchLocalDictionary(q);
+        if (m.length) {
+          if ($("dictEmptyHint")) $("dictEmptyHint").classList.add("hidden");
+          renderLocalMatches(m);
+        }
+      });
+    }
+    document.querySelectorAll(".dict-dir-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        dictDirMode = btn.getAttribute("data-ddir") || "auto";
+        document.querySelectorAll(".dict-dir-btn").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-ddir") === dictDirMode);
+        });
+        const q = $("dictQueryInput") ? $("dictQueryInput").value.trim() : "";
+        if (q) runDictLookup(q);
+      });
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && $("dictBackdrop") && !$("dictBackdrop").classList.contains("hidden")) {
+        closeDictModal();
+      }
+    });
+  }
+
   function init() {
     loadLocalStorage();
     applyStaticLabels();
     bindEvents();
+    bindDictEvents();
     refreshLevelItems();
     renderAll();
   }

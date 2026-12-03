@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=8.6" />
+  <link rel="stylesheet" href="./styles.css?v=8.8" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -24,6 +24,7 @@
       </div>
       <div class="mobile-appbar-right">
         <button id="btnStopAudioTop" class="mobile-stop-audio hidden" type="button" aria-label="소리 멈춤">⏹ 멈춤</button>
+        <button id="btnOpenDictMobile" class="mobile-dict-chip" type="button" aria-label="사전 열기">🔍 사전</button>
         <span id="mobileStatMini" class="mobile-stat-mini">0/2000</span>
         <button id="btnQuickDir" class="mobile-dir-chip" type="button">🇰🇷→🇻🇳</button>
       </div>
@@ -76,6 +77,7 @@
             <button type="button" class="speed-btn" data-rate="1.2">1.2x</button>
           </div>
         </div>
+        <button id="btnOpenDictDesktop" class="dict-open-pill" type="button">🔍 한·베 무제한 사전</button>
       </section>
 
       <nav class="level-bar" id="levelBar" aria-label="Level Selector"></nav>
@@ -582,15 +584,56 @@
 
     <!-- 하단 안내 -->
     <footer class="footer-bar">
-      <span id="footerFree">💰 100% 무료 순수 웹앱 v8.2 (2,000개+ 자동 연동 단어장 · 4종 퀴즈 · 느린 하노이 & 서울)</span>
+      <span id="footerFree">💰 100% 무료 순수 웹앱 v8.8 (2,000개+ 단어장 · 무제한 한베 사전 · 4종 퀴즈 · 느린 하노이 & 서울)</span>
       <span id="footerIosTip" class="lan-badge">📱 아이폰: Safari 공유 → '홈 화면에 추가'로 앱처럼 사용!</span>
     </footer>
+  </div>
+
+  <!-- 🔍 한·베 무제한 실시간 사전 모달 (앱 용량 0MB · 내장 2,000단어 + 실시간 무제한 검색 + 발음 + 단어장 저장) -->
+  <div id="dictBackdrop" class="dict-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dictModalTitle">
+    <div class="dict-modal">
+      <div class="dict-head">
+        <div class="dict-head-title">
+          <strong id="dictModalTitle">🔍 한·베 무제한 사전</strong>
+          <span id="dictModalSub" class="dict-sub">내장 2,000단어 + 실시간 무제한 단어·문장 검색</span>
+        </div>
+        <button id="btnCloseDict" class="dict-close-btn" type="button" aria-label="사전 닫기">✕</button>
+      </div>
+
+      <form id="dictSearchForm" class="dict-search-bar">
+        <input
+          id="dictQueryInput"
+          class="dict-input"
+          type="search"
+          autocomplete="off"
+          placeholder="한국어 또는 베트남어 입력 (성조 없이도 OK: cam on, 약속...)"
+        />
+        <button id="btnDictSearch" class="btn btn-primary dict-search-btn" type="submit">검색</button>
+      </form>
+
+      <div class="dict-dir-row">
+        <button type="button" class="dict-dir-btn active" data-ddir="auto" id="dictDirAuto">✨ 자동감지</button>
+        <button type="button" class="dict-dir-btn" data-ddir="ko_vi" id="dictDirKoVi">🇰🇷→🇻🇳 한→베</button>
+        <button type="button" class="dict-dir-btn" data-ddir="vi_ko" id="dictDirViKo">🇻🇳→🇰🇷 베→한</button>
+      </div>
+
+      <div id="dictHistoryRow" class="dict-history-row hidden"></div>
+
+      <div id="dictBody" class="dict-body">
+        <div id="dictEmptyHint" class="dict-empty-hint">
+          💡 궁금한 단어·문장을 입력하세요! (예: <b>약속</b>, <b>회의</b>, <b>cam on</b>, <b>hạnh phúc</b>)<br/>
+          찾은 단어는 <b>➕ 내 단어장 저장</b>으로 복습장·퀴즈에 바로 추가할 수 있어요.
+        </div>
+        <div id="dictOnlineBox" class="dict-online-box hidden"></div>
+        <div id="dictLocalBox" class="dict-local-box hidden"></div>
+      </div>
+    </div>
   </div>
 
   <audio id="audioPlayer" playsinline preload="auto" referrerpolicy="no-referrer"></audio>
   <audio id="myVoicePlayer" playsinline preload="auto"></audio>
   <script src="./data.js?v=8.0"></script>
   <script src="./visuals.js?v=8.1"></script>
-  <script src="./app.js?v=8.7"></script>
+  <script src="./app.js?v=8.8"></script>
 </body>
 </html>
