@@ -3586,3 +3586,270 @@ button,
   font-size: 0.9rem;
   font-weight: 700;
 }
+
+/* ==================== v9.5 Daily Streak & Goal Strip ==================== */
+.daily-goal-strip {
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border: 1px solid #fde68a;
+  border-radius: 14px;
+  padding: 9px 13px 10px;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.1);
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.daily-goal-strip.goal-done {
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border-color: #6ee7b7;
+  box-shadow: 0 3px 12px rgba(16, 185, 129, 0.16);
+}
+
+.dgs-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.dgs-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.dgs-streak-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(234, 88, 12, 0.24);
+}
+
+.daily-goal-strip.goal-done .dgs-streak-pill {
+  background: linear-gradient(135deg, #10b981, #059669);
+  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+}
+
+.dgs-today-text {
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: #78350f;
+}
+
+.daily-goal-strip.goal-done .dgs-today-text {
+  color: #065f46;
+}
+
+.dgs-goal-btn {
+  border: 1px solid rgba(180, 83, 9, 0.25);
+  background: rgba(255, 255, 255, 0.82);
+  color: #92400e;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.dgs-goal-btn:hover {
+  background: #ffffff;
+}
+
+.dgs-goal-btn:active {
+  transform: scale(0.96);
+}
+
+.daily-goal-strip.goal-done .dgs-goal-btn {
+  border-color: rgba(5, 150, 105, 0.28);
+  color: #047857;
+}
+
+.dgs-bar-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(180, 83, 9, 0.14);
+  overflow: hidden;
+}
+
+.daily-goal-strip.goal-done .dgs-bar-track {
+  background: rgba(5, 150, 105, 0.16);
+}
+
+.dgs-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b, #f97316);
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.daily-goal-strip.goal-done .dgs-bar-fill {
+  background: linear-gradient(90deg, #10b981, #059669);
+}
+
+/* ==================== v9.5 Hands-Free Commute Auto-Listen Bar ==================== */
+.commute-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  margin-bottom: 10px;
+  padding: 7px 9px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f0f9ff 0%, #eef2ff 100%);
+  border: 1px solid #c7d2fe;
+}
+
+.commute-scope {
+  padding: 7px 8px;
+  border-radius: 9px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 0.8rem;
+  font-weight: 800;
+  max-width: 118px;
+  cursor: pointer;
+}
+
+.commute-btn {
+  flex: 1;
+  padding: 8px 10px !important;
+  font-size: 0.86rem !important;
+  font-weight: 800;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #4f46e5, #2563eb);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(79, 70, 229, 0.24);
+  white-space: nowrap;
+}
+
+.commute-btn:hover {
+  filter: brightness(1.05);
+}
+
+.commute-stop-btn {
+  flex: 1;
+  padding: 8px 10px !important;
+  font-size: 0.86rem !important;
+  font-weight: 900;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(220, 38, 38, 0.28);
+  white-space: nowrap;
+  animation: commutePulse 1.4s ease-in-out infinite;
+}
+
+@keyframes commutePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.35); }
+  50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+}
+
+.commute-status {
+  margin-top: -4px;
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  color: #3730a3;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* ==================== v9.5 1-Click JSON Backup & Restore ==================== */
+.backup-bar {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.backup-bar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+  flex-wrap: wrap;
+}
+
+.backup-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.backup-meta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.backup-btn {
+  flex: 1;
+  min-width: 126px;
+  font-size: 0.79rem !important;
+  font-weight: 800;
+  padding: 7px 10px !important;
+  background: #ffffff;
+}
+
+.backup-feedback {
+  margin-top: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #059669;
+  min-height: 0;
+}
+
+.backup-feedback.is-error {
+  color: #dc2626;
+}
+
+@media (max-width: 760px) {
+  .daily-goal-strip {
+    padding: 8px 11px 9px;
+    margin-bottom: 8px;
+  }
+  .dgs-today-text {
+    font-size: 0.79rem;
+  }
+  .commute-bar {
+    padding: 6px 7px;
+    gap: 6px;
+  }
+  .commute-scope {
+    max-width: 104px;
+    font-size: 0.76rem;
+    padding: 6px 6px;
+  }
+  .commute-btn,
+  .commute-stop-btn {
+    font-size: 0.82rem !important;
+    padding: 8px 8px !important;
+  }
+}

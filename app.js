@@ -6,6 +6,7 @@
     CUSTOM: "kr_vn_free_custom_v1",
     PREFS: "kr_vn_free_prefs_v1",
     STARS: "kr_vn_free_stars_v1",
+    STREAK: "kr_vn_free_streak_v1",
   };
 
   const SRS_DAYS = { 0: 0, 1: 1, 2: 3, 3: 7, 4: 14, 5: 30 };
@@ -18,7 +19,7 @@
       labelMastered: "완전 익힘",
       labelDue: "복습 필요",
       labelAudioSpeed: "🔊 속도",
-      badgeFree: "💰 0원 · v8.6 느린 하노이 · 2,000개+",
+      badgeFree: "💰 0원 · v9.5 느린 하노이 · 2,000개+",
       tabLearn: "📖 배우기",
       tabBasics: "🔤 기초",
       tabDialogue: "🎭 역할극",
@@ -200,7 +201,7 @@
       labelMastered: "Đã thuộc",
       labelDue: "Cần ôn tập",
       labelAudioSpeed: "🔊 Tốc độ",
-      badgeFree: "💰 0đ · v8.6 Giọng Hà Nội Chậm · 2.000+ câu",
+      badgeFree: "💰 0đ · v9.5 Giọng Hà Nội Chậm · 2.000+ câu",
       tabLearn: "📖 Học",
       tabBasics: "🔤 Cơ bản",
       tabDialogue: "🎭 Nhập vai",
@@ -420,6 +421,18 @@
       hideTarget: false,
       index: 0,
       playing: false,
+    },
+    commute: {
+      playing: false,
+      scope: "level",
+      wakeLock: null,
+    },
+    streak: {
+      dailyGoal: 10,
+      streakDays: 0,
+      lastDate: "",
+      todayDate: "",
+      todayCount: 0,
     },
     allLevelItems: [],
     items: [],
@@ -668,6 +681,8 @@
   function setAudioStopUi(playing) {
     const btn = $("btnStopAudioTop");
     if (btn) btn.classList.toggle("hidden", !playing);
+    const stat = $("mobileStatMini");
+    if (stat) stat.classList.toggle("hidden", Boolean(playing));
   }
 
   function clearAudioHandlers() {
@@ -873,6 +888,8 @@
     state.sequenceAbort = true;
     state.rp.running = false;
     state.wb.playing = false;
+    state.commute.playing = false;
+    releaseCommuteWakeLock();
     stopAllAudio();
     if (typeof stopSpeechPractice === "function") stopSpeechPractice(true);
     if (typeof stopVoiceRecorder === "function") stopVoiceRecorder(true);
@@ -881,6 +898,9 @@
     if ($("btnDlgPlayAll")) $("btnDlgPlayAll").classList.remove("hidden");
     if ($("btnWbStopLoop")) $("btnWbStopLoop").classList.add("hidden");
     if ($("btnWbPlayLoop")) $("btnWbPlayLoop").classList.remove("hidden");
+    if ($("btnCommuteStop")) $("btnCommuteStop").classList.add("hidden");
+    if ($("btnCommuteStart")) $("btnCommuteStart").classList.remove("hidden");
+    if ($("commuteStatus")) $("commuteStatus").classList.add("hidden");
     document.querySelectorAll(".chat-bubble.speaking").forEach((el) => el.classList.remove("speaking"));
     document.querySelectorAll(".tone-card.playing").forEach((el) => el.classList.remove("playing"));
   }
@@ -1000,10 +1020,15 @@
       state.sequenceAbort = true;
       state.rp.running = false;
       state.wb.playing = false;
+      state.commute.playing = false;
+      releaseCommuteWakeLock();
       if ($("btnDlgStop")) $("btnDlgStop").classList.add("hidden");
       if ($("btnDlgPlayAll")) $("btnDlgPlayAll").classList.remove("hidden");
       if ($("btnWbStopLoop")) $("btnWbStopLoop").classList.add("hidden");
       if ($("btnWbPlayLoop")) $("btnWbPlayLoop").classList.remove("hidden");
+      if ($("btnCommuteStop")) $("btnCommuteStop").classList.add("hidden");
+      if ($("btnCommuteStart")) $("btnCommuteStart").classList.remove("hidden");
+      if ($("commuteStatus")) $("commuteStatus").classList.add("hidden");
     }
     const text = lang === "vi" ? item.vi : item.ko;
     if (!item.is_custom) {
@@ -1060,6 +1085,7 @@
     };
 
     writeJson(STORAGE_KEYS.PROGRESS, state.progressMap);
+    recordDailyActivity(1);
     if (showFeedback) {
       $("learnFeedback").textContent = known ? t("msgKnown") : t("msgReview");
     }
@@ -1147,6 +1173,7 @@
     $("dirKoToVi").classList.toggle("active", state.direction === "ko_to_vi");
     $("dirViToKo").classList.toggle("active", state.direction === "vi_to_ko");
     applyDictLabels();
+    applyV95Labels();
   }
 
   function renderLevels(stats) {
@@ -1655,6 +1682,7 @@
     if (score !== null) state.rp.scores.push(score);
     const badge = score !== null ? `${score}%` : "✅";
     appendRoleplayBubble(line, true, badge);
+    recordDailyActivity(1);
     $("rpTurnBox").classList.add("hidden");
     state.rp.stepIndex += 1;
     // Call synchronously inside user tap so iPhone Safari allows partner MP3 playback!
@@ -2201,6 +2229,7 @@
     renderDialogues();
     renderDueList(stats);
     renderWordbook(stats);
+    renderDailyGoalStrip();
   }
 
   function selectLevel(levelId) {
@@ -3172,7 +3201,7 @@
     if ($("btnOpenMenu")) $("btnOpenMenu").addEventListener("click", openDashDrawer);
     if ($("btnStopAudioTop")) $("btnStopAudioTop").addEventListener("click", stopSequence);
     document.addEventListener("visibilitychange", () => {
-      if (document.hidden) stopSequence();
+      if (document.hidden && !state.commute.playing) stopSequence();
     });
     window.addEventListener("pagehide", stopSequence);
     if ($("btnQuickLevel")) $("btnQuickLevel").addEventListener("click", openDashDrawer);
@@ -3745,6 +3774,7 @@
     addItemToReviewQueue(targetId);
     state.starsMap[targetId] = true;
     writeJson(STORAGE_KEYS.STARS, state.starsMap);
+    recordDailyActivity(1);
 
     refreshLevelItems();
     renderAll();
@@ -4072,11 +4102,472 @@
     });
   }
 
+  /* ==================== v9.5 Daily Streak + Commute Auto-Listen + 1-Click Backup ==================== */
+  function getLocalDateKey(dateObj = new Date()) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+    const d = String(dateObj.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function getYesterdayDateKey() {
+    const d = new Date();
+    d.setDate(d.getDate() - 1);
+    return getLocalDateKey(d);
+  }
+
+  function saveStreakState() {
+    writeJson(STORAGE_KEYS.STREAK, {
+      dailyGoal: state.streak.dailyGoal,
+      streakDays: state.streak.streakDays,
+      lastDate: state.streak.lastDate,
+      todayDate: state.streak.todayDate,
+      todayCount: state.streak.todayCount,
+    });
+  }
+
+  function loadStreakState() {
+    const today = getLocalDateKey();
+    const yesterday = getYesterdayDateKey();
+    const saved = readJson(STORAGE_KEYS.STREAK, null) || {};
+    const validGoals = [5, 10, 20];
+    const goal = validGoals.includes(Number(saved.dailyGoal)) ? Number(saved.dailyGoal) : 10;
+    let streakDays = Number(saved.streakDays) || 0;
+    const lastDate = typeof saved.lastDate === "string" ? saved.lastDate : "";
+    let todayCount = saved.todayDate === today ? (Number(saved.todayCount) || 0) : 0;
+
+    if (lastDate && lastDate !== today && lastDate !== yesterday) {
+      streakDays = 0;
+    }
+
+    state.streak = {
+      dailyGoal: goal,
+      streakDays,
+      lastDate,
+      todayDate: today,
+      todayCount,
+    };
+    saveStreakState();
+  }
+
+  function recordDailyActivity(delta = 1) {
+    const today = getLocalDateKey();
+    const yesterday = getYesterdayDateKey();
+    if (state.streak.todayDate !== today) {
+      state.streak.todayDate = today;
+      state.streak.todayCount = 0;
+    }
+    state.streak.todayCount += Math.max(1, Number(delta) || 1);
+
+    if (state.streak.lastDate !== today) {
+      if (state.streak.lastDate === yesterday) {
+        state.streak.streakDays = (state.streak.streakDays || 0) + 1;
+      } else {
+        state.streak.streakDays = 1;
+      }
+      state.streak.lastDate = today;
+    }
+    saveStreakState();
+    renderDailyGoalStrip();
+  }
+
+  function cycleDailyGoal() {
+    const order = [5, 10, 20];
+    const idx = order.indexOf(state.streak.dailyGoal);
+    state.streak.dailyGoal = order[(idx + 1) % order.length];
+    saveStreakState();
+    renderDailyGoalStrip();
+  }
+
+  function renderDailyGoalStrip() {
+    const strip = $("dailyGoalStrip");
+    if (!strip) return;
+    const ko = isKoUi();
+    const { dailyGoal, streakDays, todayCount } = state.streak;
+    const pct = Math.min(100, Math.round((todayCount / Math.max(1, dailyGoal)) * 100));
+    const achieved = todayCount >= dailyGoal;
+
+    strip.classList.toggle("goal-done", achieved);
+    if ($("dgsStreakPill")) {
+      $("dgsStreakPill").textContent = ko
+        ? `🔥 ${streakDays}일 연속`
+        : `🔥 ${streakDays} ngày liên tiếp`;
+    }
+    if ($("dgsTodayText")) {
+      if (achieved) {
+        $("dgsTodayText").innerHTML = ko
+          ? `🎉 오늘 목표 달성! (<strong>${todayCount}</strong> / ${dailyGoal})`
+          : `🎉 Đạt mục tiêu hôm nay! (<strong>${todayCount}</strong> / ${dailyGoal})`;
+      } else {
+        $("dgsTodayText").innerHTML = ko
+          ? `오늘 학습 <strong>${todayCount}</strong> / ${dailyGoal}`
+          : `Hôm nay <strong>${todayCount}</strong> / ${dailyGoal}`;
+      }
+    }
+    if ($("btnCycleDailyGoal")) {
+      $("btnCycleDailyGoal").textContent = ko
+        ? `🎯 목표 ${dailyGoal} ▾`
+        : `🎯 Mục tiêu ${dailyGoal} ▾`;
+    }
+    if ($("dgsBarFill")) {
+      $("dgsBarFill").style.width = `${pct}%`;
+    }
+  }
+
+  async function requestCommuteWakeLock() {
+    try {
+      if (navigator.wakeLock && typeof navigator.wakeLock.request === "function") {
+        if (state.commute.wakeLock) return;
+        state.commute.wakeLock = await navigator.wakeLock.request("screen");
+        state.commute.wakeLock.addEventListener("release", () => {
+          state.commute.wakeLock = null;
+        });
+      }
+    } catch (_e) {
+      // Safe fallback if browser restricts wakeLock
+    }
+  }
+
+  function releaseCommuteWakeLock() {
+    if (state.commute && state.commute.wakeLock) {
+      try {
+        state.commute.wakeLock.release();
+      } catch (_e) { /* ignore */ }
+      state.commute.wakeLock = null;
+    }
+  }
+
+  function setCommuteStatusText(msg) {
+    const el = $("commuteStatus");
+    if (!el) return;
+    if (!msg) {
+      el.classList.add("hidden");
+      el.textContent = "";
+      return;
+    }
+    el.textContent = msg;
+    el.classList.remove("hidden");
+  }
+
+  function renderCommuteCardPreview(item, posIdx, totalLen) {
+    const inLevelIdx = state.items.findIndex((it) => it.id === item.id);
+    if (inLevelIdx >= 0) {
+      state.currentIndex = inLevelIdx;
+      renderCurrentCard();
+      return;
+    }
+    // Cross-level item (e.g. from 복습장 or 즐겨찾기): preview directly on Learn card
+    const f = getFields(item);
+    const V = window.KR_VN_VISUALS;
+    const counterStr = `${posIdx + 1} / ${totalLen}`;
+    if ($("learnCategory")) $("learnCategory").textContent = f.category;
+    if ($("learnCounter")) $("learnCounter").textContent = counterStr;
+    updateLearnStarBtn(item.id);
+    if (V && $("learnVisual")) {
+      V.renderVisualBanner($("learnVisual"), {
+        item,
+        emoji: item.emoji || "🎧",
+        badgeLeft: f.category,
+        badgeRight: counterStr,
+        subtitle: t("tapToListen"),
+        onClick: () => playItemAudio(item, getTargetLang(), false),
+      });
+    }
+    if ($("learnSource")) $("learnSource").textContent = f.source;
+    if ($("learnTarget")) $("learnTarget").textContent = f.target;
+    if ($("learnPron")) {
+      $("learnPron").textContent = f.pron ? `${t("pronPrefix")}${f.pron}` : "";
+      $("learnPron").classList.toggle("hidden", !f.pron);
+    }
+    if ($("exampleBox")) $("exampleBox").classList.toggle("hidden", !f.exampleTarget);
+    if ($("learnExampleTarget")) $("learnExampleTarget").textContent = f.exampleTarget || "";
+    if ($("learnExampleSource")) $("learnExampleSource").textContent = f.exampleSource || "";
+    if ($("learnTipBox")) $("learnTipBox").classList.toggle("hidden", !f.tip);
+    if ($("learnTip")) $("learnTip").textContent = f.tip || "";
+  }
+
+  function getCommutePlaylist() {
+    const scope = ($("commuteScopeSelect") && $("commuteScopeSelect").value) || state.commute.scope || "level";
+    state.commute.scope = scope;
+    const ko = isKoUi();
+
+    if (scope === "due") {
+      const due = computeStats().dueItems;
+      if (due.length) return { list: due, startIdx: 0, note: "" };
+      return {
+        list: state.items.slice(),
+        startIdx: state.currentIndex || 0,
+        note: ko ? "복습장이 비어 있어 현재 단계로 재생해요" : "Ôn tập trống, phát theo cấp độ hiện tại",
+      };
+    }
+    if (scope === "star") {
+      const starred = getAllItems().filter((it) => Boolean(state.starsMap[it.id]));
+      if (starred.length) return { list: starred, startIdx: 0, note: "" };
+      return {
+        list: state.items.slice(),
+        startIdx: state.currentIndex || 0,
+        note: ko ? "즐겨찾기가 비어 있어 현재 단계로 재생해요" : "Chưa có từ yêu thích, phát theo cấp độ hiện tại",
+      };
+    }
+    return {
+      list: state.items.slice(),
+      startIdx: state.currentIndex || 0,
+      note: "",
+    };
+  }
+
+  function waitAbortable(ms, mySeq) {
+    return new Promise((resolve) => {
+      const tid = setTimeout(() => resolve(mySeq === activeSeqToken && !state.sequenceAbort), ms);
+      if (mySeq !== activeSeqToken || state.sequenceAbort) {
+        clearTimeout(tid);
+        resolve(false);
+      }
+    });
+  }
+
+  async function startCommuteLoop() {
+    const { list, startIdx, note } = getCommutePlaylist();
+    if (!list.length) return;
+
+    stopSequence();
+    state.sequenceAbort = false;
+    state.commute.playing = true;
+    const mySeq = ++activeSeqToken;
+
+    if ($("btnCommuteStart")) $("btnCommuteStart").classList.add("hidden");
+    if ($("btnCommuteStop")) $("btnCommuteStop").classList.remove("hidden");
+    setAudioStopUi(true);
+    requestCommuteWakeLock();
+
+    const ko = isKoUi();
+    const srcLang = state.direction === "ko_to_vi" ? "ko" : "vi";
+    const tgtLang = getTargetLang();
+    let idx = startIdx % list.length;
+
+    while (mySeq === activeSeqToken && !state.sequenceAbort && state.commute.playing) {
+      const item = list[idx];
+      if (!item) break;
+      renderCommuteCardPreview(item, idx, list.length);
+
+      const prefix = note ? `${note} · ` : "";
+      setCommuteStatusText(
+        ko
+          ? `🎧 ${prefix}[${idx + 1}/${list.length}] ① 뜻 듣기 (한→베→천천히)`
+          : `🎧 ${prefix}[${idx + 1}/${list.length}] ① Nghe nghĩa (Việt→Hàn→Chậm)`
+      );
+      await playItemAudio(item, srcLang, false, true);
+      if (!(await waitAbortable(450, mySeq))) break;
+
+      setCommuteStatusText(
+        ko
+          ? `🎧 [${idx + 1}/${list.length}] ② 원어민 발음 듣기`
+          : `🎧 [${idx + 1}/${list.length}] ② Nghe phát âm bản xứ`
+      );
+      await playItemAudio(item, tgtLang, false, true);
+      if (!(await waitAbortable(450, mySeq))) break;
+
+      setCommuteStatusText(
+        ko
+          ? `🐢 [${idx + 1}/${list.length}] ③ 천천히 따라 듣기`
+          : `🐢 [${idx + 1}/${list.length}] ③ Nghe chậm để nhại theo`
+      );
+      await playItemAudio(item, tgtLang, true, true);
+      if (mySeq !== activeSeqToken || state.sequenceAbort) break;
+
+      recordDailyActivity(1);
+      if (!(await waitAbortable(750, mySeq))) break;
+      idx = (idx + 1) % list.length;
+    }
+
+    if (mySeq === activeSeqToken) {
+      state.commute.playing = false;
+      releaseCommuteWakeLock();
+      setAudioStopUi(false);
+      if ($("btnCommuteStop")) $("btnCommuteStop").classList.add("hidden");
+      if ($("btnCommuteStart")) $("btnCommuteStart").classList.remove("hidden");
+      setCommuteStatusText("");
+    }
+  }
+
+  function setBackupFeedback(msg, isErr = false) {
+    const el = $("backupFeedback");
+    if (!el) return;
+    el.textContent = msg || "";
+    el.classList.toggle("is-error", Boolean(isErr));
+  }
+
+  function buildBackupPayload() {
+    return {
+      app: "kr-vn-tutor",
+      version: "9.5",
+      exported_at: new Date().toISOString(),
+      data: {
+        progress: readJson(STORAGE_KEYS.PROGRESS, {}),
+        custom: readJson(STORAGE_KEYS.CUSTOM, []),
+        stars: readJson(STORAGE_KEYS.STARS, {}),
+        prefs: readJson(STORAGE_KEYS.PREFS, {}),
+        streak: readJson(STORAGE_KEYS.STREAK, state.streak),
+        dict_history: readJson(DICT_HISTORY_KEY, []),
+      },
+    };
+  }
+
+  function exportBackupJson() {
+    try {
+      const payload = buildBackupPayload();
+      const jsonStr = JSON.stringify(payload, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const dateStamp = getLocalDateKey().replace(/-/g, "");
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `kr_vn_tutor_backup_${dateStamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+      const pCnt = Object.keys(payload.data.progress || {}).length;
+      const cCnt = (payload.data.custom || []).length;
+      const sCnt = Object.values(payload.data.stars || {}).filter(Boolean).length;
+      setBackupFeedback(
+        isKoUi()
+          ? `✅ 백업 저장 완료! (학습 ${pCnt}개 · 내 단어 ${cCnt}개 · 즐겨찾기 ${sCnt}개)`
+          : `✅ Đã lưu file sao lưu! (${pCnt} mục học · ${cCnt} từ riêng · ${sCnt} yêu thích)`,
+        false
+      );
+    } catch (_e) {
+      setBackupFeedback(
+        isKoUi() ? "⚠️ 백업 파일 생성 중 오류가 발생했어요." : "⚠️ Lỗi khi tạo file sao lưu.",
+        true
+      );
+    }
+  }
+
+  function importBackupJsonText(rawText) {
+    try {
+      const parsed = JSON.parse(rawText);
+      const d = parsed && parsed.data && typeof parsed.data === "object" ? parsed.data : null;
+      if (!d || parsed.app !== "kr-vn-tutor") {
+        setBackupFeedback(
+          isKoUi()
+            ? "⚠️ 올바른 한·베 학습실 백업(.json) 파일이 아니에요."
+            : "⚠️ File không đúng định dạng sao lưu của ứng dụng.",
+          true
+        );
+        return false;
+      }
+
+      if (d.progress && typeof d.progress === "object") writeJson(STORAGE_KEYS.PROGRESS, d.progress);
+      if (Array.isArray(d.custom)) writeJson(STORAGE_KEYS.CUSTOM, d.custom);
+      if (d.stars && typeof d.stars === "object") writeJson(STORAGE_KEYS.STARS, d.stars);
+      if (d.prefs && typeof d.prefs === "object") writeJson(STORAGE_KEYS.PREFS, d.prefs);
+      if (d.streak && typeof d.streak === "object") writeJson(STORAGE_KEYS.STREAK, d.streak);
+      if (Array.isArray(d.dict_history)) writeJson(DICT_HISTORY_KEY, d.dict_history);
+
+      stopSequence();
+      loadLocalStorage();
+      loadStreakState();
+      applyStaticLabels();
+      refreshLevelItems();
+      renderAll();
+      renderDictHistory();
+
+      const pCnt = Object.keys(state.progressMap || {}).length;
+      const cCnt = (state.customItems || []).length;
+      const sCnt = Object.values(state.starsMap || {}).filter(Boolean).length;
+      setBackupFeedback(
+        isKoUi()
+          ? `🎉 복원 완료! (학습 ${pCnt}개 · 내 단어 ${cCnt}개 · 즐겨찾기 ${sCnt}개)`
+          : `🎉 Khôi phục thành công! (${pCnt} mục học · ${cCnt} từ riêng · ${sCnt} yêu thích)`,
+        false
+      );
+      return true;
+    } catch (_e) {
+      setBackupFeedback(
+        isKoUi()
+          ? "⚠️ 파일을 읽을 수 없어요. JSON 형식을 확인해 주세요."
+          : "⚠️ Không thể đọc file JSON. Vui lòng kiểm tra lại.",
+        true
+      );
+      return false;
+    }
+  }
+
+  function applyV95Labels() {
+    const ko = isKoUi();
+    if ($("btnCommuteStart")) {
+      $("btnCommuteStart").textContent = ko ? "🎧 이어폰 자동 듣기" : "🎧 Tự động nghe (Tai nghe)";
+    }
+    if ($("btnCommuteStop")) {
+      $("btnCommuteStop").textContent = ko ? "⏹ 자동 듣기 멈춤" : "⏹ Dừng nghe tự động";
+    }
+    if ($("commuteScopeSelect")) {
+      const opts = $("commuteScopeSelect").options;
+      if (opts[0]) opts[0].textContent = ko ? "현재 단계" : "Cấp độ này";
+      if (opts[1]) opts[1].textContent = ko ? "🔁 복습장" : "🔁 Ôn tập";
+      if (opts[2]) opts[2].textContent = ko ? "⭐ 즐겨찾기" : "⭐ Yêu thích";
+    }
+    if ($("labelBackupTitle")) {
+      $("labelBackupTitle").textContent = ko ? "💾 학습기록·단어장 백업/복원" : "💾 Sao lưu & Khôi phục dữ liệu";
+    }
+    if ($("labelBackupMeta")) {
+      $("labelBackupMeta").textContent = ko ? "로그인 없이 1클릭 JSON" : "1 chạm JSON · Không cần đăng nhập";
+    }
+    if ($("btnExportBackup")) {
+      $("btnExportBackup").textContent = ko ? "⬇ 백업 저장 (.json)" : "⬇ Lưu sao lưu (.json)";
+    }
+    if ($("btnImportBackup")) {
+      $("btnImportBackup").textContent = ko ? "⬆ 백업 불러오기" : "⬆ Khôi phục file";
+    }
+    if ($("footerFree")) {
+      $("footerFree").textContent = ko
+        ? "💰 100% 무료 순수 웹앱 v9.5 (2,000개+ 단어장 · 무제한 한베 사전 · 이어폰 자동듣기 · 매일 스트릭 · 백업)"
+        : "💰 Ứng dụng miễn phí 100% v9.5 (2.000+ câu · Từ điển · Tự động nghe · Chuỗi ngày học · Sao lưu)";
+    }
+    renderDailyGoalStrip();
+  }
+
+  function bindV95Events() {
+    if ($("btnCycleDailyGoal")) {
+      $("btnCycleDailyGoal").addEventListener("click", cycleDailyGoal);
+    }
+    if ($("btnCommuteStart")) {
+      $("btnCommuteStart").addEventListener("click", startCommuteLoop);
+    }
+    if ($("btnCommuteStop")) {
+      $("btnCommuteStop").addEventListener("click", stopSequence);
+    }
+    if ($("btnExportBackup")) {
+      $("btnExportBackup").addEventListener("click", exportBackupJson);
+    }
+    if ($("btnImportBackup") && $("backupFileInput")) {
+      $("btnImportBackup").addEventListener("click", () => {
+        $("backupFileInput").value = "";
+        $("backupFileInput").click();
+      });
+      $("backupFileInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => importBackupJsonText(String(reader.result || ""));
+        reader.onerror = () => setBackupFeedback(
+          isKoUi() ? "⚠️ 파일을 불러오지 못했어요." : "⚠️ Không thể mở file.",
+          true
+        );
+        reader.readAsText(file, "utf-8");
+      });
+    }
+  }
+
   function init() {
     loadLocalStorage();
+    loadStreakState();
     applyStaticLabels();
     bindEvents();
     bindDictEvents();
+    bindV95Events();
     refreshLevelItems();
     renderAll();
   }

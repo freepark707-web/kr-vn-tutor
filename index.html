@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=8.9" />
+  <link rel="stylesheet" href="./styles.css?v=9.5" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -68,7 +68,7 @@
           <span id="labelDue">복습 필요</span>
           <strong id="statDue">0</strong>
         </div>
-        <div class="free-pill" id="badgeFree">💰 0원 · v8.6 느린 하노이 · 2,000개+</div>
+        <div class="free-pill" id="badgeFree">💰 0원 · v9.5 느린 하노이 · 2,000개+</div>
         <div class="speed-pill" role="group" aria-label="Audio Playback Speed">
           <span id="labelAudioSpeed" class="speed-label">🔊 속도</span>
           <div class="speed-btns" id="speedBtns">
@@ -80,6 +80,20 @@
       </section>
 
       <nav class="level-bar" id="levelBar" aria-label="Level Selector"></nav>
+
+      <!-- 💾 내 학습 기록·단어장 1클릭 백업/복원 (v9.5) -->
+      <section class="backup-bar" aria-label="Backup and Restore">
+        <div class="backup-bar-head">
+          <span id="labelBackupTitle" class="backup-title">💾 학습기록·단어장 백업/복원</span>
+          <span id="labelBackupMeta" class="backup-meta">기기 변경·초기화 대비</span>
+        </div>
+        <div class="backup-actions">
+          <button id="btnExportBackup" class="btn btn-outline btn-mini backup-btn" type="button">⬇ 백업 저장 (.json)</button>
+          <button id="btnImportBackup" class="btn btn-outline btn-mini backup-btn" type="button">⬆ 백업 불러오기</button>
+          <input id="backupFileInput" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+        <div id="backupFeedback" class="backup-feedback" aria-live="polite"></div>
+      </section>
     </aside>
 
     <!-- 학습 모드 탭 (6개 — PC 상단 / 모바일 하단 고정 앱 탭바) -->
@@ -103,6 +117,20 @@
         </span>
         <span id="dqbCta" class="dqb-cta">바로 검색 ▸</span>
       </button>
+
+      <!-- 🔥 매일 학습 스트릭 & 오늘의 목표 게이지 (v9.5) -->
+      <section id="dailyGoalStrip" class="daily-goal-strip" aria-label="Daily Study Streak and Goal">
+        <div class="dgs-top">
+          <div class="dgs-left">
+            <span id="dgsStreakPill" class="dgs-streak-pill">🔥 0일 연속</span>
+            <span id="dgsTodayText" class="dgs-today-text">오늘 <strong>0</strong> / 10</span>
+          </div>
+          <button id="btnCycleDailyGoal" class="dgs-goal-btn" type="button" aria-label="오늘 목표 변경">🎯 목표 10 ▾</button>
+        </div>
+        <div class="dgs-bar-track">
+          <div id="dgsBarFill" class="dgs-bar-fill" style="width: 0%"></div>
+        </div>
+      </section>
 
       <!-- 1. 배우기 모드 -->
       <section id="panelLearn" class="panel active">
@@ -138,6 +166,18 @@
               <button id="btnPlayNormal" class="btn btn-primary btn-big" type="button">🔊 듣기</button>
               <button id="btnPlaySlow" class="btn btn-soft btn-big" type="button">🐢 천천히 듣기</button>
             </div>
+
+            <!-- 🎧 출퇴근·이동 중 이어폰 자동 듣기 모드 (v9.5) -->
+            <div id="commuteBar" class="commute-bar" aria-label="Hands-Free Auto Listen">
+              <select id="commuteScopeSelect" class="commute-scope" aria-label="자동 듣기 범위">
+                <option value="level">현재 단계</option>
+                <option value="due">🔁 복습장</option>
+                <option value="star">⭐ 즐겨찾기</option>
+              </select>
+              <button id="btnCommuteStart" class="btn commute-btn" type="button">🎧 이어폰 자동 듣기</button>
+              <button id="btnCommuteStop" class="btn commute-stop-btn hidden" type="button">⏹ 자동 듣기 멈춤</button>
+            </div>
+            <div id="commuteStatus" class="commute-status hidden" aria-live="polite"></div>
 
             <div class="example-box" id="exampleBox">
               <div class="example-header">
@@ -593,7 +633,7 @@
 
     <!-- 하단 안내 -->
     <footer class="footer-bar">
-      <span id="footerFree">💰 100% 무료 순수 웹앱 v8.8 (2,000개+ 단어장 · 무제한 한베 사전 · 4종 퀴즈 · 느린 하노이 & 서울)</span>
+      <span id="footerFree">💰 100% 무료 순수 웹앱 v9.5 (2,000개+ 단어장 · 무제한 한베 사전 · 이어폰 자동듣기 · 매일 스트릭 · 백업)</span>
       <span id="footerIosTip" class="lan-badge">📱 아이폰: Safari 공유 → '홈 화면에 추가'로 앱처럼 사용!</span>
     </footer>
   </div>
@@ -643,6 +683,6 @@
   <audio id="myVoicePlayer" playsinline preload="auto"></audio>
   <script src="./data.js?v=8.0"></script>
   <script src="./visuals.js?v=8.1"></script>
-  <script src="./app.js?v=9.0"></script>
+  <script src="./app.js?v=9.5"></script>
 </body>
 </html>
