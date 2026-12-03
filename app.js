@@ -19,7 +19,7 @@
       labelMastered: "완전 익힘",
       labelDue: "복습 필요",
       labelAudioSpeed: "🔊 속도",
-      badgeFree: "💰 0원 · v9.5 느린 하노이 · 2,000개+",
+      badgeFree: "💰 0원 · v9.6 느린 하노이 · 2,000개+",
       tabLearn: "📖 배우기",
       tabBasics: "🔤 기초",
       tabDialogue: "🎭 역할극",
@@ -201,7 +201,7 @@
       labelMastered: "Đã thuộc",
       labelDue: "Cần ôn tập",
       labelAudioSpeed: "🔊 Tốc độ",
-      badgeFree: "💰 0đ · v9.5 Giọng Hà Nội Chậm · 2.000+ câu",
+      badgeFree: "💰 0đ · v9.6 Giọng Hà Nội Chậm · 2.000+ câu",
       tabLearn: "📖 Học",
       tabBasics: "🔤 Cơ bản",
       tabDialogue: "🎭 Nhập vai",
@@ -4523,8 +4523,8 @@
     }
     if ($("footerFree")) {
       $("footerFree").textContent = ko
-        ? "💰 100% 무료 순수 웹앱 v9.5 (2,000개+ 단어장 · 무제한 한베 사전 · 이어폰 자동듣기 · 매일 스트릭 · 백업)"
-        : "💰 Ứng dụng miễn phí 100% v9.5 (2.000+ câu · Từ điển · Tự động nghe · Chuỗi ngày học · Sao lưu)";
+        ? "💰 100% 무료 순수 웹앱 v9.6 (2,000개+ 단어장 · 무제한 한베 사전 · 이어폰 자동듣기 · 1클릭 백업)"
+        : "💰 Ứng dụng miễn phí 100% v9.6 (2.000+ câu · Từ điển · Tự động nghe · Sao lưu 1 chạm)";
     }
     renderDailyGoalStrip();
   }
