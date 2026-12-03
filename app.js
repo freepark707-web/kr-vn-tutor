@@ -3693,42 +3693,63 @@
     return scored.slice(0, 12).map((x) => x.item);
   }
 
+  function addItemToReviewQueue(itemId) {
+    const nowMs = Date.now();
+    ["ko_to_vi", "vi_to_ko"].forEach((dir) => {
+      const k = progKey(itemId, dir);
+      const prev = state.progressMap[k];
+      state.progressMap[k] = {
+        mastery_level: 0,
+        review_count: (prev ? prev.review_count : 0) + 1,
+        correct_count: prev ? prev.correct_count : 0,
+        next_review_ms: nowMs - 1000,
+        last_studied_ms: nowMs,
+      };
+    });
+    writeJson(STORAGE_KEYS.PROGRESS, state.progressMap);
+  }
+
   function saveDictWordToVault(koText, viText, pronText, btnEl) {
     const ko = (koText || "").trim();
     const vi = (viText || "").trim();
     if (!ko || !vi) return;
-    const exists = getAllItems().some(
+    const existing = getAllItems().find(
       (it) => (it.ko || "").trim().toLowerCase() === ko.toLowerCase() && (it.vi || "").trim().toLowerCase() === vi.toLowerCase()
     );
-    if (exists) {
-      if (btnEl) {
-        btnEl.textContent = isKoUi() ? "✅ 이미 단어장에 있음" : "✅ Đã có trong sổ từ";
-        btnEl.disabled = true;
-      }
-      return;
+    let targetId = "";
+    if (existing) {
+      targetId = existing.id;
+    } else {
+      const newItem = {
+        id: `custom_${Date.now().toString(36)}`,
+        level: state.level || "adult",
+        category_ko: "사전 복습",
+        category_vi: "Ôn tập từ điển",
+        emoji: "🔍",
+        ko,
+        ko_rom: isKoUi() ? "" : (pronText || ""),
+        ko_example: "",
+        vi,
+        vi_pron_ko: isKoUi() ? (pronText || "") : "",
+        vi_example: "",
+        tip_ko: "한·베 무제한 사전에서 복습장에 저장한 단어예요.",
+        tip_vi: "Từ vựng lưu vào mục Ôn tập từ Từ điển Hàn-Việt.",
+        is_custom: true,
+      };
+      state.customItems.unshift(newItem);
+      writeJson(STORAGE_KEYS.CUSTOM, state.customItems);
+      targetId = newItem.id;
     }
-    const newItem = {
-      id: `custom_${Date.now().toString(36)}`,
-      level: state.level || "adult",
-      category_ko: "사전 저장",
-      category_vi: "Lưu từ điển",
-      emoji: "🔍",
-      ko,
-      ko_rom: isKoUi() ? "" : (pronText || ""),
-      ko_example: "",
-      vi,
-      vi_pron_ko: isKoUi() ? (pronText || "") : "",
-      vi_example: "",
-      tip_ko: "한·베 무제한 사전에서 저장한 단어예요.",
-      tip_vi: "Từ vựng lưu từ Từ điển Hàn-Việt.",
-      is_custom: true,
-    };
-    state.customItems.unshift(newItem);
-    writeJson(STORAGE_KEYS.CUSTOM, state.customItems);
+
+    // Add straight into 🔁 복습장 (due queue) & ⭐ 즐겨찾기 in BOTH directions!
+    addItemToReviewQueue(targetId);
+    state.starsMap[targetId] = true;
+    writeJson(STORAGE_KEYS.STARS, state.starsMap);
+
     refreshLevelItems();
     renderAll();
     if (btnEl) {
-      btnEl.textContent = isKoUi() ? "✅ 내 단어장 저장 완료!" : "✅ Đã lưu vào sổ từ!";
+      btnEl.textContent = isKoUi() ? "✅ 복습·단어장 저장됨!" : "✅ Đã lưu vào Ôn tập!";
       btnEl.disabled = true;
     }
   }
@@ -3828,10 +3849,19 @@
         <div class="dict-match-btns">
           <button type="button" class="btn btn-soft btn-mini dict-play-loc" aria-label="발음 듣기">🔊</button>
           <button type="button" class="btn btn-soft btn-mini dict-slow-loc" aria-label="천천히 듣기">🐢</button>
+          <button type="button" class="btn btn-soft btn-mini dict-review-loc" title="${ko ? "복습장에 저장" : "Lưu vào ôn tập"}">🔁</button>
         </div>
       `;
       row.querySelector(".dict-play-loc").addEventListener("click", () => playItemAudio(it, lang, false));
       row.querySelector(".dict-slow-loc").addEventListener("click", () => playItemAudio(it, lang, true));
+      row.querySelector(".dict-review-loc").addEventListener("click", (e) => {
+        addItemToReviewQueue(it.id);
+        state.starsMap[it.id] = true;
+        writeJson(STORAGE_KEYS.STARS, state.starsMap);
+        renderAll();
+        e.currentTarget.textContent = "✅";
+        e.currentTarget.disabled = true;
+      });
       box.appendChild(row);
     });
   }
@@ -3878,6 +3908,7 @@
               </div>
               <div class="dict-match-btns">
                 <button type="button" class="btn btn-soft btn-mini dict-phrase-play" data-pidx="${idx}">🔊</button>
+                <button type="button" class="btn btn-soft btn-mini dict-phrase-save" data-pidx="${idx}" title="${ko ? "복습장에 저장" : "Lưu ôn tập"}">🔁</button>
               </div>
             </div>`
             )
@@ -3898,7 +3929,7 @@
         <div class="dict-actions">
           <button type="button" class="btn btn-primary" id="btnDictPlayTarget">🔊 ${tl === "vi" ? (ko ? "베트남어 듣기" : "Nghe tiếng Việt") : (ko ? "한국어 듣기" : "Nghe tiếng Hàn")}</button>
           <button type="button" class="btn btn-soft" id="btnDictPlaySlow">🐢 ${ko ? "천천히" : "Chậm"}</button>
-          <button type="button" class="btn btn-success" id="btnDictSaveWord">➕ ${ko ? "내 단어장 저장" : "Lưu vào sổ từ"}</button>
+          <button type="button" class="btn btn-success" id="btnDictSaveWord">🔁 ${ko ? "복습·단어장 저장" : "Lưu vào Ôn tập"}</button>
           <a class="dict-naver-link" href="${naverUrl}" target="_blank" rel="noopener noreferrer">📖 ${ko ? "네이버 사전" : "Naver Dict"}</a>
         </div>
         ${phrasesHtml}
@@ -3923,6 +3954,16 @@
       btn.addEventListener("click", () => {
         const p = data.phrases[Number(btn.getAttribute("data-pidx"))];
         if (p) speakViaBrowserTTS(p.dst, tl, false);
+      });
+    });
+    box.querySelectorAll(".dict-phrase-save").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const p = data.phrases[Number(btn.getAttribute("data-pidx"))];
+        if (!p) return;
+        const pKo = sl === "ko" ? p.src : p.dst;
+        const pVi = sl === "vi" ? p.src : p.dst;
+        saveDictWordToVault(pKo, pVi, "", e.currentTarget);
+        e.currentTarget.textContent = "✅";
       });
     });
   }
