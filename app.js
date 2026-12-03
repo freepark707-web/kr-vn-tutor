@@ -722,7 +722,11 @@
       };
       pendingAudioDone = done;
       const timer = setTimeout(() => done(false), 12000);
-      try { window.speechSynthesis.cancel(); } catch (_e) { /* ignore */ }
+      try {
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (_e) { /* ignore */ }
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = lang === "vi" ? "vi-VN" : "ko-KR";
       const best = pickBestVoice(lang);
@@ -731,13 +735,137 @@
       utter.onend = () => done(true);
       utter.onerror = () => done(false);
       setAudioStopUi(true);
-      window.speechSynthesis.speak(utter);
+      // Android Chrome drops utterances queued synchronously right after cancel(); 40ms delay prevents silent drop
+      setTimeout(() => {
+        if (myToken !== audioToken || settled) {
+          done(false);
+          return;
+        }
+        try {
+          window.speechSynthesis.speak(utter);
+        } catch (_e) {
+          done(false);
+        }
+      }, 40);
+    });
+  }
+
+  function buildOnlineTtsUrls(chunk, lang) {
+    const clean = String(chunk || "").replace(/\s*\/\s*/g, ", ").replace(/\s+/g, " ").trim();
+    const tl = lang === "vi" ? "vi" : "ko";
+    const ttsSpeed = lang === "vi" ? "0.24" : "1";
+    const q = encodeURIComponent(clean);
+    return [
+      `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&ttsspeed=${ttsSpeed}&q=${q}`,
+      `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${tl}&q=${q}`,
+    ];
+  }
+
+  function playOnlineTtsChunk(chunk, lang, slow, myToken, mirrorIdx = 0) {
+    const urls = buildOnlineTtsUrls(chunk, lang);
+    if (mirrorIdx >= urls.length) return Promise.resolve(false);
+    const ttsUrl = urls[mirrorIdx];
+
+    return new Promise((resolve) => {
+      if (myToken !== audioToken) {
+        resolve(false);
+        return;
+      }
+      let settled = false;
+      const done = (ok) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(safetyTimer);
+        if (pendingAudioDone === done) pendingAudioDone = null;
+        if (myToken === audioToken) clearAudioHandlers();
+        resolve(ok);
+      };
+      pendingAudioDone = done;
+      const safetyTimer = setTimeout(() => done(false), 14000);
+
+      try {
+        const rate = getEffectiveRate(slow, lang);
+        const enforceRate = () => {
+          if (myToken !== audioToken) return;
+          try {
+            audioPlayer.defaultPlaybackRate = rate;
+            audioPlayer.playbackRate = rate;
+          } catch (_e) { /* ignore */ }
+        };
+
+        try { audioPlayer.referrerPolicy = "no-referrer"; } catch (_e) { /* ignore */ }
+        audioPlayer.preservesPitch = true;
+        audioPlayer.webkitPreservesPitch = true;
+        audioPlayer.onloadedmetadata = enforceRate;
+        audioPlayer.oncanplay = enforceRate;
+        audioPlayer.onplay = enforceRate;
+        audioPlayer.onended = () => done(myToken === audioToken);
+        audioPlayer.onerror = () => {
+          if (myToken !== audioToken) {
+            done(false);
+            return;
+          }
+          clearAudioHandlers();
+          if (mirrorIdx + 1 < urls.length) {
+            playOnlineTtsChunk(chunk, lang, slow, myToken, mirrorIdx + 1).then(done);
+          } else {
+            done(false);
+          }
+        };
+
+        lastLoadedMp3Url = ttsUrl;
+        audioPlayer.src = ttsUrl;
+        enforceRate();
+        setAudioStopUi(true);
+
+        const p = audioPlayer.play();
+        if (p && typeof p.catch === "function") {
+          p.catch((err) => {
+            if (myToken !== audioToken) {
+              done(false);
+              return;
+            }
+            if (err && err.name === "AbortError") {
+              done(false);
+              return;
+            }
+            if (mirrorIdx + 1 < urls.length) {
+              playOnlineTtsChunk(chunk, lang, slow, myToken, mirrorIdx + 1).then(done);
+            } else {
+              done(false);
+            }
+          });
+        }
+      } catch (_e) {
+        done(false);
+      }
     });
   }
 
   async function speakViaBrowserTTS(text, lang, slow = false) {
-    if (!text) return false;
-    return await speakNativeSpeechSynth(text, lang, slow);
+    const clean = String(text || "").replace(/\s*\/\s*/g, ", ").replace(/\s+/g, " ").trim();
+    if (!clean) return false;
+
+    // 1st choice: Real <audio> MP3 stream (100% works on Korean Android phones even without vi-VN TTS voice pack!)
+    // Started synchronously inside click handler to preserve Android Chrome / iOS Safari user gesture!
+    stopAllAudio();
+    const myToken = ++audioToken;
+    const chunks = splitTtsChunks(clean, 150);
+    let anyPlayed = false;
+
+    for (let i = 0; i < chunks.length; i += 1) {
+      if (myToken !== audioToken) return false;
+      const ok = await playOnlineTtsChunk(chunks[i], lang, slow, myToken, 0);
+      if (!ok) {
+        if (myToken !== audioToken) return false;
+        // 2nd choice (offline fallback): Native browser SpeechSynthesis
+        const rem = chunks.slice(i).join(" ");
+        return await speakNativeSpeechSynth(rem, lang, slow);
+      }
+      anyPlayed = true;
+    }
+    if (myToken === audioToken) setAudioStopUi(false);
+    return anyPlayed;
   }
 
   function stopSequence() {
