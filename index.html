@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob: https://translate.google.com https://translate.googleapis.com; connect-src 'self' https://translate.googleapis.com https://api.mymemory.translated.net; object-src 'none'; base-uri 'self';" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#2563eb" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -12,7 +13,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=9.6" />
+  <link rel="stylesheet" href="./styles.css?v=9.7" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -68,7 +69,7 @@
           <span id="labelDue">복습 필요</span>
           <strong id="statDue">0</strong>
         </div>
-        <div class="free-pill" id="badgeFree">💰 0원 · v9.6 느린 하노이 · 2,000개+</div>
+        <div class="free-pill" id="badgeFree">💰 0원 · v9.7 하노이 북부 100% · 2,000개+</div>
         <div class="speed-pill" role="group" aria-label="Audio Playback Speed">
           <span id="labelAudioSpeed" class="speed-label">🔊 속도</span>
           <div class="speed-btns" id="speedBtns">
@@ -619,7 +620,7 @@
 
     <!-- 하단 안내 -->
     <footer class="footer-bar">
-      <span id="footerFree">💰 100% 무료 순수 웹앱 v9.6 (2,000개+ 단어장 · 무제한 한베 사전 · 이어폰 자동듣기 · 1클릭 백업)</span>
+      <span id="footerFree">💰 100% 무료 순수 웹앱 v9.7 (하노이 북부 표준 100% · 무제한 사전 · 이어폰 자동듣기 · 보안 CSP)</span>
       <span id="footerIosTip" class="lan-badge">📱 아이폰: Safari 공유 → '홈 화면에 추가'로 앱처럼 사용!</span>
     </footer>
   </div>
@@ -667,8 +668,8 @@
 
   <audio id="audioPlayer" playsinline preload="auto" referrerpolicy="no-referrer"></audio>
   <audio id="myVoicePlayer" playsinline preload="auto"></audio>
-  <script src="./data.js?v=8.0"></script>
+  <script src="./data.js?v=9.7"></script>
   <script src="./visuals.js?v=8.1"></script>
-  <script src="./app.js?v=9.6"></script>
+  <script src="./app.js?v=9.7"></script>
 </body>
 </html>

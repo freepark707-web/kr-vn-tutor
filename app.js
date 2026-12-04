@@ -19,7 +19,7 @@
       labelMastered: "완전 익힘",
       labelDue: "복습 필요",
       labelAudioSpeed: "🔊 속도",
-      badgeFree: "💰 0원 · v9.6 느린 하노이 · 2,000개+",
+      badgeFree: "💰 0원 · v9.7 하노이 북부 100% · 2,000개+",
       tabLearn: "📖 배우기",
       tabBasics: "🔤 기초",
       tabDialogue: "🎭 역할극",
@@ -201,7 +201,7 @@
       labelMastered: "Đã thuộc",
       labelDue: "Cần ôn tập",
       labelAudioSpeed: "🔊 Tốc độ",
-      badgeFree: "💰 0đ · v9.6 Giọng Hà Nội Chậm · 2.000+ câu",
+      badgeFree: "💰 0đ · v9.7 Chuẩn Hà Nội 100% · 2.000+ câu",
       tabLearn: "📖 Học",
       tabBasics: "🔤 Cơ bản",
       tabDialogue: "🎭 Nhập vai",
@@ -642,8 +642,9 @@
     if (!("speechSynthesis" in window)) return null;
     const voices = window.speechSynthesis.getVoices() || [];
     const prefix = lang === "vi" ? "vi" : "ko";
+    // Northern Hanoi voices only (exclude Southern iOS 'linh')
     const preferred = lang === "vi"
-      ? ["hoaimy", "namminh", "linh", "google", "an"]
+      ? ["google", "hoaimy", "namminh", "an"]
       : ["sunhi", "injoon", "yuna", "sora", "google"];
     const matching = voices.filter((v) => (v.lang || "").toLowerCase().startsWith(prefix));
     if (!matching.length) return null;
@@ -912,7 +913,7 @@
     // Android Chrome & iPhone Safari bulletproof playback with monotonic token cancellation!
     stopAllAudio();
     const myToken = ++audioToken;
-    const mp3Url = `./audio/${lang}/${audioId}.mp3?v=8.6`;
+    const mp3Url = `./audio/${lang}/${audioId}.mp3?v=9.7`;
 
     return new Promise((resolve) => {
       let settled = false;
@@ -1327,8 +1328,8 @@
         mastered ? "mastered" : ""
       }`;
       chip.innerHTML = `
-        <span>${item.emoji || "⭐"}</span>
-        <span class="quick-chip-text">${f.target}</span>
+        <span>${escapeHtmlDict(item.emoji || "⭐")}</span>
+        <span class="quick-chip-text">${escapeHtmlDict(f.target)}</span>
       `;
       chip.addEventListener("click", () => {
         state.currentIndex = idx;
@@ -1879,8 +1880,8 @@
       row.className = "due-item";
       row.innerHTML = `
         <div class="due-main">
-          <strong>${item.emoji || "⭐"} ${f.target}</strong>
-          <span>${f.source}</span>
+          <strong>${escapeHtmlDict(item.emoji || "⭐")} ${escapeHtmlDict(f.target)}</strong>
+          <span>${escapeHtmlDict(f.source)}</span>
         </div>
         <div class="due-btns"></div>
       `;
@@ -2584,8 +2585,8 @@
     } else if (q.qmode === "ox") {
       $("quizPrompt").textContent = q.source_text;
       $("quizSubPrompt").classList.remove("hidden");
-      const pronLine = qState.showHints && q.oxShownPron ? ` <span class="ox-pron">(${q.oxShownPron})</span>` : "";
-      $("quizSubPrompt").innerHTML = `<span class="ox-eq">=</span> <strong>${q.oxShownTarget}</strong>${pronLine}`;
+      const pronLine = qState.showHints && q.oxShownPron ? ` <span class="ox-pron">(${escapeHtmlDict(q.oxShownPron)})</span>` : "";
+      $("quizSubPrompt").innerHTML = `<span class="ox-eq">=</span> <strong>${escapeHtmlDict(q.oxShownTarget)}</strong>${pronLine}`;
       $("btnOxTrue").disabled = false;
       $("btnOxFalse").disabled = false;
       $("btnOxTrue").classList.remove("correct", "wrong");
@@ -2614,8 +2615,8 @@
         btn.innerHTML = `
           <span class="quiz-opt-letter">${letters[idx] || idx + 1}</span>
           <span class="quiz-opt-body">
-            <span class="quiz-opt-main">${opt.text}</span>
-            ${showHint ? `<span class="quiz-opt-hint">${opt.hint}</span>` : ""}
+            <span class="quiz-opt-main">${escapeHtmlDict(opt.text)}</span>
+            ${showHint ? `<span class="quiz-opt-hint">${escapeHtmlDict(opt.hint)}</span>` : ""}
           </span>
         `;
         btn.addEventListener("click", () => handleQuizAnswer(btn, opt.id, q));
@@ -4523,8 +4524,8 @@
     }
     if ($("footerFree")) {
       $("footerFree").textContent = ko
-        ? "💰 100% 무료 순수 웹앱 v9.6 (2,000개+ 단어장 · 무제한 한베 사전 · 이어폰 자동듣기 · 1클릭 백업)"
-        : "💰 Ứng dụng miễn phí 100% v9.6 (2.000+ câu · Từ điển · Tự động nghe · Sao lưu 1 chạm)";
+        ? "💰 100% 무료 순수 웹앱 v9.7 (하노이 북부 표준 100% · 무제한 사전 · 이어폰 자동듣기 · 보안 CSP)"
+        : "💰 Ứng dụng miễn phí 100% v9.7 (Chuẩn Hà Nội 100% · Từ điển · Tự động nghe · Bảo mật CSP)";
     }
     renderDailyGoalStrip();
   }
