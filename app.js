@@ -14,13 +14,14 @@
   const UI_TEXT = {
     ko_to_vi: {
       appTitle: "한·베 무료 양방향 학습실",
-      appSubtitle: "2,000개 표현 · 느린 하노이 북부 · 한글/6성조 · 32개 역할극 · 평생 무료",
+      appSubtitle: "2,000표현 · 파파고급 한·베 통번역 · 32역할극 · 하노이 표준",
       labelStudied: "학습 완료",
       labelMastered: "완전 익힘",
       labelDue: "복습 필요",
       labelAudioSpeed: "🔊 속도",
-      badgeFree: "💰 0원 · v9.7 하노이 북부 100% · 2,000개+",
+      badgeFree: "v10.0 · 0원",
       tabLearn: "📖 배우기",
+      tabTranslate: "🌐 번역",
       tabBasics: "🔤 기초",
       tabDialogue: "🎭 역할극",
       tabSpeak: "🎤 말하기",
@@ -203,6 +204,7 @@
       labelAudioSpeed: "🔊 Tốc độ",
       badgeFree: "💰 0đ · v9.7 Chuẩn Hà Nội 100% · 2.000+ câu",
       tabLearn: "📖 Học",
+      tabTranslate: "🌐 Dịch",
       tabBasics: "🔤 Cơ bản",
       tabDialogue: "🎭 Nhập vai",
       tabSpeak: "🎤 Nói",
@@ -1115,7 +1117,7 @@
     idMap.forEach((id) => {
       if ($(id)) $(id).textContent = t(id);
     });
-    ["tabLearn", "tabBasics", "tabDialogue", "tabSpeak", "tabQuiz", "tabReview"].forEach((id) => {
+    ["tabLearn", "tabTranslate", "tabBasics", "tabDialogue", "tabSpeak", "tabQuiz", "tabReview"].forEach((id) => {
       const el = $(id);
       if (!el) return;
       const raw = t(id) || "";
@@ -1175,6 +1177,7 @@
     $("dirViToKo").classList.toggle("active", state.direction === "vi_to_ko");
     applyDictLabels();
     applyV95Labels();
+    if (typeof applyV10Labels === "function") applyV10Labels();
   }
 
   function renderLevels(stats) {
@@ -2254,6 +2257,7 @@
     });
     const panels = {
       learn: "panelLearn",
+      translate: "panelTranslate",
       basics: "panelBasics",
       dialogue: "panelDialogue",
       speak: "panelSpeak",
@@ -2261,7 +2265,7 @@
       review: "panelReview",
     };
     Object.entries(panels).forEach(([k, id]) => {
-      $(id).classList.toggle("active", k === mode);
+      if ($(id)) $(id).classList.toggle("active", k === mode);
     });
     try { window.scrollTo(0, 0); } catch (_e) { /* ignore */ }
 
@@ -4055,7 +4059,7 @@
   }
 
   function bindDictEvents() {
-    if ($("btnOpenDictMobile")) $("btnOpenDictMobile").addEventListener("click", () => openDictModal());
+    if ($("btnOpenDictMobile")) $("btnOpenDictMobile").addEventListener("click", () => switchMode("translate"));
     if ($("btnOpenDictDesktop")) $("btnOpenDictDesktop").addEventListener("click", () => openDictModal());
     if ($("btnDictQuickBanner")) $("btnDictQuickBanner").addEventListener("click", () => openDictModal());
     if ($("btnCloseDict")) $("btnCloseDict").addEventListener("click", closeDictModal);
@@ -4524,10 +4528,628 @@
     }
     if ($("footerFree")) {
       $("footerFree").textContent = ko
-        ? "💰 100% 무료 순수 웹앱 v9.7 (하노이 북부 표준 100% · 무제한 사전 · 이어폰 자동듣기 · 보안 CSP)"
-        : "💰 Ứng dụng miễn phí 100% v9.7 (Chuẩn Hà Nội 100% · Từ điển · Tự động nghe · Bảo mật CSP)";
+        ? "💰 100% 무료 순수 웹앱 v10.0 (파파고급 한·베 통번역 · 하노이 북부 100% · 이어폰 자동듣기 · 보안 CSP)"
+        : "💰 Ứng dụng miễn phí 100% v10.0 (Dịch Hàn-Việt Papago · Chuẩn Hà Nội 100% · Tự động nghe · Bảo mật CSP)";
     }
     renderDailyGoalStrip();
+  }
+
+  // ==================== v10.0 Papago / Google Translate-Grade Studio & Clean Dashboard ====================
+  const TR_HISTORY_KEY = "kr_vn_translate_history_v10";
+  const trState = {
+    sl: "ko",
+    tl: "vi",
+    autoDetect: true,
+    seq: 0,
+    debounceTimer: null,
+    lastSrc: "",
+    lastDst: "",
+    lastPron: "",
+    lastSl: "ko",
+    lastTl: "vi",
+    rec: null,
+    listeningLang: "",
+  };
+
+  const TR_PRESETS = [
+    { icon: "👋", ko: "처음 뵙겠습니다. 잘 부탁드립니다.", vi: "Rất vui được gặp anh chị. Mong được giúp đỡ ạ." },
+    { icon: "🍜", ko: "고수는 빼주시고 덜 맵게 해주세요.", vi: "Đừng cho rau mùi và làm ít cay giúp tôi nhé." },
+    { icon: "💰", ko: "이거 전부 합해서 얼마예요?", vi: "Tất cả chỗ này hết bao nhiêu tiền ạ?" },
+    { icon: "🏭", ko: "오늘 오후 3시에 품질 점검 회의가 있어요.", vi: "Hôm nay lúc 3 giờ chiều có cuộc họp kiểm tra chất lượng." },
+    { icon: "🚕", ko: "여기서 천천히 직진하다가 오른쪽으로 돌아주세요.", vi: "Từ đây đi thẳng chậm rồi rẽ phải giúp tôi nhé." },
+    { icon: "🏥", ko: "열이 나고 목이 아파요. 약 좀 주세요.", vi: "Tôi bị sốt và đau họng. Cho tôi xin thuốc nhé." },
+  ];
+
+  function loadTrHistory() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(TR_HISTORY_KEY) || "[]");
+      return Array.isArray(arr) ? arr.slice(0, 15) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function pushTrHistory(src, dst, sl, tl, pron) {
+    const s = (src || "").trim();
+    const d = (dst || "").trim();
+    if (!s || !d) return;
+    const prev = loadTrHistory().filter((x) => !(x.src === s && x.sl === sl));
+    prev.unshift({ src: s, dst: d, sl, tl, pron: pron || "", ts: Date.now() });
+    try {
+      localStorage.setItem(TR_HISTORY_KEY, JSON.stringify(prev.slice(0, 15)));
+    } catch (_) {}
+    renderTrHistory();
+  }
+
+  function updateTrLangUi() {
+    const ko = isKoUi();
+    const slName = trState.sl === "ko" ? (ko ? "🇰🇷 한국어" : "🇰🇷 Tiếng Hàn") : (ko ? "🇻🇳 베트남어" : "🇻🇳 Tiếng Việt");
+    const tlName = trState.tl === "vi" ? (ko ? "🇻🇳 베트남어 (하노이)" : "🇻🇳 Tiếng Việt (Hà Nội)") : (ko ? "🇰🇷 한국어 (서울)" : "🇰🇷 Tiếng Hàn (Seoul)");
+    if ($("trSrcLangBtn")) $("trSrcLangBtn").textContent = slName;
+    if ($("trDstLangBtn")) $("trDstLangBtn").textContent = tlName;
+    if ($("trSrcBadge")) $("trSrcBadge").textContent = ko ? `입력 · ${trState.sl === "ko" ? "한국어" : "베트남어"}` : `Nhập · ${trState.sl === "ko" ? "Tiếng Hàn" : "Tiếng Việt"}`;
+    if ($("trDstBadge")) $("trDstBadge").textContent = ko ? `번역 결과 · ${trState.tl === "vi" ? "베트남어" : "한국어"}` : `Kết quả · ${trState.tl === "vi" ? "Tiếng Việt" : "Tiếng Hàn"}`;
+    if ($("btnTrAutoDetect")) {
+      $("btnTrAutoDetect").classList.toggle("active", trState.autoDetect);
+      $("btnTrAutoDetect").textContent = trState.autoDetect
+        ? (ko ? "✨ 자동감지 ON" : "✨ Tự động ON")
+        : (ko ? "🔒 언어고정" : "🔒 Cố định");
+    }
+  }
+
+  function renderTrQuickChips() {
+    const wrap = $("trQuickChips");
+    if (!wrap) return;
+    const ko = isKoUi();
+    wrap.innerHTML = "";
+    TR_PRESETS.forEach((p) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tr-preset-chip";
+      const txt = ko ? p.ko : p.vi;
+      btn.textContent = `${p.icon} ${txt.length > 22 ? txt.slice(0, 22) + "…" : txt}`;
+      btn.addEventListener("click", () => {
+        if ($("trInput")) {
+          $("trInput").value = txt;
+          updateTrCharCount();
+        }
+        trState.sl = ko ? "ko" : "vi";
+        trState.tl = ko ? "vi" : "ko";
+        updateTrLangUi();
+        runFullTranslate(txt, false);
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderTrHistory() {
+    const wrap = $("trHistoryWrap");
+    const list = $("trHistoryList");
+    if (!wrap || !list) return;
+    const items = loadTrHistory();
+    if (!items.length) {
+      wrap.classList.add("hidden");
+      list.innerHTML = "";
+      return;
+    }
+    wrap.classList.remove("hidden");
+    list.innerHTML = "";
+    items.forEach((it) => {
+      const row = document.createElement("div");
+      row.className = "tr-hist-item";
+      const flag = it.sl === "ko" ? "🇰🇷→🇻🇳" : "🇻🇳→🇰🇷";
+      row.innerHTML = `
+        <div class="tr-hist-texts">
+          <div class="tr-hist-src"><span class="tr-hist-flag">${flag}</span> ${escapeHtmlDict(it.src)}</div>
+          <div class="tr-hist-dst">${escapeHtmlDict(it.dst)}</div>
+        </div>
+        <div class="tr-hist-btns">
+          <button type="button" class="btn btn-soft btn-mini tr-hist-play" title="듣기">🔊</button>
+          <button type="button" class="btn btn-soft btn-mini tr-hist-use" title="불러오기">↗</button>
+        </div>
+      `;
+      row.querySelector(".tr-hist-play").addEventListener("click", () => speakViaBrowserTTS(it.dst, it.tl, false));
+      row.querySelector(".tr-hist-use").addEventListener("click", () => {
+        trState.sl = it.sl;
+        trState.tl = it.tl;
+        updateTrLangUi();
+        if ($("trInput")) {
+          $("trInput").value = it.src;
+          updateTrCharCount();
+        }
+        runFullTranslate(it.src, false);
+      });
+      list.appendChild(row);
+    });
+  }
+
+  function updateTrCharCount() {
+    const inp = $("trInput");
+    const cnt = $("trCharCount");
+    if (inp && cnt) cnt.textContent = `${inp.value.length} / 500`;
+  }
+
+  function setTrOutputReady(ready) {
+    ["btnTrSpeakDst", "btnTrSpeakSlow", "btnTrCopy", "btnTrSaveVault"].forEach((id) => {
+      if ($(id)) $(id).disabled = !ready;
+    });
+    if ($("trNaverLink")) $("trNaverLink").classList.toggle("hidden", !ready);
+  }
+
+  function renderTrExtras(query, sl, tl, online, localMatches) {
+    const box = $("trExtrasBox");
+    if (!box) return;
+    const ko = isKoUi();
+    const parts = [];
+
+    if (online && online.alts && online.alts.length) {
+      parts.push(`
+        <div class="tr-extra-card">
+          <div class="tr-extra-title">${ko ? "✨ 다른 표현 (눌러서 발음 듣기)" : "✨ Cách diễn đạt khác (bấm để nghe)"}</div>
+          <div class="dict-alts-row">${online.alts.map((a) => `<span class="dict-alt-pill tr-alt-pill" data-alt="${escapeHtmlDict(a)}">${escapeHtmlDict(a)}</span>`).join("")}</div>
+        </div>
+      `);
+    }
+
+    if (online && online.phrases && online.phrases.length) {
+      parts.push(`
+        <div class="tr-extra-card">
+          <div class="tr-extra-title">${ko ? "💬 관련 실전 예문" : "💬 Ví dụ thực tế liên quan"}</div>
+          ${online.phrases.map((p, idx) => `
+            <div class="dict-match-item">
+              <div class="dict-match-texts">
+                <div class="dict-match-primary">${escapeHtmlDict(p.dst)}</div>
+                <div class="dict-match-secondary">${escapeHtmlDict(p.src)}</div>
+              </div>
+              <div class="dict-match-btns">
+                <button type="button" class="btn btn-soft btn-mini tr-ex-play" data-idx="${idx}">🔊</button>
+                <button type="button" class="btn btn-soft btn-mini tr-ex-save" data-idx="${idx}">🔁</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      `);
+    }
+
+    if (localMatches && localMatches.length) {
+      parts.push(`
+        <div class="tr-extra-card">
+          <div class="tr-extra-title">${ko ? `📚 앱 내장 학습 표현 일치 (${localMatches.length}개 · 오프라인 원어민 음성)` : `📚 Khớp bài học sẵn có (${localMatches.length} câu)`}</div>
+          ${localMatches.slice(0, 4).map((it, idx) => {
+            const prim = tl === "vi" ? it.vi : it.ko;
+            const sec = tl === "vi" ? it.ko : it.vi;
+            const pr = tl === "vi" ? (it.vi_pron_ko || "") : (it.ko_rom || "");
+            return `
+              <div class="dict-match-item">
+                <div class="dict-match-texts">
+                  <div class="dict-match-primary">${escapeHtmlDict(it.emoji || "📘")} ${escapeHtmlDict(prim)}</div>
+                  <div class="dict-match-secondary">${escapeHtmlDict(sec)}</div>
+                  ${pr ? `<div class="dict-match-pron">[${escapeHtmlDict(pr)}]</div>` : ""}
+                </div>
+                <div class="dict-match-btns">
+                  <button type="button" class="btn btn-soft btn-mini tr-loc-play" data-lidx="${idx}">🔊</button>
+                  <button type="button" class="btn btn-soft btn-mini tr-loc-slow" data-lidx="${idx}">🐢</button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `);
+    }
+
+    if (!parts.length) {
+      box.classList.add("hidden");
+      box.innerHTML = "";
+      return;
+    }
+
+    box.classList.remove("hidden");
+    box.innerHTML = parts.join("");
+
+    box.querySelectorAll(".tr-alt-pill").forEach((el) => {
+      el.addEventListener("click", () => speakViaBrowserTTS(el.getAttribute("data-alt") || "", tl, false));
+    });
+    box.querySelectorAll(".tr-ex-play").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = online && online.phrases && online.phrases[Number(btn.getAttribute("data-idx"))];
+        if (p) speakViaBrowserTTS(p.dst, tl, false);
+      });
+    });
+    box.querySelectorAll(".tr-ex-save").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        const p = online && online.phrases && online.phrases[Number(btn.getAttribute("data-idx"))];
+        if (!p) return;
+        saveDictWordToVault(sl === "ko" ? p.src : p.dst, sl === "vi" ? p.src : p.dst, "", e.currentTarget);
+        e.currentTarget.textContent = "✅";
+      });
+    });
+    box.querySelectorAll(".tr-loc-play").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const it = localMatches[Number(btn.getAttribute("data-lidx"))];
+        if (it) playItemAudio(it, tl, false);
+      });
+    });
+    box.querySelectorAll(".tr-loc-slow").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const it = localMatches[Number(btn.getAttribute("data-lidx"))];
+        if (it) playItemAudio(it, tl, true);
+      });
+    });
+  }
+
+  async function runFullTranslate(rawText, autoSpeakResult = false) {
+    const text = (rawText || "").trim();
+    const outEl = $("trOutputText");
+    const pronEl = $("trOutputPron");
+    const extrasBox = $("trExtrasBox");
+    const ko = isKoUi();
+
+    if (!text) {
+      trState.lastSrc = "";
+      trState.lastDst = "";
+      trState.lastPron = "";
+      if (outEl) {
+        outEl.textContent = ko ? "여기에 번역 결과가 실시간으로 표시됩니다." : "Kết quả dịch trực tiếp sẽ hiển thị tại đây.";
+        outEl.classList.add("is-placeholder");
+      }
+      if (pronEl) pronEl.classList.add("hidden");
+      if (extrasBox) { extrasBox.classList.add("hidden"); extrasBox.innerHTML = ""; }
+      setTrOutputReady(false);
+      return;
+    }
+
+    if (trState.autoDetect) {
+      const hasHangul = /[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(text);
+      trState.sl = hasHangul ? "ko" : "vi";
+      trState.tl = hasHangul ? "vi" : "ko";
+      updateTrLangUi();
+    }
+
+    const mySeq = ++trState.seq;
+    const sl = trState.sl;
+    const tl = trState.tl;
+
+    if (outEl) {
+      outEl.textContent = ko ? "🌐 실시간 번역 중..." : "🌐 Đang dịch...";
+      outEl.classList.add("is-placeholder");
+    }
+    if (pronEl) pronEl.classList.add("hidden");
+    if ($("btnTrSaveVault")) {
+      $("btnTrSaveVault").textContent = ko ? "🔁 복습장 저장" : "🔁 Lưu ôn tập";
+      $("btnTrSaveVault").disabled = true;
+    }
+
+    const localMatches = searchLocalDictionary(text);
+    const online = await fetchOnlineDictionary(text, sl, tl);
+    if (mySeq !== trState.seq) return;
+
+    let translated = online ? online.mainTrans : "";
+    let pron = online ? (online.roman || "") : "";
+    let engineLabel = ko ? "🌐 Google·MyMemory · 0원" : "🌐 Google·MyMemory · 0đ";
+
+    // Offline fallback to exact local 2,000-phrase match if offline!
+    if (!translated && localMatches.length) {
+      const top = localMatches[0];
+      translated = tl === "vi" ? top.vi : top.ko;
+      pron = tl === "vi" ? (top.vi_pron_ko || "") : (top.ko_rom || "");
+      engineLabel = ko ? "📚 오프라인 내장 사전" : "📚 Từ điển ngoại tuyến";
+    } else if (!pron && localMatches.length) {
+      const exact = localMatches.find(
+        (it) => (it.ko || "").trim().toLowerCase() === text.toLowerCase() || (it.vi || "").trim().toLowerCase() === text.toLowerCase()
+      );
+      if (exact) pron = tl === "vi" ? (exact.vi_pron_ko || "") : (exact.ko_rom || "");
+    }
+
+    if (!translated) {
+      if (outEl) {
+        outEl.textContent = ko
+          ? "⚠️ 인터넷 연결이 약해 온라인 번역을 불러오지 못했습니다. 잠시 후 다시 눌러주세요."
+          : "⚠️ Mạng yếu — không thể dịch trực tuyến. Vui lòng thử lại.";
+        outEl.classList.add("is-placeholder");
+      }
+      setTrOutputReady(false);
+      renderTrExtras(text, sl, tl, null, localMatches);
+      return;
+    }
+
+    trState.lastSrc = text;
+    trState.lastDst = translated;
+    trState.lastPron = pron;
+    trState.lastSl = sl;
+    trState.lastTl = tl;
+
+    if (outEl) {
+      outEl.textContent = translated;
+      outEl.classList.remove("is-placeholder");
+    }
+    if (pronEl) {
+      if (pron) {
+        pronEl.textContent = `[${pron}]`;
+        pronEl.classList.remove("hidden");
+      } else {
+        pronEl.classList.add("hidden");
+      }
+    }
+    if ($("trEngineTag")) $("trEngineTag").textContent = engineLabel;
+    if ($("trNaverLink")) {
+      $("trNaverLink").href = `https://dict.naver.com/vikodict/#/search?query=${encodeURIComponent(text)}`;
+    }
+    setTrOutputReady(true);
+    pushTrHistory(text, translated, sl, tl, pron);
+    renderTrExtras(text, sl, tl, online, localMatches);
+
+    if (autoSpeakResult) {
+      speakViaBrowserTTS(translated, tl, false);
+    }
+  }
+
+  function stopTranslateVoice() {
+    if (trState.rec) {
+      try { trState.rec.abort(); } catch (_) {}
+      trState.rec = null;
+    }
+    trState.listeningLang = "";
+    ["btnTrMicSrc", "btnTrVoiceKo", "btnTrVoiceVi"].forEach((id) => {
+      if ($(id)) $(id).classList.remove("is-listening");
+    });
+  }
+
+  function startTranslateVoice(langCode, autoSpeakOut = true) {
+    const ko = isKoUi();
+    const statusEl = $("trVoiceStatus");
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      if (statusEl) {
+        statusEl.textContent = ko
+          ? "⚠️ 이 브라우저는 음성인식을 지원하지 않습니다 (Chrome/Edge/Safari 권장)"
+          : "⚠️ Trình duyệt này không hỗ trợ nhận diện giọng nói";
+      }
+      return;
+    }
+
+    if (trState.listeningLang === langCode) {
+      stopTranslateVoice();
+      if (statusEl) statusEl.textContent = "";
+      return;
+    }
+
+    stopSequence();
+    stopTranslateVoice();
+
+    trState.sl = langCode === "vi" ? "vi" : "ko";
+    trState.tl = langCode === "vi" ? "ko" : "vi";
+    trState.autoDetect = false;
+    updateTrLangUi();
+
+    const rec = new SR();
+    rec.lang = langCode === "vi" ? "vi-VN" : "ko-KR";
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    trState.rec = rec;
+    trState.listeningLang = langCode;
+
+    const activeBtn = langCode === "vi" ? $("btnTrVoiceVi") : $("btnTrVoiceKo");
+    if (activeBtn) activeBtn.classList.add("is-listening");
+    if ($("btnTrMicSrc")) $("btnTrMicSrc").classList.add("is-listening");
+    if (statusEl) {
+      statusEl.textContent = langCode === "vi"
+        ? (ko ? "🎙️ 베트남어로 말씀하세요..." : "🎙️ Hãy nói tiếng Việt...")
+        : (ko ? "🎙️ 한국어로 말씀하세요..." : "🎙️ Hãy nói tiếng Hàn...");
+    }
+
+    let finalStr = "";
+    rec.onresult = (ev) => {
+      let interim = "";
+      for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
+        const piece = ev.results[i][0] ? ev.results[i][0].transcript : "";
+        if (ev.results[i].isFinal) finalStr += piece;
+        else interim += piece;
+      }
+      const shown = (finalStr + interim).trim();
+      if (shown && $("trInput")) {
+        $("trInput").value = shown;
+        updateTrCharCount();
+      }
+    };
+
+    rec.onerror = () => {
+      stopTranslateVoice();
+      if (statusEl) statusEl.textContent = ko ? "⚠️ 음성이 인식되지 않았습니다. 다시 눌러주세요." : "⚠️ Không nhận được giọng nói.";
+    };
+
+    rec.onend = () => {
+      const spoken = ($("trInput") ? $("trInput").value : finalStr).trim();
+      stopTranslateVoice();
+      if (spoken) {
+        if (statusEl) statusEl.textContent = ko ? "✅ 인식 완료! 번역 후 바로 읽어드립니다." : "✅ Đã nhận giọng nói! Đang dịch & phát âm...";
+        runFullTranslate(spoken, autoSpeakOut);
+      } else if (statusEl) {
+        statusEl.textContent = "";
+      }
+    };
+
+    try {
+      rec.start();
+    } catch (_) {
+      stopTranslateVoice();
+    }
+  }
+
+  function applyV10Labels() {
+    const ko = isKoUi();
+    if ($("btnOpenDictMobile")) $("btnOpenDictMobile").textContent = ko ? "🌐 번역" : "🌐 Dịch";
+    if ($("btnToggleBackup")) $("btnToggleBackup").textContent = ko ? "💾 백업" : "💾 Sao lưu";
+    if ($("btnTrOpenDict")) $("btnTrOpenDict").textContent = ko ? "🔍 사전 모달" : "🔍 Từ điển";
+    if ($("trInput")) {
+      $("trInput").placeholder = ko
+        ? "번역할 한국어나 베트남어를 입력하세요... (입력하면 자동 번역!)"
+        : "Nhập tiếng Việt hoặc tiếng Hàn để dịch ngay lập tức...";
+    }
+    if ($("btnTrMicSrc")) $("btnTrMicSrc").textContent = ko ? "🎤 음성입력" : "🎤 Nói";
+    if ($("btnTrSpeakSrc")) $("btnTrSpeakSrc").textContent = ko ? "🔊 원문" : "🔊 Gốc";
+    if ($("btnTrRun")) $("btnTrRun").textContent = ko ? "🌐 번역하기" : "🌐 Dịch ngay";
+    if ($("btnTrSpeakDst")) $("btnTrSpeakDst").textContent = ko ? "🔊 듣기" : "🔊 Nghe";
+    if ($("btnTrSpeakSlow")) $("btnTrSpeakSlow").textContent = ko ? "🐢 천천히" : "🐢 Chậm";
+    if ($("btnTrCopy")) $("btnTrCopy").textContent = ko ? "📋 복사" : "📋 Chép";
+    if ($("btnTrSaveVault") && !$("btnTrSaveVault").disabled) {
+      $("btnTrSaveVault").textContent = ko ? "🔁 복습장 저장" : "🔁 Lưu ôn tập";
+    }
+    if ($("trConvoTitle")) {
+      $("trConvoTitle").textContent = ko
+        ? "🎙️ 원터치 실시간 음성 통역 (말하면 번역 후 바로 읽어줌!)"
+        : "🎙️ Phiên dịch giọng nói trực tiếp (Nói là dịch & đọc ngay!)";
+    }
+    if ($("trPresetsLabel")) $("trPresetsLabel").textContent = ko ? "⚡ 빠른 테스트 · 실전 문장" : "⚡ Câu thực tế thử nhanh";
+    if ($("trHistoryTitle")) $("trHistoryTitle").textContent = ko ? "🕘 최근 번역 기록" : "🕘 Lịch sử dịch gần đây";
+    if ($("btnTrClearHistory")) $("btnTrClearHistory").textContent = ko ? "기록 지우기" : "Xóa lịch sử";
+    if (!trState.lastDst && $("trOutputText")) {
+      $("trOutputText").textContent = ko ? "여기에 번역 결과가 실시간으로 표시됩니다." : "Kết quả dịch trực tiếp sẽ hiển thị tại đây.";
+    }
+    updateTrLangUi();
+    renderTrQuickChips();
+    renderTrHistory();
+  }
+
+  function bindV10TranslateEvents() {
+    // Collapsible Backup Bar for ultra-clean desktop dashboard
+    if ($("btnToggleBackup") && $("backupBarWrap")) {
+      $("btnToggleBackup").addEventListener("click", () => {
+        const wrap = $("backupBarWrap");
+        const isCollapsed = wrap.classList.toggle("collapsed-v10");
+        $("btnToggleBackup").setAttribute("aria-expanded", String(!isCollapsed));
+        $("btnToggleBackup").classList.toggle("active", !isCollapsed);
+      });
+    }
+
+    if ($("btnTrOpenDict")) {
+      $("btnTrOpenDict").addEventListener("click", () => openDictModal($("trInput") ? $("trInput").value.trim() : ""));
+    }
+
+    if ($("btnTrAutoDetect")) {
+      $("btnTrAutoDetect").addEventListener("click", () => {
+        trState.autoDetect = !trState.autoDetect;
+        updateTrLangUi();
+      });
+    }
+
+    const swapLangs = () => {
+      const prevSl = trState.sl;
+      trState.sl = trState.tl;
+      trState.tl = prevSl;
+      trState.autoDetect = false;
+      updateTrLangUi();
+      if (trState.lastDst && $("trInput")) {
+        $("trInput").value = trState.lastDst;
+        updateTrCharCount();
+        runFullTranslate(trState.lastDst, false);
+      }
+    };
+    if ($("btnTrSwap")) $("btnTrSwap").addEventListener("click", swapLangs);
+    if ($("trSrcLangBtn")) $("trSrcLangBtn").addEventListener("click", swapLangs);
+    if ($("trDstLangBtn")) $("trDstLangBtn").addEventListener("click", swapLangs);
+
+    if ($("trInput")) {
+      $("trInput").addEventListener("input", () => {
+        updateTrCharCount();
+        clearTimeout(trState.debounceTimer);
+        const val = $("trInput").value;
+        if (!val.trim()) {
+          runFullTranslate("", false);
+          return;
+        }
+        trState.debounceTimer = setTimeout(() => runFullTranslate(val, false), 480);
+      });
+      $("trInput").addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          clearTimeout(trState.debounceTimer);
+          runFullTranslate($("trInput").value, false);
+        }
+      });
+    }
+
+    if ($("btnTrRun")) {
+      $("btnTrRun").addEventListener("click", () => {
+        clearTimeout(trState.debounceTimer);
+        runFullTranslate($("trInput") ? $("trInput").value : "", false);
+      });
+    }
+
+    if ($("btnTrClear")) {
+      $("btnTrClear").addEventListener("click", () => {
+        clearTimeout(trState.debounceTimer);
+        if ($("trInput")) {
+          $("trInput").value = "";
+          $("trInput").focus();
+        }
+        updateTrCharCount();
+        runFullTranslate("", false);
+      });
+    }
+
+    if ($("btnTrPaste")) {
+      $("btnTrPaste").addEventListener("click", async () => {
+        try {
+          const clip = await navigator.clipboard.readText();
+          if (clip && $("trInput")) {
+            $("trInput").value = clip.slice(0, 500);
+            updateTrCharCount();
+            runFullTranslate($("trInput").value, false);
+          }
+        } catch (_) {
+          if ($("trInput")) $("trInput").focus();
+        }
+      });
+    }
+
+    if ($("btnTrMicSrc")) $("btnTrMicSrc").addEventListener("click", () => startTranslateVoice(trState.sl, false));
+    if ($("btnTrVoiceKo")) $("btnTrVoiceKo").addEventListener("click", () => startTranslateVoice("ko", true));
+    if ($("btnTrVoiceVi")) $("btnTrVoiceVi").addEventListener("click", () => startTranslateVoice("vi", true));
+
+    if ($("btnTrSpeakSrc")) {
+      $("btnTrSpeakSrc").addEventListener("click", () => {
+        const txt = $("trInput") ? $("trInput").value.trim() : "";
+        if (txt) speakViaBrowserTTS(txt, trState.sl, false);
+      });
+    }
+    if ($("btnTrSpeakDst")) {
+      $("btnTrSpeakDst").addEventListener("click", () => {
+        if (trState.lastDst) speakViaBrowserTTS(trState.lastDst, trState.lastTl, false);
+      });
+    }
+    if ($("btnTrSpeakSlow")) {
+      $("btnTrSpeakSlow").addEventListener("click", () => {
+        if (trState.lastDst) speakViaBrowserTTS(trState.lastDst, trState.lastTl, true);
+      });
+    }
+    if ($("btnTrCopy")) {
+      $("btnTrCopy").addEventListener("click", async () => {
+        if (!trState.lastDst) return;
+        try {
+          await navigator.clipboard.writeText(trState.lastDst);
+          const btn = $("btnTrCopy");
+          const prev = btn.textContent;
+          btn.textContent = isKoUi() ? "✅ 복사됨!" : "✅ Đã chép!";
+          setTimeout(() => { btn.textContent = prev; }, 1600);
+        } catch (_) {}
+      });
+    }
+    if ($("btnTrSaveVault")) {
+      $("btnTrSaveVault").addEventListener("click", (e) => {
+        if (!trState.lastSrc || !trState.lastDst) return;
+        const koTxt = trState.lastSl === "ko" ? trState.lastSrc : trState.lastDst;
+        const viTxt = trState.lastSl === "vi" ? trState.lastSrc : trState.lastDst;
+        saveDictWordToVault(koTxt, viTxt, trState.lastPron, e.currentTarget);
+      });
+    }
+    if ($("btnTrClearHistory")) {
+      $("btnTrClearHistory").addEventListener("click", () => {
+        try { localStorage.removeItem(TR_HISTORY_KEY); } catch (_) {}
+        renderTrHistory();
+      });
+    }
+
+    applyV10Labels();
   }
 
   function bindV95Events() {
@@ -4569,6 +5191,7 @@
     bindEvents();
     bindDictEvents();
     bindV95Events();
+    bindV10TranslateEvents();
     refreshLevelItems();
     renderAll();
   }

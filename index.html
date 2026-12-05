@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=9.7" />
+  <link rel="stylesheet" href="./styles.css?v=10.0" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -25,38 +25,57 @@
       </div>
       <div class="mobile-appbar-right">
         <button id="btnStopAudioTop" class="mobile-stop-audio hidden" type="button" aria-label="소리 멈춤">⏹ 멈춤</button>
-        <button id="btnOpenDictMobile" class="mobile-dict-chip" type="button" aria-label="사전 열기">🔍 사전</button>
+        <button id="btnOpenDictMobile" class="mobile-dict-chip" type="button" aria-label="통번역 열기">🌐 번역</button>
         <span id="mobileStatMini" class="mobile-stat-mini">0/2000</span>
         <button id="btnQuickDir" class="mobile-dir-chip" type="button">🇰🇷→🇻🇳</button>
       </div>
     </header>
 
-    <!-- 대시보드 & 메뉴 드로어 (모바일: 슬라이드 메뉴 / PC: 상단 대시보드) -->
+    <!-- 대시보드 & 메뉴 드로어 (모바일: 슬라이드 메뉴 / PC: 슬림 통합 대시보드 v10.0) -->
     <div id="dashBackdrop" class="dash-backdrop hidden"></div>
-    <aside id="dashDrawer" class="dash-drawer" aria-label="Dashboard & Menu">
-      <div class="dash-drawer-head">
-        <div class="brand">
-          <span class="brand-logo">🌏</span>
-          <div>
-            <h1 id="appTitle">한·베 무료 양방향 학습실</h1>
-            <p id="appSubtitle" class="subtitle">2,000개 표현 · 느린 하노이 · 32개 역할극 · 평생 무료</p>
+    <aside id="dashDrawer" class="dash-drawer dash-v10" aria-label="Dashboard & Menu">
+      <div class="dash-v10-top">
+        <div class="dash-drawer-head">
+          <div class="brand">
+            <span class="brand-logo">🌏</span>
+            <div>
+              <div class="brand-title-row">
+                <h1 id="appTitle">한·베 무료 양방향 학습실</h1>
+                <span class="version-chip" id="badgeFree">v10.0 · 0원</span>
+              </div>
+              <p id="appSubtitle" class="subtitle">2,000표현 · 파파고급 한·베 통번역 · 32역할극 · 하노이 표준</p>
+            </div>
+          </div>
+          <button id="btnCloseMenu" class="drawer-close-btn" type="button" aria-label="메뉴 닫기">✕</button>
+        </div>
+
+        <div class="dash-v10-controls">
+          <div class="direction-switch" role="group" aria-label="Learning Direction">
+            <button id="dirKoToVi" class="dir-btn active" type="button">
+              🇰🇷 한국어 → 🇻🇳 베트남어
+            </button>
+            <button id="dirViToKo" class="dir-btn" type="button">
+              🇻🇳 Tiếng Việt → 🇰🇷 한국어
+            </button>
+          </div>
+
+          <div class="dash-v10-tools">
+            <div class="speed-pill" role="group" aria-label="Audio Playback Speed">
+              <span id="labelAudioSpeed" class="speed-label">🔊 속도</span>
+              <div class="speed-btns" id="speedBtns">
+                <button type="button" class="speed-btn" data-rate="0.85">0.85x</button>
+                <button type="button" class="speed-btn active" data-rate="1">1x</button>
+                <button type="button" class="speed-btn" data-rate="1.2">1.2x</button>
+              </div>
+            </div>
+            <button id="btnToggleBackup" class="dash-util-btn" type="button" aria-expanded="false" title="데이터 백업/복원">
+              💾 백업
+            </button>
           </div>
         </div>
-        <button id="btnCloseMenu" class="drawer-close-btn" type="button" aria-label="메뉴 닫기">✕</button>
       </div>
 
-      <div class="dash-section">
-        <div class="direction-switch" role="group" aria-label="Learning Direction">
-          <button id="dirKoToVi" class="dir-btn active" type="button">
-            🇰🇷 한국어 → 🇻🇳 베트남어
-          </button>
-          <button id="dirViToKo" class="dir-btn" type="button">
-            🇻🇳 Tiếng Việt → 🇰🇷 한국어
-          </button>
-        </div>
-      </div>
-
-      <section class="summary-strip">
+      <section class="summary-strip summary-strip-v10">
         <div class="summary-pill">
           <span id="labelStudied">학습 완료</span>
           <strong id="statStudied">0 / 2000</strong>
@@ -69,21 +88,12 @@
           <span id="labelDue">복습 필요</span>
           <strong id="statDue">0</strong>
         </div>
-        <div class="free-pill" id="badgeFree">💰 0원 · v9.7 하노이 북부 100% · 2,000개+</div>
-        <div class="speed-pill" role="group" aria-label="Audio Playback Speed">
-          <span id="labelAudioSpeed" class="speed-label">🔊 속도</span>
-          <div class="speed-btns" id="speedBtns">
-            <button type="button" class="speed-btn" data-rate="0.85">0.85x</button>
-            <button type="button" class="speed-btn active" data-rate="1">1x</button>
-            <button type="button" class="speed-btn" data-rate="1.2">1.2x</button>
-          </div>
-        </div>
       </section>
 
-      <nav class="level-bar" id="levelBar" aria-label="Level Selector"></nav>
+      <nav class="level-bar level-bar-v10" id="levelBar" aria-label="Level Selector"></nav>
 
-      <!-- 💾 내 학습 기록·단어장 1클릭 백업/복원 (v9.5) -->
-      <section class="backup-bar" aria-label="Backup and Restore">
+      <!-- 💾 내 학습 기록·단어장 1클릭 백업/복원 (기본 접힘 → 1클릭 펼침으로 깔끔하게!) -->
+      <section id="backupBarWrap" class="backup-bar collapsed-v10" aria-label="Backup and Restore">
         <div class="backup-bar-head">
           <span id="labelBackupTitle" class="backup-title">💾 학습기록·단어장 백업/복원</span>
           <span id="labelBackupMeta" class="backup-meta">기기 변경·초기화 대비</span>
@@ -97,9 +107,10 @@
       </section>
     </aside>
 
-    <!-- 학습 모드 탭 (6개 — PC 상단 / 모바일 하단 고정 앱 탭바) -->
-    <nav class="mode-tabs" role="tablist">
+    <!-- 학습 모드 탭 (7개 — PC 상단 / 모바일 하단 고정 앱 탭바) -->
+    <nav class="mode-tabs mode-tabs-v10" role="tablist">
       <button class="mode-tab active" data-mode="learn" type="button" id="tabLearn"><span class="tab-ic">📖</span><span class="tab-tx">배우기</span></button>
+      <button class="mode-tab mode-tab-translate" data-mode="translate" type="button" id="tabTranslate"><span class="tab-ic">🌐</span><span class="tab-tx">번역</span></button>
       <button class="mode-tab" data-mode="basics" type="button" id="tabBasics"><span class="tab-ic">🔤</span><span class="tab-tx">기초</span></button>
       <button class="mode-tab" data-mode="dialogue" type="button" id="tabDialogue"><span class="tab-ic">🎭</span><span class="tab-tx">역할극</span></button>
       <button class="mode-tab" data-mode="speak" type="button" id="tabSpeak"><span class="tab-ic">🎤</span><span class="tab-tx">말하기</span></button>
@@ -109,8 +120,8 @@
 
     <!-- 메인 영역 -->
     <main class="main-stage">
-      <!-- 🔍 눈에 확 띄는 한·베 무제한 사전 바로 열기 배너 (모바일/PC 공통) -->
-      <button id="btnDictQuickBanner" class="dict-quick-banner" type="button" aria-label="한·베 무제한 사전 열기">
+      <!-- 기존 사전 퀵배너는 v10 깔끔 대시보드를 위해 숨김 유지 (DOM 호환) -->
+      <button id="btnDictQuickBanner" class="dict-quick-banner hidden" type="button" aria-label="한·베 무제한 사전 열기">
         <span class="dqb-icon">🔍</span>
         <span class="dqb-texts">
           <strong id="dqbTitle">한·베 무제한 사전</strong>
@@ -199,6 +210,112 @@
             <span id="quickListArrow">▾</span>
           </button>
           <div class="quick-list hidden" id="quickList"></div>
+        </div>
+      </section>
+
+      <!-- 1.5. 🌐 파파고·구글 스타일 한·베 실시간 통번역 스튜디오 (v10.0 · 0원) -->
+      <section id="panelTranslate" class="panel">
+        <div class="tr-studio">
+          <!-- 상단 언어 전환 바 -->
+          <div class="tr-lang-bar">
+            <div class="tr-lang-pair">
+              <button id="trSrcLangBtn" class="tr-lang-pill active" type="button">🇰🇷 한국어</button>
+              <button id="btnTrSwap" class="tr-swap-btn" type="button" aria-label="언어 맞바꾸기" title="언어 맞바꾸기 (⇄)">⇄</button>
+              <button id="trDstLangBtn" class="tr-lang-pill" type="button">🇻🇳 베트남어</button>
+            </div>
+            <div class="tr-bar-right">
+              <button id="btnTrAutoDetect" class="tr-auto-pill active" type="button">✨ 자동감지 ON</button>
+              <button id="btnTrOpenDict" class="tr-dict-mini-btn" type="button">🔍 사전 모달</button>
+            </div>
+          </div>
+
+          <!-- 파파고·구글 스타일 2분할 입출력 카드 -->
+          <div class="tr-split-grid">
+            <!-- 입력 패널 -->
+            <div class="tr-pane tr-pane-src">
+              <div class="tr-pane-head">
+                <span id="trSrcBadge" class="tr-pane-label">입력 · 한국어</span>
+                <div class="tr-head-btns">
+                  <button id="btnTrPaste" class="tr-icon-btn" type="button" title="붙여넣기">📋</button>
+                  <button id="btnTrClear" class="tr-icon-btn" type="button" title="지우기">✕</button>
+                </div>
+              </div>
+              <textarea
+                id="trInput"
+                class="tr-textarea"
+                rows="4"
+                maxlength="500"
+                placeholder="번역할 한국어나 베트남어를 입력하세요... (입력하면 자동 번역!)"
+              ></textarea>
+              <div class="tr-pane-foot">
+                <div class="tr-foot-left">
+                  <button id="btnTrMicSrc" class="tr-tool-btn" type="button">🎤 음성입력</button>
+                  <button id="btnTrSpeakSrc" class="tr-tool-btn" type="button">🔊 원문</button>
+                  <span id="trCharCount" class="tr-char-count">0 / 500</span>
+                </div>
+                <button id="btnTrRun" class="btn btn-primary tr-go-btn" type="button">🌐 번역하기</button>
+              </div>
+            </div>
+
+            <!-- 번역 결과 패널 -->
+            <div class="tr-pane tr-pane-dst">
+              <div class="tr-pane-head">
+                <span id="trDstBadge" class="tr-pane-label is-dst">번역 결과 · 베트남어</span>
+                <span id="trEngineTag" class="tr-engine-tag">💰 0원 실시간</span>
+              </div>
+              <div id="trOutputWrap" class="tr-output-wrap">
+                <div id="trOutputText" class="tr-output-text is-placeholder">여기에 번역 결과가 실시간으로 표시됩니다.</div>
+                <div id="trOutputPron" class="tr-output-pron hidden"></div>
+              </div>
+              <div class="tr-pane-foot tr-foot-dst">
+                <div class="tr-foot-left">
+                  <button id="btnTrSpeakDst" class="btn btn-primary btn-mini" type="button" disabled>🔊 듣기</button>
+                  <button id="btnTrSpeakSlow" class="btn btn-soft btn-mini" type="button" disabled>🐢 천천히</button>
+                  <button id="btnTrCopy" class="tr-tool-btn" type="button" disabled>📋 복사</button>
+                </div>
+                <div class="tr-foot-right">
+                  <button id="btnTrSaveVault" class="btn btn-success btn-mini" type="button" disabled>🔁 복습장 저장</button>
+                  <a id="trNaverLink" class="tr-naver-btn hidden" href="#" target="_blank" rel="noopener noreferrer">📖 네이버</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 🎙️ 파파고 스타일 실시간 양방향 음성 통역 바 -->
+          <div class="tr-convo-card">
+            <div class="tr-convo-head">
+              <strong id="trConvoTitle">🎙️ 원터치 실시간 음성 통역 (말하면 번역 후 바로 읽어줌!)</strong>
+              <span id="trVoiceStatus" class="tr-voice-status"></span>
+            </div>
+            <div class="tr-convo-btns">
+              <button id="btnTrVoiceKo" class="tr-convo-btn is-ko" type="button">
+                <span class="tr-cv-ic">🎤</span>
+                <span class="tr-cv-tx"><strong>🇰🇷 한국어로 말하기</strong><small>→ 🇻🇳 베트남어 통역·재생</small></span>
+              </button>
+              <button id="btnTrVoiceVi" class="tr-convo-btn is-vi" type="button">
+                <span class="tr-cv-ic">🎤</span>
+                <span class="tr-cv-tx"><strong>🇻🇳 베트남어로 말하기</strong><small>→ 🇰🇷 한국어 통역·재생</small></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ⚡ 자주 쓰는 생활 문장 원터치 칩 -->
+          <div class="tr-presets-wrap">
+            <span id="trPresetsLabel" class="tr-section-cap">⚡ 빠른 테스트 · 실전 문장</span>
+            <div id="trQuickChips" class="tr-quick-chips"></div>
+          </div>
+
+          <!-- 💬 다른 표현 · 관련 예문 · 내장 단어장 일치 -->
+          <div id="trExtrasBox" class="tr-extras-box hidden"></div>
+
+          <!-- 🕘 최근 번역 기록 -->
+          <div id="trHistoryWrap" class="tr-history-wrap hidden">
+            <div class="tr-history-head">
+              <span id="trHistoryTitle" class="tr-section-cap">🕘 최근 번역 기록</span>
+              <button id="btnTrClearHistory" class="tr-clear-hist-btn" type="button">기록 지우기</button>
+            </div>
+            <div id="trHistoryList" class="tr-history-list"></div>
+          </div>
         </div>
       </section>
 
@@ -620,7 +737,7 @@
 
     <!-- 하단 안내 -->
     <footer class="footer-bar">
-      <span id="footerFree">💰 100% 무료 순수 웹앱 v9.7 (하노이 북부 표준 100% · 무제한 사전 · 이어폰 자동듣기 · 보안 CSP)</span>
+      <span id="footerFree">💰 100% 무료 순수 웹앱 v10.0 (한·베 파파고급 통번역 · 하노이 북부 100% · 보안 CSP)</span>
       <span id="footerIosTip" class="lan-badge">📱 아이폰: Safari 공유 → '홈 화면에 추가'로 앱처럼 사용!</span>
     </footer>
   </div>
@@ -670,6 +787,6 @@
   <audio id="myVoicePlayer" playsinline preload="auto"></audio>
   <script src="./data.js?v=9.7"></script>
   <script src="./visuals.js?v=8.1"></script>
-  <script src="./app.js?v=9.7"></script>
+  <script src="./app.js?v=10.0"></script>
 </body>
 </html>
