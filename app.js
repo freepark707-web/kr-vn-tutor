@@ -19,7 +19,7 @@
       labelMastered: "완전 익힘",
       labelDue: "복습 필요",
       labelAudioSpeed: "🔊 속도",
-      badgeFree: "v10.0 · 0원",
+      badgeFree: "v10.1 · 0원",
       tabLearn: "📖 배우기",
       tabTranslate: "🌐 번역",
       tabBasics: "🔤 기초",
@@ -197,12 +197,12 @@
     },
     vi_to_ko: {
       appTitle: "Phòng Học Hàn - Việt Miễn Phí",
-      appSubtitle: "2.000 câu · Giọng Hà Nội chậm & Seoul · Hangul · 32 nhập vai · 0đ",
+      appSubtitle: "2.000 câu · Dịch Hàn-Việt Papago · 32 nhập vai · Chuẩn Hà Nội",
       labelStudied: "Đã học",
       labelMastered: "Đã thuộc",
       labelDue: "Cần ôn tập",
       labelAudioSpeed: "🔊 Tốc độ",
-      badgeFree: "💰 0đ · v9.7 Chuẩn Hà Nội 100% · 2.000+ câu",
+      badgeFree: "v10.1 · 0đ",
       tabLearn: "📖 Học",
       tabTranslate: "🌐 Dịch",
       tabBasics: "🔤 Cơ bản",
@@ -1175,6 +1175,30 @@
 
     $("dirKoToVi").classList.toggle("active", state.direction === "ko_to_vi");
     $("dirViToKo").classList.toggle("active", state.direction === "vi_to_ko");
+    const koUi = state.direction === "ko_to_vi";
+    if ($("btnStopAudioTop")) $("btnStopAudioTop").textContent = koUi ? "⏹ 멈춤" : "⏹ Dừng";
+    if ($("btnToggleFilter")) $("btnToggleFilter").textContent = koUi ? "🔍 주제·검색" : "🔍 Chủ đề·Tìm";
+    if ($("btnVoiceRec") && !$("btnVoiceRec").classList.contains("recording")) {
+      $("btnVoiceRec").textContent = koUi ? "🎙️ 내 목소리 녹음·비교" : "🎙️ Ghi âm & so sánh giọng";
+    }
+    if ($("btnVoicePlayMine")) $("btnVoicePlayMine").textContent = koUi ? "▶ 내 발음 듣기" : "▶ Nghe lại giọng tôi";
+    if ($("iosDictationInput")) {
+      $("iosDictationInput").placeholder = koUi
+        ? "📱 아이폰 키보드 🎤 눌러 말하면 자동 채점!"
+        : "📱 Bấm 🎤 trên bàn phím iPhone để nói & chấm điểm!";
+    }
+    if ($("btnDictationGrade")) $("btnDictationGrade").textContent = koUi ? "✅ 채점" : "✅ Chấm điểm";
+    if ($("quizScoreText")) $("quizScoreText").textContent = `${t("quizScorePrefix")}${state.quiz ? state.quiz.score : 0}`;
+    if ($("customLevel")) {
+      const copts = $("customLevel").options;
+      if (copts[0]) copts[0].textContent = koUi ? "🐣 유치원" : "🐣 Mẫu giáo";
+      if (copts[1]) copts[1].textContent = koUi ? "🎒 초등" : "🎒 Tiểu học";
+      if (copts[2]) copts[2].textContent = koUi ? "📚 중·고등" : "📚 Trung học";
+      if (copts[3]) copts[3].textContent = koUi ? "💼 성인·실전" : "💼 Người lớn";
+    }
+    if ($("customKo")) $("customKo").placeholder = koUi ? "예: 오늘 점심 뭐 먹을까요?" : "VD: 오늘 점심 뭐 먹을까요?";
+    if ($("customVi")) $("customVi").placeholder = koUi ? "예: Trưa nay ăn gì?" : "VD: Trưa nay ăn gì?";
+    if ($("customPron")) $("customPron").placeholder = koUi ? "예: 쯔어 나이 안 지?" : "VD: oneul jeomsim mwo meogeulkkayo?";
     applyDictLabels();
     applyV95Labels();
     if (typeof applyV10Labels === "function") applyV10Labels();
@@ -4978,7 +5002,31 @@
   function applyV10Labels() {
     const ko = isKoUi();
     if ($("btnOpenDictMobile")) $("btnOpenDictMobile").textContent = ko ? "🌐 번역" : "🌐 Dịch";
-    if ($("btnToggleBackup")) $("btnToggleBackup").textContent = ko ? "💾 백업" : "💾 Sao lưu";
+    if ($("btnToggleBackup")) {
+      $("btnToggleBackup").textContent = ko ? "💾 백업" : "💾 Sao lưu";
+      $("btnToggleBackup").title = ko ? "데이터 백업/복원" : "Sao lưu & Khôi phục dữ liệu";
+    }
+    if ($("btnTrSwap")) $("btnTrSwap").title = ko ? "언어 맞바꾸기 (⇄)" : "Đổi chiều ngôn ngữ (⇄)";
+    if ($("btnTrPaste")) $("btnTrPaste").title = ko ? "붙여넣기" : "Dán";
+    if ($("btnTrClear")) $("btnTrClear").title = ko ? "지우기" : "Xóa";
+    if ($("trEngineTag") && !trState.lastDst) $("trEngineTag").textContent = ko ? "💰 0원 실시간" : "💰 0đ · Trực tiếp";
+    if ($("trNaverLink")) $("trNaverLink").textContent = ko ? "📖 네이버" : "📖 Từ điển Naver";
+    if ($("btnTrVoiceKo")) {
+      const st = $("btnTrVoiceKo").querySelector("strong");
+      const sm = $("btnTrVoiceKo").querySelector("small");
+      if (st) st.textContent = ko ? "🇰🇷 한국어로 말하기" : "🇰🇷 Nói tiếng Hàn";
+      if (sm) sm.textContent = ko ? "→ 🇻🇳 베트남어 통역·재생" : "→ 🇻🇳 Dịch & đọc tiếng Việt";
+    }
+    if ($("btnTrVoiceVi")) {
+      const st = $("btnTrVoiceVi").querySelector("strong");
+      const sm = $("btnTrVoiceVi").querySelector("small");
+      if (st) st.textContent = ko ? "🇻🇳 베트남어로 말하기" : "🇻🇳 Nói tiếng Việt";
+      if (sm) sm.textContent = ko ? "→ 🇰🇷 한국어 통역·재생" : "→ 🇰🇷 Dịch & đọc tiếng Hàn";
+    }
+    if (!trState.lastSrc) {
+      trState.sl = ko ? "ko" : "vi";
+      trState.tl = ko ? "vi" : "ko";
+    }
     if ($("btnTrOpenDict")) $("btnTrOpenDict").textContent = ko ? "🔍 사전 모달" : "🔍 Từ điển";
     if ($("trInput")) {
       $("trInput").placeholder = ko
@@ -4991,7 +5039,7 @@
     if ($("btnTrSpeakDst")) $("btnTrSpeakDst").textContent = ko ? "🔊 듣기" : "🔊 Nghe";
     if ($("btnTrSpeakSlow")) $("btnTrSpeakSlow").textContent = ko ? "🐢 천천히" : "🐢 Chậm";
     if ($("btnTrCopy")) $("btnTrCopy").textContent = ko ? "📋 복사" : "📋 Chép";
-    if ($("btnTrSaveVault") && !$("btnTrSaveVault").disabled) {
+    if ($("btnTrSaveVault") && !String($("btnTrSaveVault").textContent || "").includes("✅")) {
       $("btnTrSaveVault").textContent = ko ? "🔁 복습장 저장" : "🔁 Lưu ôn tập";
     }
     if ($("trConvoTitle")) {
