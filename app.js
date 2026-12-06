@@ -19,7 +19,7 @@
       labelMastered: "완전 익힘",
       labelDue: "복습 필요",
       labelAudioSpeed: "🔊 속도",
-      badgeFree: "v10.2 · 0원",
+      badgeFree: "v10.3 · 0원",
       tabLearn: "📖 배우기",
       tabTranslate: "🌐 번역",
       tabBasics: "🔤 기초",
@@ -202,7 +202,7 @@
       labelMastered: "Đã thuộc",
       labelDue: "Cần ôn tập",
       labelAudioSpeed: "🔊 Tốc độ",
-      badgeFree: "v10.2 · 0đ",
+      badgeFree: "v10.3 · 0đ",
       tabLearn: "📖 Học",
       tabTranslate: "🌐 Dịch",
       tabBasics: "🔤 Cơ bản",
@@ -4572,10 +4572,16 @@
     lastSl: "ko",
     lastTl: "vi",
     rec: null,
+    mediaRec: null,
+    mediaStream: null,
+    vadTimer: null,
+    audioCtx: null,
     listeningLang: "",
     iosAutoSpeakPending: false,
     manualStopRequested: false,
   };
+
+  const CLOUDFLARE_STT_URL = "https://proud-brook-b962.freepark707.workers.dev/stt";
 
   const TR_PRESETS = [
     { icon: "👋", ko: "처음 뵙겠습니다. 잘 부탁드립니다.", vi: "Rất vui được gặp anh chị. Mong được giúp đỡ ạ." },
@@ -4965,6 +4971,28 @@
   }
 
   function stopTranslateVoice(forceAbort = true) {
+    if (trState.vadTimer) {
+      clearInterval(trState.vadTimer);
+      trState.vadTimer = null;
+    }
+    if (trState.audioCtx) {
+      try { trState.audioCtx.close(); } catch (_) {}
+      trState.audioCtx = null;
+    }
+    if (trState.mediaRec) {
+      const mr = trState.mediaRec;
+      if (forceAbort) {
+        try { mr.onstop = null; } catch (_) {}
+      }
+      try {
+        if (mr.state === "recording") mr.stop();
+      } catch (_) {}
+      if (forceAbort) trState.mediaRec = null;
+    }
+    if (forceAbort && trState.mediaStream) {
+      try { trState.mediaStream.getTracks().forEach((tr) => tr.stop()); } catch (_) {}
+      trState.mediaStream = null;
+    }
     if (trState.rec) {
       try {
         if (forceAbort) trState.rec.abort();
@@ -4981,30 +5009,177 @@
     }
   }
 
+  function pickRecorderMime() {
+    if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) return { mime: "", ext: "mp4" };
+    const candidates = [
+      { mime: "audio/mp4", ext: "mp4" },
+      { mime: "audio/webm;codecs=opus", ext: "webm" },
+      { mime: "audio/webm", ext: "webm" },
+      { mime: "audio/ogg;codecs=opus", ext: "ogg" },
+    ];
+    for (const c of candidates) {
+      try {
+        if (MediaRecorder.isTypeSupported(c.mime)) return c;
+      } catch (_) {}
+    }
+    return { mime: "", ext: "mp4" };
+  }
+
+  async function transcribeViaCloudflareWhisper(blob, ext, langCode) {
+    const fd = new FormData();
+    fd.append("file", blob, `voice.${ext}`);
+    fd.append("language", langCode === "vi" ? "vi" : "ko");
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const tid = ctrl ? setTimeout(() => ctrl.abort(), 16000) : null;
+    try {
+      const r = await fetch(CLOUDFLARE_STT_URL, {
+        method: "POST",
+        body: fd,
+        signal: ctrl ? ctrl.signal : undefined,
+      });
+      if (!r.ok) throw new Error(`STT HTTP ${r.status}`);
+      const j = await r.json();
+      return String(j.text || "").trim();
+    } finally {
+      if (tid) clearTimeout(tid);
+    }
+  }
+
+  async function startWhisperVoiceInterpret(langCode, autoSpeakOut = true) {
+    const ko = isKoUi();
+    const statusEl = $("trVoiceStatus");
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    });
+    trState.mediaStream = stream;
+
+    const chosen = pickRecorderMime();
+    const opts = chosen.mime ? { mimeType: chosen.mime } : {};
+    const mr = new MediaRecorder(stream, opts);
+    trState.mediaRec = mr;
+    trState.listeningLang = langCode;
+
+    const activeBtn = langCode === "vi" ? $("btnTrVoiceVi") : $("btnTrVoiceKo");
+    if (activeBtn) activeBtn.classList.add("is-listening");
+    if ($("btnTrMicSrc")) $("btnTrMicSrc").classList.add("is-listening");
+    if (statusEl) {
+      statusEl.textContent = langCode === "vi"
+        ? (ko ? "🎙️ 베트남어로 말씀하세요... (말 끝나면 자동 통역!)" : "🎙️ Hãy nói tiếng Việt... (Dừng nói là tự dịch!)")
+        : (ko ? "🎙️ 한국어로 말씀하세요... (말 끝나면 자동 통역!)" : "🎙️ Hãy nói tiếng Hàn... (Dừng nói là tự dịch!)");
+    }
+
+    const chunks = [];
+    let speechDetected = false;
+    let lastLoudAt = Date.now();
+    const startedAt = Date.now();
+    let peakRms = 0;
+
+    mr.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+    };
+
+    // Real-time Auto-Silence VAD (stops automatically 1.2s after user finishes speaking — ZERO 2nd tap needed!)
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        const ctx = new AC();
+        trState.audioCtx = ctx;
+        const srcNode = ctx.createMediaStreamSource(stream);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 1024;
+        srcNode.connect(analyser);
+        const buf = new Uint8Array(analyser.fftSize);
+        let noiseSamples = [];
+        let noiseFloor = 0.012;
+
+        trState.vadTimer = setInterval(() => {
+          if (!trState.mediaRec || trState.mediaRec.state !== "recording") return;
+          analyser.getByteTimeDomainData(buf);
+          let sumSq = 0;
+          for (let i = 0; i < buf.length; i += 1) {
+            const v = (buf[i] - 128) / 128;
+            sumSq += v * v;
+          }
+          const rms = Math.sqrt(sumSq / buf.length);
+          if (rms > peakRms) peakRms = rms;
+          const now = Date.now();
+          const elapsed = now - startedAt;
+
+          if (elapsed < 280) {
+            noiseSamples.push(rms);
+            if (noiseSamples.length) {
+              noiseFloor = Math.min(0.035, (noiseSamples.reduce((a, b) => a + b, 0) / noiseSamples.length) * 1.4);
+            }
+            return;
+          }
+
+          const thresh = Math.max(0.018, noiseFloor * 2.0);
+          if (rms > thresh) {
+            speechDetected = true;
+            lastLoudAt = now;
+          }
+
+          // Auto-stop 1.2s after user finishes speaking, OR 5.5s total silence, OR 14s max turn
+          if ((speechDetected && now - lastLoudAt >= 1200 && elapsed >= 1100) || (!speechDetected && elapsed >= 5500) || elapsed >= 14000) {
+            stopTranslateVoice(false);
+          }
+        }, 70);
+      }
+    } catch (_) {
+      // If AudioContext unavailable, user can still tap button to finish or 8s auto-stop
+      trState.vadTimer = setTimeout(() => stopTranslateVoice(false), 8000);
+    }
+
+    mr.onstop = async () => {
+      const wasManual = trState.manualStopRequested;
+      if (trState.vadTimer) { clearInterval(trState.vadTimer); clearTimeout(trState.vadTimer); trState.vadTimer = null; }
+      if (trState.audioCtx) { try { trState.audioCtx.close(); } catch (_) {} trState.audioCtx = null; }
+      if (trState.mediaStream) { try { trState.mediaStream.getTracks().forEach((tr) => tr.stop()); } catch (_) {} trState.mediaStream = null; }
+      trState.mediaRec = null;
+      trState.listeningLang = "";
+      trState.manualStopRequested = false;
+      ["btnTrMicSrc", "btnTrVoiceKo", "btnTrVoiceVi"].forEach((id) => {
+        if ($(id)) $(id).classList.remove("is-listening");
+      });
+
+      const blob = new Blob(chunks, { type: mr.mimeType || chosen.mime || "audio/mp4" });
+      if (blob.size < 900 || (!speechDetected && !wasManual && peakRms < 0.012)) {
+        if (statusEl) statusEl.textContent = ko ? "🔇 목소리가 들리지 않았어요. 버튼을 누르고 말씀해 주세요!" : "🔇 Chưa nghe thấy giọng nói. Bấm nút và nói lại nhé!";
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = ko ? "⚡ 초고속 음성 인식 & 통역 중..." : "⚡ Đang nhận diện giọng nói & dịch...";
+      try {
+        const heard = await transcribeViaCloudflareWhisper(blob, chosen.ext, langCode);
+        const lowNoise = /^(mbc|sbs|kbs|thanks for watching|thank you for watching|subtitles|구독|좋아요|시청해 주셔서|cảm ơn các bạn đã theo dõi)/i.test(heard);
+        if (!heard || (lowNoise && !speechDetected)) {
+          if (statusEl) statusEl.textContent = ko ? "⚠️ 음성이 또렷하지 않았어요. 다시 눌러 말씀해 주세요!" : "⚠️ Chưa nghe rõ — hãy bấm nói lại nhé!";
+          return;
+        }
+        if ($("trInput")) {
+          $("trInput").value = heard;
+          updateTrCharCount();
+        }
+        if (statusEl) statusEl.textContent = ko ? "✅ 통역 완료! 원어민 발음으로 읽어드립니다." : "✅ Đã dịch xong! Đang phát âm chuẩn...";
+        await runFullTranslate(heard, autoSpeakOut);
+      } catch (_) {
+        if (statusEl) statusEl.textContent = ko ? "⚠️ 일시적 통신 오류 — 다시 한 번 눌러주세요!" : "⚠️ Lỗi mạng tạm thời — vui lòng bấm lại!";
+      }
+    };
+
+    mr.start(250);
+  }
+
   function startTranslateVoice(langCode, autoSpeakOut = true) {
     const ko = isKoUi();
     const statusEl = $("trVoiceStatus");
     unlockIosTranslateAudio();
 
-    // Tapping the same active mic button stops cleanly (NOT abort!) so iOS immediately translates spoken text!
-    if (trState.listeningLang === langCode && trState.rec) {
+    // Tapping the same active mic button immediately finishes & translates!
+    if (trState.listeningLang === langCode && (trState.mediaRec || trState.rec)) {
       trState.manualStopRequested = true;
-      if (statusEl) statusEl.textContent = ko ? "⏳ 인식 마무리 중... 바로 통역합니다!" : "⏳ Đang hoàn tất & dịch ngay...";
+      if (statusEl) statusEl.textContent = ko ? "⚡ 인식 마무리 중... 바로 통역합니다!" : "⚡ Đang hoàn tất & dịch ngay...";
       stopTranslateVoice(false);
-      return;
-    }
-
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR || isIosStandalonePwa()) {
-      if (isIosDevice()) {
-        enterIosDictationTranslateMode(langCode, autoSpeakOut);
-        return;
-      }
-      if (statusEl) {
-        statusEl.textContent = ko
-          ? "⚠️ 이 브라우저는 음성인식을 지원하지 않습니다 (Chrome/Edge/Safari 권장)"
-          : "⚠️ Trình duyệt này không hỗ trợ nhận diện giọng nói";
-      }
       return;
     }
 
@@ -5023,6 +5198,46 @@
       updateTrCharCount();
     }
 
+    // 1) PRIMARY UNIVERSAL ENGINE (iPhone Safari · iPhone PWA · iPhone Chrome · Android · PC):
+    //    1-Tap MediaRecorder + Auto-Silence VAD + 0.4s Cloudflare Groq Whisper Large v3 Turbo!
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== "undefined") {
+      startWhisperVoiceInterpret(langCode, autoSpeakOut).catch((err) => {
+        stopTranslateVoice(true);
+        const msg = String((err && err.name) || "");
+        if (msg === "NotAllowedError" || msg === "PermissionDeniedError") {
+          if (statusEl) {
+            statusEl.textContent = ko
+              ? "🔒 마이크 권한을 허용해 주세요! (설정 → Safari → 마이크 허용)"
+              : "🔒 Vui lòng cho phép quyền Micro trong trình duyệt!";
+          }
+          return;
+        }
+        // Fallback to Web Speech API if microphone capture failed on desktop/older browser
+        startLegacyWebSpeechVoice(langCode, autoSpeakOut);
+      });
+      return;
+    }
+
+    startLegacyWebSpeechVoice(langCode, autoSpeakOut);
+  }
+
+  function startLegacyWebSpeechVoice(langCode, autoSpeakOut = true) {
+    const ko = isKoUi();
+    const statusEl = $("trVoiceStatus");
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      if (isIosDevice()) {
+        enterIosDictationTranslateMode(langCode, autoSpeakOut);
+        return;
+      }
+      if (statusEl) {
+        statusEl.textContent = ko
+          ? "⚠️ 이 브라우저는 마이크 음성인식을 지원하지 않습니다."
+          : "⚠️ Trình duyệt này không hỗ trợ nhận diện giọng nói.";
+      }
+      return;
+    }
+
     const rec = new SR();
     rec.lang = langCode === "vi" ? "vi-VN" : "ko-KR";
     rec.continuous = false;
@@ -5035,18 +5250,13 @@
     if (activeBtn) activeBtn.classList.add("is-listening");
     if ($("btnTrMicSrc")) $("btnTrMicSrc").classList.add("is-listening");
     if (statusEl) {
-      const tapHint = isIosDevice()
-        ? (ko ? " (말 끝나면 버튼 한 번 더 탭!)" : " (Nói xong bấm lại nút!)")
-        : "";
       statusEl.textContent = langCode === "vi"
-        ? (ko ? `🎙️ 베트남어로 말씀하세요...${tapHint}` : `🎙️ Hãy nói tiếng Việt...${tapHint}`)
-        : (ko ? `🎙️ 한국어로 말씀하세요...${tapHint}` : `🎙️ Hãy nói tiếng Hàn...${tapHint}`);
+        ? (ko ? "🎙️ 베트남어로 말씀하세요..." : "🎙️ Hãy nói tiếng Việt...")
+        : (ko ? "🎙️ 한국어로 말씀하세요..." : "🎙️ Hãy nói tiếng Hàn...");
     }
 
     let finalStr = "";
     let latestShown = "";
-    let fellBackToIosDictation = false;
-
     rec.onresult = (ev) => {
       let interim = "";
       for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
@@ -5063,42 +5273,21 @@
         }
       }
     };
-
-    rec.onerror = (ev) => {
-      const errCode = (ev && ev.error) || "";
+    rec.onerror = () => {
       stopTranslateVoice(true);
-      if (isIosDevice() && ["not-allowed", "service-not-allowed", "audio-capture", "aborted", "network"].includes(errCode)) {
-        fellBackToIosDictation = true;
-        enterIosDictationTranslateMode(langCode, autoSpeakOut);
-        return;
-      }
-      if (statusEl) {
-        statusEl.textContent = isIosDevice()
-          ? (ko ? "⚠️ 마이크 인식 실패 — 버튼 다시 누르거나 아이폰 키보드 🎤를 사용해 보세요!" : "⚠️ Chưa nghe rõ — thử lại hoặc bấm 🎤 trên bàn phím iPhone!")
-          : (ko ? "⚠️ 음성이 인식되지 않았습니다. 다시 눌러주세요." : "⚠️ Không nhận được giọng nói.");
-      }
+      if (statusEl) statusEl.textContent = ko ? "⚠️ 음성이 인식되지 않았습니다. 다시 눌러주세요." : "⚠️ Không nhận được giọng nói.";
     };
-
     rec.onend = () => {
-      if (fellBackToIosDictation) return;
       const spoken = (latestShown || ($("trInput") ? $("trInput").value : "") || finalStr).trim();
       stopTranslateVoice(true);
       if (spoken) {
-        if (statusEl) statusEl.textContent = ko ? "✅ 인식 완료! 번역 후 바로 읽어드립니다." : "✅ Đã nhận giọng nói! Đang dịch & phát âm...";
+        if (statusEl) statusEl.textContent = ko ? "✅ 통역 완료! 바로 읽어드립니다." : "✅ Đã dịch xong! Đang phát âm...";
         runFullTranslate(spoken, autoSpeakOut);
       } else if (statusEl) {
         statusEl.textContent = "";
       }
     };
-
-    try {
-      rec.start();
-    } catch (_) {
-      stopTranslateVoice(true);
-      if (isIosDevice()) {
-        enterIosDictationTranslateMode(langCode, autoSpeakOut);
-      }
-    }
+    try { rec.start(); } catch (_) { stopTranslateVoice(true); }
   }
 
   function applyV10Labels() {
