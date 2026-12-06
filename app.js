@@ -19,7 +19,7 @@
       labelMastered: "완전 익힘",
       labelDue: "복습 필요",
       labelAudioSpeed: "🔊 속도",
-      badgeFree: "v10.1 · 0원",
+      badgeFree: "v10.2 · 0원",
       tabLearn: "📖 배우기",
       tabTranslate: "🌐 번역",
       tabBasics: "🔤 기초",
@@ -202,7 +202,7 @@
       labelMastered: "Đã thuộc",
       labelDue: "Cần ôn tập",
       labelAudioSpeed: "🔊 Tốc độ",
-      badgeFree: "v10.1 · 0đ",
+      badgeFree: "v10.2 · 0đ",
       tabLearn: "📖 Học",
       tabTranslate: "🌐 Dịch",
       tabBasics: "🔤 Cơ bản",
@@ -4573,6 +4573,8 @@
     lastTl: "vi",
     rec: null,
     listeningLang: "",
+    iosAutoSpeakPending: false,
+    manualStopRequested: false,
   };
 
   const TR_PRESETS = [
@@ -4907,22 +4909,97 @@
     }
   }
 
-  function stopTranslateVoice() {
-    if (trState.rec) {
-      try { trState.rec.abort(); } catch (_) {}
-      trState.rec = null;
+  function isIosDevice() {
+    const ua = navigator.userAgent || "";
+    return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+
+  function isIosStandalonePwa() {
+    return isIosDevice() && (window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches));
+  }
+
+  function unlockIosTranslateAudio() {
+    try {
+      if ("speechSynthesis" in window) {
+        const u = new SpeechSynthesisUtterance(" ");
+        u.volume = 0;
+        u.rate = 2;
+        window.speechSynthesis.speak(u);
+      }
+    } catch (_) {}
+    try {
+      if (audioPlayer && !audioPlayer.src) {
+        audioPlayer.muted = true;
+        audioPlayer.play().catch(() => {});
+        audioPlayer.pause();
+        audioPlayer.muted = false;
+      }
+    } catch (_) {}
+  }
+
+  function enterIosDictationTranslateMode(langCode, autoSpeakOut = true) {
+    const ko = isKoUi();
+    stopTranslateVoice(true);
+    trState.sl = langCode === "vi" ? "vi" : "ko";
+    trState.tl = langCode === "vi" ? "ko" : "vi";
+    trState.autoDetect = false;
+    trState.iosAutoSpeakPending = Boolean(autoSpeakOut);
+    updateTrLangUi();
+
+    const inp = $("trInput");
+    if (inp) {
+      inp.value = "";
+      updateTrCharCount();
+      inp.focus();
+      try { inp.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (_) {}
     }
-    trState.listeningLang = "";
-    ["btnTrMicSrc", "btnTrVoiceKo", "btnTrVoiceVi"].forEach((id) => {
-      if ($(id)) $(id).classList.remove("is-listening");
-    });
+    const statusEl = $("trVoiceStatus");
+    if (statusEl) {
+      const targetName = langCode === "vi"
+        ? (ko ? "베트남어" : "tiếng Việt")
+        : (ko ? "한국어" : "tiếng Hàn");
+      statusEl.textContent = ko
+        ? `📱 아이폰 통역 대기 (${targetName}) — 키보드 오른쪽 아래 🎤 눌러 말씀하시면 자동 번역·재생!`
+        : `📱 Chế độ iPhone (${targetName}) — Bấm 🎤 trên bàn phím để nói, tự động dịch & đọc!`;
+    }
+  }
+
+  function stopTranslateVoice(forceAbort = true) {
+    if (trState.rec) {
+      try {
+        if (forceAbort) trState.rec.abort();
+        else trState.rec.stop();
+      } catch (_) {}
+      if (forceAbort) trState.rec = null;
+    }
+    if (forceAbort) {
+      trState.listeningLang = "";
+      trState.manualStopRequested = false;
+      ["btnTrMicSrc", "btnTrVoiceKo", "btnTrVoiceVi"].forEach((id) => {
+        if ($(id)) $(id).classList.remove("is-listening");
+      });
+    }
   }
 
   function startTranslateVoice(langCode, autoSpeakOut = true) {
     const ko = isKoUi();
     const statusEl = $("trVoiceStatus");
+    unlockIosTranslateAudio();
+
+    // Tapping the same active mic button stops cleanly (NOT abort!) so iOS immediately translates spoken text!
+    if (trState.listeningLang === langCode && trState.rec) {
+      trState.manualStopRequested = true;
+      if (statusEl) statusEl.textContent = ko ? "⏳ 인식 마무리 중... 바로 통역합니다!" : "⏳ Đang hoàn tất & dịch ngay...";
+      stopTranslateVoice(false);
+      return;
+    }
+
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) {
+    if (!SR || isIosStandalonePwa()) {
+      if (isIosDevice()) {
+        enterIosDictationTranslateMode(langCode, autoSpeakOut);
+        return;
+      }
       if (statusEl) {
         statusEl.textContent = ko
           ? "⚠️ 이 브라우저는 음성인식을 지원하지 않습니다 (Chrome/Edge/Safari 권장)"
@@ -4931,22 +5008,24 @@
       return;
     }
 
-    if (trState.listeningLang === langCode) {
-      stopTranslateVoice();
-      if (statusEl) statusEl.textContent = "";
-      return;
-    }
-
     stopSequence();
-    stopTranslateVoice();
+    stopTranslateVoice(true);
+    trState.iosAutoSpeakPending = false;
+    trState.manualStopRequested = false;
 
     trState.sl = langCode === "vi" ? "vi" : "ko";
     trState.tl = langCode === "vi" ? "ko" : "vi";
     trState.autoDetect = false;
     updateTrLangUi();
 
+    if ($("trInput")) {
+      $("trInput").value = "";
+      updateTrCharCount();
+    }
+
     const rec = new SR();
     rec.lang = langCode === "vi" ? "vi-VN" : "ko-KR";
+    rec.continuous = false;
     rec.interimResults = true;
     rec.maxAlternatives = 1;
     trState.rec = rec;
@@ -4956,12 +5035,18 @@
     if (activeBtn) activeBtn.classList.add("is-listening");
     if ($("btnTrMicSrc")) $("btnTrMicSrc").classList.add("is-listening");
     if (statusEl) {
+      const tapHint = isIosDevice()
+        ? (ko ? " (말 끝나면 버튼 한 번 더 탭!)" : " (Nói xong bấm lại nút!)")
+        : "";
       statusEl.textContent = langCode === "vi"
-        ? (ko ? "🎙️ 베트남어로 말씀하세요..." : "🎙️ Hãy nói tiếng Việt...")
-        : (ko ? "🎙️ 한국어로 말씀하세요..." : "🎙️ Hãy nói tiếng Hàn...");
+        ? (ko ? `🎙️ 베트남어로 말씀하세요...${tapHint}` : `🎙️ Hãy nói tiếng Việt...${tapHint}`)
+        : (ko ? `🎙️ 한국어로 말씀하세요...${tapHint}` : `🎙️ Hãy nói tiếng Hàn...${tapHint}`);
     }
 
     let finalStr = "";
+    let latestShown = "";
+    let fellBackToIosDictation = false;
+
     rec.onresult = (ev) => {
       let interim = "";
       for (let i = ev.resultIndex; i < ev.results.length; i += 1) {
@@ -4970,20 +5055,34 @@
         else interim += piece;
       }
       const shown = (finalStr + interim).trim();
-      if (shown && $("trInput")) {
-        $("trInput").value = shown;
-        updateTrCharCount();
+      if (shown) {
+        latestShown = shown;
+        if ($("trInput")) {
+          $("trInput").value = shown;
+          updateTrCharCount();
+        }
       }
     };
 
-    rec.onerror = () => {
-      stopTranslateVoice();
-      if (statusEl) statusEl.textContent = ko ? "⚠️ 음성이 인식되지 않았습니다. 다시 눌러주세요." : "⚠️ Không nhận được giọng nói.";
+    rec.onerror = (ev) => {
+      const errCode = (ev && ev.error) || "";
+      stopTranslateVoice(true);
+      if (isIosDevice() && ["not-allowed", "service-not-allowed", "audio-capture", "aborted", "network"].includes(errCode)) {
+        fellBackToIosDictation = true;
+        enterIosDictationTranslateMode(langCode, autoSpeakOut);
+        return;
+      }
+      if (statusEl) {
+        statusEl.textContent = isIosDevice()
+          ? (ko ? "⚠️ 마이크 인식 실패 — 버튼 다시 누르거나 아이폰 키보드 🎤를 사용해 보세요!" : "⚠️ Chưa nghe rõ — thử lại hoặc bấm 🎤 trên bàn phím iPhone!")
+          : (ko ? "⚠️ 음성이 인식되지 않았습니다. 다시 눌러주세요." : "⚠️ Không nhận được giọng nói.");
+      }
     };
 
     rec.onend = () => {
-      const spoken = ($("trInput") ? $("trInput").value : finalStr).trim();
-      stopTranslateVoice();
+      if (fellBackToIosDictation) return;
+      const spoken = (latestShown || ($("trInput") ? $("trInput").value : "") || finalStr).trim();
+      stopTranslateVoice(true);
       if (spoken) {
         if (statusEl) statusEl.textContent = ko ? "✅ 인식 완료! 번역 후 바로 읽어드립니다." : "✅ Đã nhận giọng nói! Đang dịch & phát âm...";
         runFullTranslate(spoken, autoSpeakOut);
@@ -4995,7 +5094,10 @@
     try {
       rec.start();
     } catch (_) {
-      stopTranslateVoice();
+      stopTranslateVoice(true);
+      if (isIosDevice()) {
+        enterIosDictationTranslateMode(langCode, autoSpeakOut);
+      }
     }
   }
 
@@ -5105,7 +5207,15 @@
           runFullTranslate("", false);
           return;
         }
-        trState.debounceTimer = setTimeout(() => runFullTranslate(val, false), 480);
+        const autoSpeak = Boolean(trState.iosAutoSpeakPending);
+        const waitMs = autoSpeak ? 950 : 480;
+        trState.debounceTimer = setTimeout(() => {
+          if (autoSpeak) {
+            trState.iosAutoSpeakPending = false;
+            if ($("trVoiceStatus")) $("trVoiceStatus").textContent = isKoUi() ? "✅ 아이폰 받아쓰기 완료! 번역 후 바로 읽어드립니다." : "✅ Đã nhận giọng nói iPhone! Đang dịch & phát âm...";
+          }
+          runFullTranslate(val, autoSpeak);
+        }, waitMs);
       });
       $("trInput").addEventListener("keydown", (e) => {
         if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
