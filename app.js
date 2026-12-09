@@ -14,12 +14,12 @@
   const UI_TEXT = {
     ko_to_vi: {
       appTitle: "한·베 무료 양방향 학습실",
-      appSubtitle: "2,000표현 · 파파고급 한·베 통번역 · 32역할극 · 하노이 표준",
+      appSubtitle: "2,150표현 · 초급1(1~15과) · 달력 · 파파고급 통번역 · 37역할극",
       labelStudied: "학습 완료",
       labelMastered: "완전 익힘",
       labelDue: "복습 필요",
       labelAudioSpeed: "🔊 속도",
-      badgeFree: "v10.4 · 0원",
+      badgeFree: "v10.5 · 0원",
       tabLearn: "📖 배우기",
       tabTranslate: "🌐 번역",
       tabBasics: "🔤 기초·달력",
@@ -214,12 +214,12 @@
     },
     vi_to_ko: {
       appTitle: "Phòng Học Hàn - Việt Miễn Phí",
-      appSubtitle: "2.000 câu · Dịch Hàn-Việt Papago · 32 nhập vai · Chuẩn Hà Nội",
+      appSubtitle: "2.150 câu · Sơ cấp 1 (15 bài) · Lịch · Dịch Papago · 37 nhập vai",
       labelStudied: "Đã học",
       labelMastered: "Đã thuộc",
       labelDue: "Cần ôn tập",
       labelAudioSpeed: "🔊 Tốc độ",
-      badgeFree: "v10.4 · 0đ",
+      badgeFree: "v10.5 · 0đ",
       tabLearn: "📖 Học",
       tabTranslate: "🌐 Dịch",
       tabBasics: "🔤 Cơ bản·Lịch",
@@ -1257,6 +1257,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `level-btn ${state.level === lvl.id ? "active" : ""}`;
+      btn.dataset.level = lvl.id;
       const st = stats.byLevel[lvl.id];
       const progText = st ? `${st.studied}/${st.total}` : "";
       btn.innerHTML = `
@@ -1319,8 +1320,42 @@
       return hay.includes(q);
     });
     if (state.currentIndex >= state.items.length) state.currentIndex = 0;
+    const ft = $("learnFilterToolbar");
+    if (ft && state.level === "socap1") ft.classList.remove("collapsed-mobile");
     renderCategoryChips();
     renderCurrentCard();
+  }
+
+  function renderSocap1Grammar(item) {
+    const box = $("socap1GrammarBox");
+    if (!box) return;
+    if (state.level !== "socap1" || !item) {
+      box.classList.add("hidden");
+      return;
+    }
+    const gMap = (window.KR_VN_DATA && window.KR_VN_DATA.socap1_grammar) || {};
+    const g = gMap[item.category_ko];
+    if (!g) {
+      box.classList.add("hidden");
+      return;
+    }
+    const isKoToVi = state.direction === "ko_to_vi";
+    const title = isKoToVi ? g.title_ko : g.title_vi;
+    const badge = isKoToVi ? "초급1 진도 연동" : "Lộ trình Sơ cấp 1";
+    const rowsHtml = (g.points || []).map((pt) => `
+      <div class="sc1-gram-row">
+        <span class="sc1-formula">${pt.formula}</span>
+        <span class="sc1-desc">${isKoToVi ? pt.ko : pt.vi}</span>
+      </div>
+    `).join("");
+    box.innerHTML = `
+      <div class="sc1-gram-head">
+        <span class="sc1-gram-title">📘 ${title}</span>
+        <span class="sc1-gram-badge">${badge}</span>
+      </div>
+      <div class="sc1-gram-list">${rowsHtml}</div>
+    `;
+    box.classList.remove("hidden");
   }
 
   function renderCurrentCard() {
@@ -1341,6 +1376,7 @@
     }
 
     const item = state.items[state.currentIndex];
+    renderSocap1Grammar(item);
     const f = getFields(item);
     const counterStr = `${state.currentIndex + 1} / ${state.items.length}`;
 

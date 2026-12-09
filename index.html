@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=10.4" />
+  <link rel="stylesheet" href="./styles.css?v=10.5" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -152,6 +152,9 @@
             placeholder="🔍 2,000개 표현 검색 (예: 병원, 품질, 커피, xin chào)"
           />
         </div>
+
+        <!-- 📘 종합한국어 초급1 단원별 핵심 문법 요약 (socap1 선택 시 자동 표시) -->
+        <div id="socap1GrammarBox" class="socap1-grammar-box hidden" aria-label="Chapter Grammar Summary"></div>
 
         <div class="flashcard card-visual-shell" id="learnCard">
           <div class="visual-hero" id="learnVisual"></div>
@@ -877,8 +880,8 @@
 
   <audio id="audioPlayer" playsinline preload="auto" referrerpolicy="no-referrer"></audio>
   <audio id="myVoicePlayer" playsinline preload="auto"></audio>
-  <script src="./data.js?v=10.4"></script>
+  <script src="./data.js?v=10.5"></script>
   <script src="./visuals.js?v=8.1"></script>
-  <script src="./app.js?v=10.4"></script>
+  <script src="./app.js?v=10.5"></script>
 </body>
 </html>

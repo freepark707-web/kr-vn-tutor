@@ -4919,3 +4919,97 @@ button,
   .cal-rel-pill { font-size: 0.58rem; padding: 1px 3px; }
   .cal-quiz-opts { grid-template-columns: 1fr; }
 }
+
+
+/* ==================== v10.5 Socap 1 (1~15 Chapters) ==================== */
+.level-bar-v10 {
+  grid-template-columns: repeat(5, 1fr);
+}
+.level-bar-v10 .level-btn[data-level="socap1"] {
+  border-color: #93c5fd;
+  background: linear-gradient(135deg, #eff6ff, #ffffff);
+}
+.level-bar-v10 .level-btn[data-level="socap1"].active {
+  background: #2563eb;
+  border-color: #1d4ed8;
+  color: #fff;
+}
+.level-bar-v10 .level-btn[data-level="socap1"].active .level-prog {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.socap1-grammar-box {
+  background: linear-gradient(135deg, #eff6ff, #f8fafc);
+  border: 1.5px solid #bfdbfe;
+  border-radius: 15px;
+  padding: 12px 15px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sc1-gram-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sc1-gram-title {
+  font-size: 0.9rem;
+  font-weight: 900;
+  color: #1e3a8a;
+}
+.sc1-gram-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #1d4ed8;
+  background: #dbeafe;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+.sc1-gram-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sc1-gram-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+.sc1-formula {
+  display: inline-block;
+  background: #2563eb;
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.sc1-desc {
+  color: #1e293b;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .level-bar-v10 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .level-bar-v10 .level-btn[data-level="socap1"] {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .mobile-level-chip {
+    max-width: 114px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
