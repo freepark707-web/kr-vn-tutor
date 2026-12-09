@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=10.3" />
+  <link rel="stylesheet" href="./styles.css?v=10.4" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -324,6 +324,7 @@
         <div class="subtab-bar">
           <button id="btnBasicsVi" class="subtab-btn active" type="button">🇻🇳 베트남어 6성조 & 특수발음</button>
           <button id="btnBasicsKo" class="subtab-btn" type="button">🇰🇷 한국어 한글 자모 & 받침</button>
+          <button id="btnBasicsCal" class="subtab-btn" type="button">📅 달력·요일·날짜</button>
         </div>
 
         <!-- 베트남어 기초 -->
@@ -360,6 +361,97 @@
           <div class="subcard basics-block">
             <h3 id="labelKoDoubleTitle">🇰🇷 쌍자음 5개 & 받침 규칙 (Phụ âm căng & Batchim)</h3>
             <div id="koDoubleGrid" class="sound-grid"></div>
+          </div>
+        </div>
+
+        <!-- 📅 달력 · 요일 · 그제/어제/오늘/내일/모레 스튜디오 (v10.4 양방향) -->
+        <div id="basicsCalWrap" class="hidden">
+          <!-- 1) 실시간 인터랙티브 달력 -->
+          <div class="subcard basics-block">
+            <div class="basics-header">
+              <div>
+                <h3 id="labelCalLiveTitle">📅 실시간 양방향 달력 (날짜를 눌러 발음 듣기!)</h3>
+                <p id="labelCalLiveDesc" class="subtitle">그제 · 어제 · 오늘 · 내일 · 모레가 달력에 자동 표시돼요.</p>
+              </div>
+              <div class="cal-nav-controls">
+                <button id="btnCalPrevMonth" class="btn btn-outline btn-mini" type="button" aria-label="이전 달">◀</button>
+                <span id="calMonthTitle" class="cal-month-title">2026년 12월</span>
+                <button id="btnCalNextMonth" class="btn btn-outline btn-mini" type="button" aria-label="다음 달">▶</button>
+                <button id="btnCalToday" class="btn btn-soft btn-mini" type="button">오늘</button>
+              </div>
+            </div>
+
+            <div class="cal-selected-banner" id="calSelectedBanner">
+              <div class="cal-sel-texts">
+                <span class="cal-sel-badge" id="calSelBadge">오늘 · Hôm nay</span>
+                <strong class="cal-sel-main" id="calSelMain"></strong>
+                <span class="cal-sel-sub" id="calSelSub"></span>
+              </div>
+              <button id="btnCalSpeakSelected" class="btn btn-primary btn-mini" type="button">🔊 선택 날짜 듣기</button>
+            </div>
+
+            <div class="cal-weekdays-head" id="calWeekdaysHead"></div>
+            <div class="cal-days-grid" id="calDaysGrid"></div>
+          </div>
+
+          <!-- 2) 그제 · 어제 · 오늘 · 내일 · 모레 · 글피 타임라인 -->
+          <div class="subcard basics-block">
+            <div class="basics-header">
+              <div>
+                <h3 id="labelCalRelTitle">⏳ 그제 · 어제 · 오늘 · 내일 · 모레 · 글피</h3>
+                <p id="labelCalRelDesc" class="subtitle">시간 순서대로 눌러서 원어민 발음을 비교해 보세요.</p>
+              </div>
+              <button id="btnPlayAllRelDays" class="btn btn-primary btn-mini" type="button">▶ 연속 듣기</button>
+            </div>
+            <div id="calRelGrid" class="cal-rel-grid"></div>
+          </div>
+
+          <!-- 3) 월 · 화 · 수 · 목 · 금 · 토 · 일 요일 보드 -->
+          <div class="subcard basics-block">
+            <div class="basics-header">
+              <div>
+                <h3 id="labelCalWdTitle">📆 월 · 화 · 수 · 목 · 금 · 토 · 일 (7요일)</h3>
+                <p id="labelCalWdDesc" class="subtitle">베트남어 요일은 월요일이 숫자 2(Thứ Hai)부터 시작하고, 일요일만 Chủ Nhật이에요!</p>
+              </div>
+              <button id="btnPlayAllWeekdays" class="btn btn-primary btn-mini" type="button">▶ 월~일 연속 듣기</button>
+            </div>
+            <div id="calWeekdaysGrid" class="cal-wd-grid"></div>
+          </div>
+
+          <!-- 4) 주 · 월 · 년 · 시간대 -->
+          <div class="subcard basics-block">
+            <h3 id="labelCalPeriodTitle">🔄 지난주 · 이번 주 · 다음 주 · 작년 · 올해 · 내년</h3>
+            <div id="calPeriodGrid" class="cal-mini-grid"></div>
+          </div>
+
+          <!-- 5) 1월 ~ 12월 & 사계절 -->
+          <div class="subcard basics-block">
+            <div class="basics-header">
+              <h3 id="labelCalMonthTitle">🌸 1월 ~ 12월 & 사계절</h3>
+              <button id="btnPlayAllMonths" class="btn btn-soft btn-mini" type="button">▶ 1~12월 연속 듣기</button>
+            </div>
+            <div id="calMonthsGrid" class="cal-mini-grid"></div>
+            <div id="calSeasonsGrid" class="cal-seasons-grid"></div>
+          </div>
+
+          <!-- 6) 달력 실전 회화 6문장 -->
+          <div class="subcard basics-block">
+            <h3 id="labelCalSenTitle">💬 달력·요일 실전 필수 문장 6개</h3>
+            <div id="calSentencesList" class="cal-sen-list"></div>
+          </div>
+
+          <!-- 7) 🎯 달력 1초 퀴즈 -->
+          <div class="subcard basics-block cal-quiz-block">
+            <div class="basics-header">
+              <div>
+                <h3 id="labelCalQuizTitle">🎯 달력·요일 1초 퀴즈</h3>
+                <p id="labelCalQuizDesc" class="subtitle">요일·그제/어제/오늘/내일/모레를 바로 맞춰 보세요!</p>
+              </div>
+              <span class="cal-quiz-streak" id="calQuizStreak">🔥 연속 0</span>
+            </div>
+            <div class="cal-quiz-q" id="calQuizQuestion"></div>
+            <div class="cal-quiz-opts" id="calQuizOptions"></div>
+            <div class="cal-quiz-fb" id="calQuizFeedback"></div>
           </div>
         </div>
       </section>
@@ -785,8 +877,8 @@
 
   <audio id="audioPlayer" playsinline preload="auto" referrerpolicy="no-referrer"></audio>
   <audio id="myVoicePlayer" playsinline preload="auto"></audio>
-  <script src="./data.js?v=9.7"></script>
+  <script src="./data.js?v=10.4"></script>
   <script src="./visuals.js?v=8.1"></script>
-  <script src="./app.js?v=10.3"></script>
+  <script src="./app.js?v=10.4"></script>
 </body>
 </html>

@@ -19,10 +19,10 @@
       labelMastered: "완전 익힘",
       labelDue: "복습 필요",
       labelAudioSpeed: "🔊 속도",
-      badgeFree: "v10.3 · 0원",
+      badgeFree: "v10.4 · 0원",
       tabLearn: "📖 배우기",
       tabTranslate: "🌐 번역",
-      tabBasics: "🔤 기초",
+      tabBasics: "🔤 기초·달력",
       tabDialogue: "🎭 역할극",
       tabSpeak: "🎤 말하기",
       tabQuiz: "🎯 퀴즈",
@@ -38,6 +38,23 @@
       labelQuickList: "이 단계 전체 목록 (눌러서 바로 이동)",
       btnBasicsVi: "🇻🇳 베트남어 6성조 & 특수발음",
       btnBasicsKo: "🇰🇷 한국어 한글 자모 & 받침",
+      btnBasicsCal: "📅 달력·요일·날짜",
+      labelCalLiveTitle: "📅 실시간 양방향 달력 (날짜를 눌러 발음 듣기!)",
+      labelCalLiveDesc: "그제 · 어제 · 오늘 · 내일 · 모레가 달력에 자동 표시돼요.",
+      btnCalToday: "오늘",
+      btnCalSpeakSelected: "🔊 선택 날짜 듣기",
+      labelCalRelTitle: "⏳ 그제 · 어제 · 오늘 · 내일 · 모레 · 글피",
+      labelCalRelDesc: "시간 순서대로 눌러서 하노이 북부 원어민 발음을 들어보세요.",
+      btnPlayAllRelDays: "▶ 연속 듣기",
+      labelCalWdTitle: "📆 월 · 화 · 수 · 목 · 금 · 토 · 일 (7요일)",
+      labelCalWdDesc: "베트남어 요일은 월요일이 숫자 2(Thứ Hai)부터 시작하고, 일요일만 Chủ Nhật이에요!",
+      btnPlayAllWeekdays: "▶ 월~일 연속 듣기",
+      labelCalPeriodTitle: "🔄 지난주 · 이번 주 · 다음 주 · 작년 · 올해 · 내년",
+      labelCalMonthTitle: "🌸 1월 ~ 12월 & 사계절",
+      btnPlayAllMonths: "▶ 1~12월 연속 듣기",
+      labelCalSenTitle: "💬 달력·요일 실전 필수 문장 6개",
+      labelCalQuizTitle: "🎯 달력·요일 1초 퀴즈",
+      labelCalQuizDesc: "요일과 그제/어제/오늘/내일/모레를 바로 맞춰 보세요!",
       labelViTonesTitle: "🎵 베트남어 6성조 비교 훈련 (눌러서 소리 비교!)",
       labelViTonesDesc: "똑같은 'ma'와 'ba'가 성조에 따라 6가지 완전히 다른 뜻이 돼요.",
       btnPlayAllTones: "▶ 6성조 연속 듣기",
@@ -202,10 +219,10 @@
       labelMastered: "Đã thuộc",
       labelDue: "Cần ôn tập",
       labelAudioSpeed: "🔊 Tốc độ",
-      badgeFree: "v10.3 · 0đ",
+      badgeFree: "v10.4 · 0đ",
       tabLearn: "📖 Học",
       tabTranslate: "🌐 Dịch",
-      tabBasics: "🔤 Cơ bản",
+      tabBasics: "🔤 Cơ bản·Lịch",
       tabDialogue: "🎭 Nhập vai",
       tabSpeak: "🎤 Nói",
       tabQuiz: "🎯 Quiz",
@@ -221,6 +238,23 @@
       labelQuickList: "Danh sách bài học trong cấp độ này (bấm để chuyển nhanh)",
       btnBasicsVi: "🇻🇳 6 thanh điệu & chữ tiếng Việt",
       btnBasicsKo: "🇰🇷 Bảng chữ cái Hangul & Batchim",
+      btnBasicsCal: "📅 Lịch · Thứ · Ngày",
+      labelCalLiveTitle: "📅 Lịch tương tác Hàn - Việt (Bấm ngày để nghe!)",
+      labelCalLiveDesc: "Tự động đánh dấu Hôm kia · Hôm qua · Hôm nay · Ngày mai · Ngày kia.",
+      btnCalToday: "Hôm nay",
+      btnCalSpeakSelected: "🔊 Nghe ngày đã chọn",
+      labelCalRelTitle: "⏳ Hôm kia · Hôm qua · Hôm nay · Ngày mai · Ngày kia",
+      labelCalRelDesc: "Bấm theo thứ tự thời gian để nghe phát âm tiếng Hàn chuẩn Seoul.",
+      btnPlayAllRelDays: "▶ Nghe liền",
+      labelCalWdTitle: "📆 Thứ Hai ~ Chủ Nhật (7 ngày trong tuần)",
+      labelCalWdDesc: "Tiếng Hàn dùng 7 chữ Hán-Hàn + 요일: 월·화·수·목·금·토·일!",
+      btnPlayAllWeekdays: "▶ Nghe 7 thứ",
+      labelCalPeriodTitle: "🔄 Tuần trước · Tuần này · Tuần sau · Năm ngoái · Năm nay",
+      labelCalMonthTitle: "🌸 Tháng 1 ~ Tháng 12 & 4 mùa",
+      btnPlayAllMonths: "▶ Nghe 12 tháng",
+      labelCalSenTitle: "💬 6 câu giao tiếp về Lịch & Thứ thực tế",
+      labelCalQuizTitle: "🎯 Quiz nhanh Lịch & Thứ",
+      labelCalQuizDesc: "Thử đoán nhanh các thứ và hôm qua / hôm nay / ngày mai nhé!",
       labelViTonesTitle: "🎵 So sánh 6 thanh điệu tiếng Việt (Bấm để nghe!)",
       labelViTonesDesc: "Cùng âm 'ma' và 'ba' nhưng đổi thanh điệu sẽ thành 6 nghĩa khác nhau.",
       btnPlayAllTones: "▶ Nghe liền 6 thanh",
@@ -392,6 +426,11 @@
     level: "kinder",
     mode: "learn",
     basicsSubtab: "vi",
+    calYear: new Date().getFullYear(),
+    calMonth: new Date().getMonth(),
+    calSelectedIso: "",
+    calQuizStreak: 0,
+    calQuizCurrent: null,
     levels: rawData.levels,
     basics: rawData.basics || { vi_tones: [], vi_special: [], ko_consonants: [], ko_vowels: [], ko_double_batchim: [] },
     dialogues: rawData.dialogues || [],
@@ -1100,7 +1139,12 @@
     const idMap = [
       "appTitle", "appSubtitle", "labelStudied", "labelMastered", "labelDue", "labelAudioSpeed", "badgeFree",
       "btnPlayNormal", "btnPlaySlow", "labelExample", "btnPlayExample", "btnNeedReview",
-      "btnKnown", "labelQuickList", "btnBasicsVi", "btnBasicsKo", "labelViTonesTitle",
+      "btnKnown", "labelQuickList", "btnBasicsVi", "btnBasicsKo", "btnBasicsCal", "labelViTonesTitle",
+      "labelCalLiveTitle", "labelCalLiveDesc", "btnCalToday", "btnCalSpeakSelected",
+      "labelCalRelTitle", "labelCalRelDesc", "btnPlayAllRelDays",
+      "labelCalWdTitle", "labelCalWdDesc", "btnPlayAllWeekdays",
+      "labelCalPeriodTitle", "labelCalMonthTitle", "btnPlayAllMonths",
+      "labelCalSenTitle", "labelCalQuizTitle", "labelCalQuizDesc",
       "labelViTonesDesc", "btnPlayAllTones", "labelViSpecialTitle", "labelKoConsTitle",
       "labelKoVowelTitle", "labelKoDoubleTitle", "btnDlgPlayAll", "btnDlgStop",
       "btnSpeakListen", "btnSpeakSlow", "btnSelfSpeakDone", "labelYouSaid",
@@ -1371,10 +1415,18 @@
   // ==================== Basics Soundboard (6 Tones & Hangul) ====================
   function renderBasics() {
     const isViTab = state.basicsSubtab === "vi";
+    const isKoTab = state.basicsSubtab === "ko";
+    const isCalTab = state.basicsSubtab === "cal";
     $("btnBasicsVi").classList.toggle("active", isViTab);
-    $("btnBasicsKo").classList.toggle("active", !isViTab);
+    $("btnBasicsKo").classList.toggle("active", isKoTab);
+    if ($("btnBasicsCal")) $("btnBasicsCal").classList.toggle("active", isCalTab);
     $("basicsViWrap").classList.toggle("hidden", !isViTab);
-    $("basicsKoWrap").classList.toggle("hidden", isViTab);
+    $("basicsKoWrap").classList.toggle("hidden", !isKoTab);
+    if ($("basicsCalWrap")) $("basicsCalWrap").classList.toggle("hidden", !isCalTab);
+    if (isCalTab) {
+      renderCalendarBasics();
+      return;
+    }
 
     // 1. Vietnamese 6 Tones
     const tonesGrid = $("viTonesGrid");
@@ -1472,6 +1524,402 @@
       if (mySeq !== activeSeqToken || state.sequenceAbort) break;
       await new Promise((r) => setTimeout(r, 450));
     }
+  }
+
+  // ==================== Bidirectional Calendar Studio (v10.4) ====================
+  function calTargetLang() {
+    return state.direction === "ko_to_vi" ? "vi" : "ko";
+  }
+
+  function calTexts(entry) {
+    const isKoToVi = state.direction === "ko_to_vi";
+    return {
+      src: isKoToVi ? entry.ko : entry.vi,
+      tgt: isKoToVi ? entry.vi : entry.ko,
+      pron: isKoToVi ? (entry.pron_vi_ko || "") : (entry.pron_ko_vi || ""),
+      lang: isKoToVi ? "vi" : "ko",
+    };
+  }
+
+  function isoLocal(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function diffDaysFromToday(dateObj) {
+    const now = new Date();
+    const a = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const b = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+    return Math.round((b - a) / 86400000);
+  }
+
+  async function playCalendarSequence(items, selectorPrefix) {
+    stopSequence();
+    const mySeq = ++activeSeqToken;
+    state.sequenceAbort = false;
+    const lang = calTargetLang();
+    for (const item of items) {
+      if (mySeq !== activeSeqToken || state.sequenceAbort) break;
+      const el = document.querySelector(`[data-cal-id="${item.id}"]`);
+      if (el) el.classList.add("playing");
+      const text = lang === "vi" ? item.vi : item.ko;
+      await playMp3ById(item.id, lang, text, false);
+      if (el) el.classList.remove("playing");
+      if (mySeq !== activeSeqToken || state.sequenceAbort) break;
+      await new Promise((r) => setTimeout(r, 380));
+    }
+  }
+
+  function renderInteractiveMonthCalendar(cal) {
+    const isKoToVi = state.direction === "ko_to_vi";
+    const year = state.calYear;
+    const month = state.calMonth;
+    const now = new Date();
+    const todayIso = isoLocal(now);
+    if (!state.calSelectedIso) state.calSelectedIso = todayIso;
+
+    $("calMonthTitle").textContent = isKoToVi
+      ? `${year}년 ${month + 1}월`
+      : `Tháng ${month + 1} / ${year}`;
+
+    // Weekday headers (Mon -> Sun)
+    const wds = cal.weekdays || [];
+    $("calWeekdaysHead").innerHTML = wds.map((w) => {
+      const cls = w.dow === 6 ? " sat" : w.dow === 0 ? " sun" : "";
+      return `<div class="cal-wh-cell${cls}">${isKoToVi ? `${w.short_ko} · ${w.short_vi}` : `${w.short_vi} · ${w.short_ko}`}</div>`;
+    }).join("");
+
+    // Map relative days by offset (-2..+3)
+    const relByOff = {};
+    (cal.relative_days || []).forEach((r) => { relByOff[r.offset] = r; });
+
+    // Build month cells (Monday first: Mon=0 .. Sun=6)
+    const firstDowJs = new Date(year, month, 1).getDay();
+    const padStart = (firstDowJs + 6) % 7;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    const grid = $("calDaysGrid");
+    grid.innerHTML = "";
+    for (let i = 0; i < padStart; i++) {
+      const emp = document.createElement("div");
+      emp.className = "cal-day-cell empty";
+      grid.appendChild(emp);
+    }
+
+    let selectedDateObj = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dObj = new Date(year, month, day);
+      const iso = isoLocal(dObj);
+      const dow = dObj.getDay();
+      const diff = diffDaysFromToday(dObj);
+      const rel = relByOff[diff];
+
+      if (iso === state.calSelectedIso) selectedDateObj = dObj;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cal-day-cell"
+        + (dow === 6 ? " sat" : dow === 0 ? " sun" : "")
+        + (iso === todayIso ? " is-today" : "")
+        + (iso === state.calSelectedIso ? " is-selected" : "");
+
+      let pillHtml = "";
+      if (rel) {
+        const pCls = diff < 0 ? "past" : diff === 0 ? "today" : "future";
+        const pTxt = isKoToVi ? rel.ko : rel.vi.replace("Ngày ", "").replace("Hôm ", "");
+        pillHtml = `<span class="cal-rel-pill ${pCls}">${pTxt}</span>`;
+      }
+      btn.innerHTML = `<span class="cal-day-num">${day}</span>${pillHtml}`;
+      btn.addEventListener("click", () => {
+        state.calSelectedIso = iso;
+        renderInteractiveMonthCalendar(cal);
+        speakSelectedCalendarDate(dObj, cal);
+      });
+      grid.appendChild(btn);
+    }
+
+    // Update Selected Date Banner
+    const selDiff = diffDaysFromToday(selectedDateObj);
+    const selRel = relByOff[selDiff];
+    const selWd = wds.find((w) => w.dow === selectedDateObj.getDay()) || wds[0];
+    const selMonthObj = (cal.months || [])[selectedDateObj.getMonth()];
+    const dayNum = selectedDateObj.getDate();
+
+    let badgeTxt = "";
+    if (selRel) {
+      badgeTxt = `${selRel.ko} · ${selRel.vi}`;
+    } else if (selDiff < 0) {
+      badgeTxt = isKoToVi ? `${Math.abs(selDiff)}일 전` : `${Math.abs(selDiff)} ngày trước`;
+    } else {
+      badgeTxt = isKoToVi ? `${selDiff}일 뒤` : `${selDiff} ngày nữa`;
+    }
+    $("calSelBadge").textContent = badgeTxt;
+
+    const koFull = `${selectedDateObj.getMonth() + 1}월 ${dayNum}일 ${selWd ? selWd.ko : ""}`;
+    const viFull = `${selWd ? selWd.vi : ""}, ngày ${dayNum} tháng ${selectedDateObj.getMonth() + 1}`;
+    if (isKoToVi) {
+      $("calSelMain").textContent = `${koFull}  →  ${viFull}`;
+      $("calSelSub").textContent = `${selRel ? `${selRel.pron_vi_ko} · ` : ""}${selWd ? selWd.pron_vi_ko : ""}${selMonthObj ? ` · ${selMonthObj.pron_vi_ko}` : ""}`;
+    } else {
+      $("calSelMain").textContent = `${viFull}  →  ${koFull}`;
+      $("calSelSub").textContent = `${selRel ? `${selRel.pron_ko_vi} · ` : ""}${selWd ? selWd.pron_ko_vi : ""}${selMonthObj ? ` · ${selMonthObj.pron_ko_vi}` : ""}`;
+    }
+
+    $("btnCalSpeakSelected").onclick = () => speakSelectedCalendarDate(selectedDateObj, cal);
+  }
+
+  async function speakSelectedCalendarDate(dateObj, cal) {
+    stopSequence();
+    const mySeq = ++activeSeqToken;
+    state.sequenceAbort = false;
+    const lang = calTargetLang();
+    const diff = diffDaysFromToday(dateObj);
+    const rel = (cal.relative_days || []).find((r) => r.offset === diff);
+    const wd = (cal.weekdays || []).find((w) => w.dow === dateObj.getDay());
+    const mon = (cal.months || [])[dateObj.getMonth()];
+
+    const queue = [rel, wd, mon].filter(Boolean);
+    for (const item of queue) {
+      if (mySeq !== activeSeqToken || state.sequenceAbort) break;
+      await playMp3ById(item.id, lang, lang === "vi" ? item.vi : item.ko, false);
+      if (mySeq !== activeSeqToken || state.sequenceAbort) break;
+      await new Promise((r) => setTimeout(r, 260));
+    }
+  }
+
+  function renderCalendarQuiz(cal) {
+    const isKoToVi = state.direction === "ko_to_vi";
+    const wds = cal.weekdays || [];
+    const rels = cal.relative_days || [];
+    const pers = cal.periods || [];
+    $("calQuizStreak").textContent = isKoToVi
+      ? `🔥 연속 ${state.calQuizStreak}`
+      : `🔥 Chuỗi ${state.calQuizStreak}`;
+
+    // Pick a fun calendar question (either relative-day math OR direct vocab translation)
+    const modeRoll = Math.random();
+    let qText = "";
+    let correct = null;
+    let pool = [];
+
+    if (modeRoll < 0.45 && wds.length === 7) {
+      // Relative weekday puzzle! e.g., "오늘이 수요일이면 모레는?"
+      const baseIdx = Math.floor(Math.random() * 7);
+      const offsets = [-2, -1, 1, 2];
+      const off = offsets[Math.floor(Math.random() * offsets.length)];
+      const relObj = rels.find((r) => r.offset === off);
+      const baseWd = wds[baseIdx];
+      const ansWd = wds[(baseIdx + off + 7) % 7];
+      qText = isKoToVi
+        ? `오늘이 '${baseWd.ko}'이면 '${relObj.ko}'는 무슨 요일일까요?`
+        : `Hôm nay là '${baseWd.vi}', vậy '${relObj.vi}' là thứ mấy?`;
+      correct = ansWd;
+      pool = wds;
+    } else {
+      const allVocab = [...rels, ...wds, ...pers.slice(0, 9)];
+      correct = allVocab[Math.floor(Math.random() * allVocab.length)];
+      pool = allVocab;
+      const askWord = isKoToVi ? correct.ko : correct.vi;
+      qText = isKoToVi
+        ? `'${askWord}'을(를) 베트남어로 하면?`
+        : `'${askWord}' trong tiếng Hàn là gì?`;
+    }
+
+    const distractors = pool
+      .filter((x) => x.id !== correct.id)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3);
+    const options = [correct, ...distractors].sort(() => Math.random() - 0.5);
+
+    $("calQuizQuestion").textContent = qText;
+    $("calQuizFeedback").textContent = "";
+    const optWrap = $("calQuizOptions");
+    optWrap.innerHTML = "";
+    let answered = false;
+
+    options.forEach((opt) => {
+      const tx = calTexts(opt);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cal-quiz-opt";
+      btn.innerHTML = `<span>${tx.tgt}</span><small>${tx.pron}</small>`;
+      btn.addEventListener("click", () => {
+        if (answered) return;
+        answered = true;
+        playMp3ById(correct.id, tx.lang, calTexts(correct).tgt, false);
+        if (opt.id === correct.id) {
+          btn.classList.add("correct");
+          state.calQuizStreak += 1;
+          $("calQuizFeedback").textContent = isKoToVi
+            ? `✅ 정답! ${correct.ko} = ${correct.vi} (${correct.pron_vi_ko})`
+            : `✅ Chính xác! ${correct.vi} = ${correct.ko} (${correct.pron_ko_vi})`;
+        } else {
+          btn.classList.add("wrong");
+          state.calQuizStreak = 0;
+          optWrap.querySelectorAll(".cal-quiz-opt").forEach((b, idx) => {
+            if (options[idx].id === correct.id) b.classList.add("correct");
+          });
+          $("calQuizFeedback").textContent = isKoToVi
+            ? `💡 정답은 '${correct.vi}' (${correct.ko})예요!`
+            : `💡 Đáp án đúng là '${correct.ko}' (${correct.vi})!`;
+        }
+        $("calQuizStreak").textContent = isKoToVi
+          ? `🔥 연속 ${state.calQuizStreak}`
+          : `🔥 Chuỗi ${state.calQuizStreak}`;
+        setTimeout(() => {
+          if (state.basicsSubtab === "cal") renderCalendarQuiz(cal);
+        }, 1600);
+      });
+      optWrap.appendChild(btn);
+    });
+  }
+
+  function renderCalendarBasics() {
+    const cal = state.basics.calendar;
+    if (!cal) return;
+    const isKoToVi = state.direction === "ko_to_vi";
+    const todayDow = new Date().getDay();
+
+    // 1. Live Interactive Monthly Calendar
+    renderInteractiveMonthCalendar(cal);
+
+    // 2. Relative Days Timeline (그제 ~ 글피)
+    const relGrid = $("calRelGrid");
+    relGrid.innerHTML = "";
+    (cal.relative_days || []).forEach((r) => {
+      const tx = calTexts(r);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cal-card-btn" + (r.offset === 0 ? " is-today-card" : "");
+      btn.dataset.calId = r.id;
+      btn.innerHTML = `
+        <span class="cal-card-tag">${isKoToVi ? r.tag_ko : r.tag_vi}</span>
+        <span class="cal-card-src">${tx.src}</span>
+        <span class="cal-card-tgt">🔊 ${tx.tgt}</span>
+        <span class="cal-card-pron">${tx.pron}</span>
+      `;
+      btn.addEventListener("click", () => {
+        stopSequence();
+        playMp3ById(r.id, tx.lang, tx.tgt, false);
+      });
+      relGrid.appendChild(btn);
+    });
+
+    // 3. 7 Weekdays (월 ~ 일)
+    const wdGrid = $("calWeekdaysGrid");
+    wdGrid.innerHTML = "";
+    (cal.weekdays || []).forEach((w) => {
+      const tx = calTexts(w);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cal-card-btn"
+        + (w.dow === todayDow ? " is-today-card" : "")
+        + (w.dow === 6 ? " sat" : w.dow === 0 ? " sun" : "");
+      btn.dataset.calId = w.id;
+      btn.innerHTML = `
+        <span class="cal-card-tag">${isKoToVi ? w.short_ko : w.short_vi}</span>
+        <span class="cal-card-src">${tx.src}</span>
+        <span class="cal-card-tgt">🔊 ${tx.tgt}</span>
+        <span class="cal-card-pron">${tx.pron}</span>
+        <span class="cal-card-tip">${isKoToVi ? w.tip_ko : w.tip_vi}</span>
+      `;
+      btn.addEventListener("click", () => {
+        stopSequence();
+        playMp3ById(w.id, tx.lang, tx.tgt, false);
+      });
+      wdGrid.appendChild(btn);
+    });
+
+    // 4. Periods (지난주/이번주/다음주, 작년/올해/내년, 평일/주말, 아침/오후/저녁)
+    const perGrid = $("calPeriodGrid");
+    perGrid.innerHTML = "";
+    (cal.periods || []).forEach((p) => {
+      const tx = calTexts(p);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cal-card-btn";
+      btn.dataset.calId = p.id;
+      btn.innerHTML = `
+        <span class="cal-card-src">${tx.src}</span>
+        <span class="cal-card-tgt">🔊 ${tx.tgt}</span>
+        <span class="cal-card-pron">${tx.pron}</span>
+      `;
+      btn.addEventListener("click", () => {
+        stopSequence();
+        playMp3ById(p.id, tx.lang, tx.tgt, false);
+      });
+      perGrid.appendChild(btn);
+    });
+
+    // 5. Months 1~12 & Seasons
+    const monGrid = $("calMonthsGrid");
+    monGrid.innerHTML = "";
+    (cal.months || []).forEach((m) => {
+      const tx = calTexts(m);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cal-card-btn" + (m.num === new Date().getMonth() + 1 ? " is-today-card" : "");
+      btn.dataset.calId = m.id;
+      btn.innerHTML = `
+        <span class="cal-card-src">${tx.src}</span>
+        <span class="cal-card-tgt">🔊 ${tx.tgt}</span>
+        <span class="cal-card-pron">${tx.pron}</span>
+      `;
+      btn.addEventListener("click", () => {
+        stopSequence();
+        playMp3ById(m.id, tx.lang, tx.tgt, false);
+      });
+      monGrid.appendChild(btn);
+    });
+
+    const seaGrid = $("calSeasonsGrid");
+    seaGrid.innerHTML = "";
+    (cal.seasons || []).forEach((s) => {
+      const tx = calTexts(s);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cal-card-btn";
+      btn.dataset.calId = s.id;
+      btn.innerHTML = `
+        <span class="cal-card-src">${s.icon} ${tx.src}</span>
+        <span class="cal-card-tgt">🔊 ${tx.tgt}</span>
+        <span class="cal-card-pron">${tx.pron}</span>
+      `;
+      btn.addEventListener("click", () => {
+        stopSequence();
+        playMp3ById(s.id, tx.lang, tx.tgt, false);
+      });
+      seaGrid.appendChild(btn);
+    });
+
+    // 6. Calendar Sentences
+    const senList = $("calSentencesList");
+    senList.innerHTML = "";
+    (cal.sentences || []).forEach((s) => {
+      const tx = calTexts(s);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "cal-sen-row";
+      btn.dataset.calId = s.id;
+      btn.innerHTML = `
+        <div class="cal-sen-texts">
+          <span class="cal-sen-src">${tx.src}</span>
+          <span class="cal-sen-tgt">${tx.tgt}</span>
+          <span class="cal-sen-pron">${tx.pron}</span>
+        </div>
+        <span class="btn btn-soft btn-mini">🔊</span>
+      `;
+      btn.addEventListener("click", () => {
+        stopSequence();
+        playMp3ById(s.id, tx.lang, tx.tgt, false);
+      });
+      senList.appendChild(btn);
+    });
+
+    // 7. Quick Calendar Quiz
+    renderCalendarQuiz(cal);
   }
 
   // ==================== Roleplay Dialogues (16) ====================
@@ -3217,7 +3665,7 @@
       stopSequence();
       state.direction = dir;
       state.selectedCategory = "ALL";
-      state.basicsSubtab = dir === "ko_to_vi" ? "vi" : "ko";
+      if (state.basicsSubtab !== "cal") state.basicsSubtab = dir === "ko_to_vi" ? "vi" : "ko";
       renderSpeedButtons();
       savePrefs();
       applyStaticLabels();
@@ -3269,6 +3717,41 @@
       state.basicsSubtab = "ko";
       renderBasics();
     });
+    if ($("btnBasicsCal")) {
+      $("btnBasicsCal").addEventListener("click", () => {
+        stopSequence();
+        state.basicsSubtab = "cal";
+        renderBasics();
+      });
+    }
+    if ($("btnCalPrevMonth")) {
+      $("btnCalPrevMonth").addEventListener("click", () => {
+        state.calMonth -= 1;
+        if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; }
+        if (state.basics.calendar) renderInteractiveMonthCalendar(state.basics.calendar);
+      });
+      $("btnCalNextMonth").addEventListener("click", () => {
+        state.calMonth += 1;
+        if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; }
+        if (state.basics.calendar) renderInteractiveMonthCalendar(state.basics.calendar);
+      });
+      $("btnCalToday").addEventListener("click", () => {
+        const now = new Date();
+        state.calYear = now.getFullYear();
+        state.calMonth = now.getMonth();
+        state.calSelectedIso = isoLocal(now);
+        if (state.basics.calendar) renderInteractiveMonthCalendar(state.basics.calendar);
+      });
+      $("btnPlayAllRelDays").addEventListener("click", () => {
+        if (state.basics.calendar) playCalendarSequence(state.basics.calendar.relative_days || []);
+      });
+      $("btnPlayAllWeekdays").addEventListener("click", () => {
+        if (state.basics.calendar) playCalendarSequence(state.basics.calendar.weekdays || []);
+      });
+      $("btnPlayAllMonths").addEventListener("click", () => {
+        if (state.basics.calendar) playCalendarSequence(state.basics.calendar.months || []);
+      });
+    }
     $("btnPlayAllTones").addEventListener("click", playAllSixTones);
 
     $("btnDlgPlayAll").addEventListener("click", playActiveDialogueAll);
