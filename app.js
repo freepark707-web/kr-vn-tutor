@@ -3669,10 +3669,10 @@
         }
       } catch (_e) { /* meter optional */ }
 
-      // Auto-stop after 8 seconds
+      // Auto-stop after 20 seconds (generous window for full sentences without mid-speech cutoff)
       voiceStopTimer = setTimeout(() => {
         if (voiceRecorder && voiceRecorder.state === "recording") stopVoiceRecorder(false);
-      }, 8000);
+      }, 20000);
     } catch (_err) {
       stopVoiceRecorder(true);
       setMicStatus("🔒 마이크 접근이 거부되었습니다. Safari 주소창 왼쪽 '가/AA' → 웹사이트 설정 → 마이크 [허용]으로 바꿔주세요!", "warn");
@@ -4332,9 +4332,85 @@
     }
   }
 
+  // ==================== v10.6 Alien-Script / Mojibake / Hallucination Guard ====================
+  const ALIEN_SCRIPT_RE = /[\u0370-\u03FF\u0400-\u052F\u0530-\u058F\u0590-\u05FF\u0600-\u06FF\u0700-\u074F\u0900-\u0DFF\u0E00-\u109F\u10A0-\u10FF\u1200-\u137F\u1780-\u17FF\u1800-\u18AF\u3040-\u30FF\u4E00-\u9FFF\uFFFD]/g;
+
+  function decodeHtmlEntitiesClean(raw) {
+    let s = String(raw || "");
+    if (!s) return "";
+    s = s
+      .replace(/&#(\d+);/g, (_m, n) => {
+        const cp = Number(n);
+        return cp >= 32 && cp <= 0x10ffff ? String.fromCodePoint(cp) : "";
+      })
+      .replace(/&#x([0-9a-fA-F]+);/g, (_m, h) => {
+        const cp = parseInt(h, 16);
+        return cp >= 32 && cp <= 0x10ffff ? String.fromCodePoint(cp) : "";
+      })
+      .replace(/&quot;/gi, '"')
+      .replace(/&apos;|&#39;/gi, "'")
+      .replace(/&lt;/gi, "<")
+      .replace(/&gt;/gi, ">")
+      .replace(/&amp;/gi, "&")
+      .replace(/&nbsp;/gi, " ")
+      .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200D\uFEFF]/g, "")
+      .replace(/[♪♫♬♩]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    return s;
+  }
+
+  function sanitizeTranslationOutput(raw, targetLang) {
+    const s = decodeHtmlEntitiesClean(raw);
+    if (!s) return "";
+    if (/MYMEMORY WARNING|QUERY LENGTH LIMIT|PLEASE SELECT TWO DISTINCT|INVALID LANGUAGE PAIR|YOU USED ALL AVAILABLE/i.test(s)) {
+      return "";
+    }
+    const alienMatches = s.match(ALIEN_SCRIPT_RE) || [];
+    const totalNonSpace = s.replace(/\s+/g, "").length;
+    if (totalNonSpace > 0 && (alienMatches.length >= 2 || alienMatches.length / totalNonSpace >= 0.15)) {
+      const stripped = s.replace(ALIEN_SCRIPT_RE, "").replace(/\s+/g, " ").trim();
+      if (stripped.length < 2) return "";
+      if (targetLang === "ko" && !/[가-힣]/.test(stripped)) return "";
+      if (targetLang === "vi" && !/[A-Za-zÀ-ỹ]/.test(stripped)) return "";
+      return stripped;
+    }
+    if (targetLang === "ko" && /[ÃÂâ]{2,}/.test(s) && !/[가-힣]/.test(s)) {
+      return "";
+    }
+    return s;
+  }
+
+  function sanitizeWhisperTranscript(raw, expectedLang, speechDetected) {
+    const s = decodeHtmlEntitiesClean(raw);
+    if (!s) return "";
+    const hallucinationPatterns = [
+      /^(mbc|sbs|kbs|ytn|jtbc)(\s*뉴스.*)?$/i,
+      /시청해\s*주셔서\s*감사합니다/i,
+      /구독과\s*좋아요/i,
+      /자막\s*(제공|제작|번역)/i,
+      /hãy\s+subscribe|ghiền\s+mì\s+gõ|đăng\s+ký\s+kênh|cảm\s+ơn\s+các\s+bạn\s+đã\s+(theo\s+dõi|xem)/i,
+      /thank\s+you\s+for\s+watching|thanks\s+for\s+watching|subtitles\s+by|amara\.org/i,
+    ];
+    if (hallucinationPatterns.some((re) => re.test(s))) return "";
+    if (!speechDetected && /^(감사합니다\.?|고맙습니다\.?|안녕하세요\.?|cảm ơn\.?|xin chào\.?|thank you\.?)$/i.test(s)) {
+      return "";
+    }
+    const alienMatches = s.match(ALIEN_SCRIPT_RE) || [];
+    const nonSpace = s.replace(/\s+/g, "").length;
+    if (nonSpace > 0 && (alienMatches.length >= 2 || alienMatches.length / nonSpace >= 0.15)) {
+      return "";
+    }
+    if (/(\S{1,12})(\s+\1){4,}/i.test(s)) return "";
+    if (expectedLang === "ko" && !/[가-힣0-9A-Za-z]/.test(s)) return "";
+    if (expectedLang === "vi" && !/[A-Za-zÀ-ỹ0-9]/.test(s)) return "";
+    return s;
+  }
+
   async function fetchOnlineDictionary(query, sl, tl) {
     const qEnc = encodeURIComponent(query);
     const gUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&dt=bd&dt=at&dt=rm&q=${qEnc}`;
+    const gLiteUrl = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${qEnc}`;
     const mmUrl = `https://api.mymemory.translated.net/get?q=${qEnc}&langpair=${sl}|${tl}`;
 
     const withTimeout = (url, ms) => {
@@ -4346,46 +4422,63 @@
         .finally(() => { if (tid) clearTimeout(tid); });
     };
 
-    const [gData, mmData] = await Promise.all([withTimeout(gUrl, 7000), withTimeout(mmUrl, 7000)]);
+    const [gData, mmData] = await Promise.all([withTimeout(gUrl, 8000), withTimeout(mmUrl, 8000)]);
 
     let mainTrans = "";
     let roman = "";
     const alts = [];
     const posGroups = [];
 
+    const parseGoogleMain = (arr) => {
+      if (!Array.isArray(arr) || !Array.isArray(arr[0])) return "";
+      const joined = arr[0]
+        .map((seg) => (Array.isArray(seg) && typeof seg[0] === "string" ? seg[0] : ""))
+        .join("")
+        .trim();
+      return sanitizeTranslationOutput(joined, tl);
+    };
+
     if (Array.isArray(gData)) {
+      mainTrans = parseGoogleMain(gData);
       if (Array.isArray(gData[0])) {
-        mainTrans = gData[0].map((seg) => (Array.isArray(seg) && seg[0] ? seg[0] : "")).join("").trim();
-        const lastSeg = gData[0][gData[0].length - 1];
-        if (Array.isArray(lastSeg)) {
-          roman = (lastSeg[2] || "").trim();
+        const metaRow = gData[0].find((seg) => Array.isArray(seg) && seg[0] === null && seg[1] === null);
+        if (metaRow) {
+          const candRom = typeof metaRow[2] === "string" && metaRow[2].trim() ? metaRow[2].trim() : "";
+          roman = sanitizeTranslationOutput(candRom, "vi");
         }
       }
       if (Array.isArray(gData[1])) {
         gData[1].forEach((grp) => {
           if (Array.isArray(grp) && grp[0] && Array.isArray(grp[1])) {
-            posGroups.push({ pos: grp[0], terms: grp[1].slice(0, 6) });
+            const cleanTerms = grp[1].map((t) => sanitizeTranslationOutput(t, tl)).filter(Boolean).slice(0, 6);
+            if (cleanTerms.length) posGroups.push({ pos: grp[0], terms: cleanTerms });
           }
         });
       }
       if (Array.isArray(gData[5]) && Array.isArray(gData[5][0]) && Array.isArray(gData[5][0][2])) {
         gData[5][0][2].forEach((cand) => {
-          if (Array.isArray(cand) && cand[0] && cand[0].toLowerCase() !== mainTrans.toLowerCase()) {
-            if (!alts.includes(cand[0])) alts.push(cand[0]);
+          const cleanAlt = Array.isArray(cand) && cand[0] ? sanitizeTranslationOutput(cand[0], tl) : "";
+          if (cleanAlt && cleanAlt.toLowerCase() !== mainTrans.toLowerCase()) {
+            if (!alts.includes(cleanAlt)) alts.push(cleanAlt);
           }
         });
       }
     }
 
+    if (!mainTrans) {
+      const gLite = await withTimeout(gLiteUrl, 6000);
+      mainTrans = parseGoogleMain(gLite);
+    }
+
     const phrases = [];
     if (mmData && mmData.responseData) {
       if (!mainTrans && mmData.responseData.translatedText) {
-        mainTrans = String(mmData.responseData.translatedText).trim();
+        mainTrans = sanitizeTranslationOutput(mmData.responseData.translatedText, tl);
       }
       const seen = new Set();
       (mmData.matches || []).forEach((m) => {
-        const seg = String(m.segment || "").trim();
-        const tr = String(m.translation || "").trim();
+        const seg = sanitizeTranslationOutput(m.segment || "", sl);
+        const tr = sanitizeTranslationOutput(m.translation || "", tl);
         if (!seg || !tr) return;
         const key = `${seg.toLowerCase()}||${tr.toLowerCase()}`;
         if (seen.has(key)) return;
@@ -5583,8 +5676,8 @@
     if ($("btnTrMicSrc")) $("btnTrMicSrc").classList.add("is-listening");
     if (statusEl) {
       statusEl.textContent = langCode === "vi"
-        ? (ko ? "🎙️ 베트남어로 말씀하세요... (말 끝나면 자동 통역!)" : "🎙️ Hãy nói tiếng Việt... (Dừng nói là tự dịch!)")
-        : (ko ? "🎙️ 한국어로 말씀하세요... (말 끝나면 자동 통역!)" : "🎙️ Hãy nói tiếng Hàn... (Dừng nói là tự dịch!)");
+        ? (ko ? "🎙️ 베트남어로 편하게 말씀하세요... (버튼 다시 누르거나 2.6초 쉬면 통역)" : "🎙️ Hãy nói tiếng Việt... (Bấm lại nút hoặc dừng 2.6 giây để dịch)")
+        : (ko ? "🎙️ 한국어로 편하게 말씀하세요... (버튼 다시 누르거나 2.6초 쉬면 통역)" : "🎙️ Hãy nói tiếng Hàn... (Bấm lại nút hoặc dừng 2.6 giây để dịch)");
     }
 
     const chunks = [];
@@ -5597,19 +5690,22 @@
       if (ev.data && ev.data.size > 0) chunks.push(ev.data);
     };
 
-    // Real-time Auto-Silence VAD (stops automatically 1.2s after user finishes speaking — ZERO 2nd tap needed!)
+    // v10.6 Relaxed Auto-Silence VAD (2.6s post-speech silence / 10s initial wait / 35s max — never cuts mid-sentence!)
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (AC) {
         const ctx = new AC();
+        if (ctx.state === "suspended" && typeof ctx.resume === "function") {
+          ctx.resume().catch(() => {});
+        }
         trState.audioCtx = ctx;
         const srcNode = ctx.createMediaStreamSource(stream);
         const analyser = ctx.createAnalyser();
         analyser.fftSize = 1024;
         srcNode.connect(analyser);
-        const buf = new Uint8Array(analyser.fftSize);
+        const buf = new Uint8Array(analyser.frequencyBinCount);
         let noiseSamples = [];
-        let noiseFloor = 0.012;
+        let noiseFloor = 0.010;
 
         trState.vadTimer = setInterval(() => {
           if (!trState.mediaRec || trState.mediaRec.state !== "recording") return;
@@ -5624,29 +5720,28 @@
           const now = Date.now();
           const elapsed = now - startedAt;
 
-          if (elapsed < 280) {
+          if (elapsed < 320) {
             noiseSamples.push(rms);
             if (noiseSamples.length) {
-              noiseFloor = Math.min(0.035, (noiseSamples.reduce((a, b) => a + b, 0) / noiseSamples.length) * 1.4);
+              noiseFloor = Math.min(0.022, (noiseSamples.reduce((a, b) => a + b, 0) / noiseSamples.length) * 1.25);
             }
             return;
           }
 
-          const thresh = Math.max(0.018, noiseFloor * 2.0);
+          const thresh = Math.max(0.013, noiseFloor * 1.65);
           if (rms > thresh) {
             speechDetected = true;
             lastLoudAt = now;
           }
 
-          // Auto-stop 1.2s after user finishes speaking, OR 5.5s total silence, OR 14s max turn
-          if ((speechDetected && now - lastLoudAt >= 1200 && elapsed >= 1100) || (!speechDetected && elapsed >= 5500) || elapsed >= 14000) {
+          // Auto-stop ONLY after 2.6s clear silence post-speech, OR 10s initial silence, OR 35s max turn
+          if ((speechDetected && now - lastLoudAt >= 2600 && elapsed >= 1800) || (!speechDetected && elapsed >= 10000) || elapsed >= 35000) {
             stopTranslateVoice(false);
           }
-        }, 70);
+        }, 80);
       }
     } catch (_) {
-      // If AudioContext unavailable, user can still tap button to finish or 8s auto-stop
-      trState.vadTimer = setTimeout(() => stopTranslateVoice(false), 8000);
+      trState.vadTimer = setTimeout(() => stopTranslateVoice(false), 18000);
     }
 
     mr.onstop = async () => {
@@ -5662,17 +5757,21 @@
       });
 
       const blob = new Blob(chunks, { type: mr.mimeType || chosen.mime || "audio/mp4" });
-      if (blob.size < 900 || (!speechDetected && !wasManual && peakRms < 0.012)) {
+      if (blob.size < 900 || (!speechDetected && !wasManual && peakRms < 0.010)) {
         if (statusEl) statusEl.textContent = ko ? "🔇 목소리가 들리지 않았어요. 버튼을 누르고 말씀해 주세요!" : "🔇 Chưa nghe thấy giọng nói. Bấm nút và nói lại nhé!";
         return;
       }
 
       if (statusEl) statusEl.textContent = ko ? "⚡ 초고속 음성 인식 & 통역 중..." : "⚡ Đang nhận diện giọng nói & dịch...";
       try {
-        const heard = await transcribeViaCloudflareWhisper(blob, chosen.ext, langCode);
-        const lowNoise = /^(mbc|sbs|kbs|thanks for watching|thank you for watching|subtitles|구독|좋아요|시청해 주셔서|cảm ơn các bạn đã theo dõi)/i.test(heard);
-        if (!heard || (lowNoise && !speechDetected)) {
-          if (statusEl) statusEl.textContent = ko ? "⚠️ 음성이 또렷하지 않았어요. 다시 눌러 말씀해 주세요!" : "⚠️ Chưa nghe rõ — hãy bấm nói lại nhé!";
+        const rawHeard = await transcribeViaCloudflareWhisper(blob, chosen.ext, langCode);
+        const heard = sanitizeWhisperTranscript(rawHeard, langCode, speechDetected || wasManual);
+        if (!heard) {
+          if (statusEl) {
+            statusEl.textContent = ko
+              ? "⚠️ 주변 소음으로 음성이 흐려졌어요. 마이크에 가까이 대고 다시 말씀해 주세요!"
+              : "⚠️ Âm thanh bị nhiễu — hãy nói gần micro hơn và thử lại nhé!";
+          }
           return;
         }
         if ($("trInput")) {
@@ -6061,6 +6160,16 @@
     refreshLevelItems();
     renderAll();
   }
+
+  // v10.6 Mobile stability guards: prevent silent crashes & release mic cleanly on app switch
+  window.addEventListener("unhandledrejection", (ev) => {
+    try { ev.preventDefault(); } catch (_) {}
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && trState.mediaRec && trState.mediaRec.state === "recording") {
+      stopTranslateVoice(true);
+    }
+  });
 
   document.addEventListener("DOMContentLoaded", init);
 })();
