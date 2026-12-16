@@ -6522,37 +6522,117 @@
     });
   }
 
-  // ---- Subject / Pronoun Swapper Engine ----
+  // ---- Smart Context-Aware Subject & Greeting Swapper Engine (v11.1) ----
+  // 1) Greeting / Politeness items -> Natural Vietnamese addressee swaps (Chào anh / Chào chị / Em chào anh ạ!)
+  // 2) Real Subject sentences -> Clean pronoun swaps with natural Korean meanings
+  // 3) Plain nouns/positions/exclamations without a subject (e.g. "Ở trên", "Quả táo") -> cleanly hidden!
+  const GREETING_SWAP_PRESETS = [
+    {
+      test: /^(xin\s+chào|chào\s+bạn|chào\b)/i,
+      title: "🔄 상대방 호칭에 맞춰 인사해 봐요!",
+      hint: "베트남어는 상대 나이에 따라 인사 호칭이 달라져요",
+      options: [
+        { id: "orig",     label: "원래 표현",      vi: "",                 ko: "" },
+        { id: "g_anh",    label: "Chào anh(남·위)", vi: "Chào anh!",        ko: "안녕하세요! (오빠·형·남성 선배께)" },
+        { id: "g_chi",    label: "Chào chị(여·위)", vi: "Chào chị!",        ko: "안녕하세요! (언니·누나·여성 선배께)" },
+        { id: "g_em",     label: "Chào em(아래)",   vi: "Chào em!",         ko: "안녕! (동생·후배·직원에게)" },
+        { id: "g_ban",    label: "Chào bạn(친구)",  vi: "Chào bạn!",        ko: "안녕! (동갑·친구에게)" },
+        { id: "g_polite", label: "Em chào anh ạ",  vi: "Em chào anh ạ!",   ko: "안녕하십니까! (직장 상사·선배께 정중히)" },
+        { id: "g_kid",    label: "Con chào bố mẹ", vi: "Con chào bố mẹ ạ!",ko: "엄마 아빠, 안녕하세요! (아이가 부모께)" },
+      ],
+    },
+    {
+      test: /^(cảm\s+ơn|con\s+cảm\s+ơn|em\s+cảm\s+ơn)/i,
+      title: "🔄 상대방 호칭에 맞춰 감사해 봐요!",
+      hint: "누구에게 고마워하는지에 따라 뒤에 호칭을 붙여요",
+      options: [
+        { id: "orig",     label: "원래 표현",        vi: "",                 ko: "" },
+        { id: "t_anh",    label: "Cảm ơn anh",      vi: "Cảm ơn anh!",      ko: "감사합니다! (오빠·형·남성께)" },
+        { id: "t_chi",    label: "Cảm ơn chị",      vi: "Cảm ơn chị!",      ko: "감사합니다! (언니·누나·여성께)" },
+        { id: "t_em",     label: "Cảm ơn em",       vi: "Cảm ơn em!",       ko: "고마워요! (동생·직원에게)" },
+        { id: "t_ban",    label: "Cảm ơn bạn",      vi: "Cảm ơn bạn!",      ko: "고마워! (친구에게)" },
+        { id: "t_polite", label: "Em cảm ơn anh ạ", vi: "Em cảm ơn anh ạ!", ko: "정말 감사합니다! (상사께 정중히)" },
+        { id: "t_kid",    label: "Con cảm ơn ạ",    vi: "Con cảm ơn ạ!",    ko: "감사합니다! (아이가 어른께)" },
+      ],
+    },
+    {
+      test: /^(xin\s+lỗi|em\s+xin\s+lỗi)/i,
+      title: "🔄 상대방 호칭에 맞춰 사과해 봐요!",
+      hint: "호칭을 붙이면 훨씬 공손하고 자연스러워요",
+      options: [
+        { id: "orig",     label: "원래 표현",         vi: "",                  ko: "" },
+        { id: "s_anh",    label: "Xin lỗi anh",      vi: "Xin lỗi anh!",      ko: "죄송해요! (오빠·형·남성께)" },
+        { id: "s_chi",    label: "Xin lỗi chị",      vi: "Xin lỗi chị!",      ko: "죄송해요! (언니·누나·여성께)" },
+        { id: "s_em",     label: "Xin lỗi em",       vi: "Xin lỗi em!",       ko: "미안해요! (동생·직원에게)" },
+        { id: "s_ban",    label: "Xin lỗi bạn",      vi: "Xin lỗi bạn!",      ko: "미안해! (친구에게)" },
+        { id: "s_polite", label: "Em xin lỗi anh ạ", vi: "Em xin lỗi anh ạ!", ko: "정말 죄송합니다! (상사께 정중히)" },
+      ],
+    },
+    {
+      test: /^(tạm\s+biệt)/i,
+      title: "🔄 상대방 호칭에 맞춰 작별 인사해 봐요!",
+      hint: "헤어질 때도 상대 호칭을 붙여 말해요",
+      options: [
+        { id: "orig",   label: "원래 표현",     vi: "",               ko: "" },
+        { id: "b_anh",  label: "Tạm biệt anh", vi: "Tạm biệt anh!",  ko: "안녕히 가세요! (형님·오빠께)" },
+        { id: "b_chi",  label: "Tạm biệt chị", vi: "Tạm biệt chị!",  ko: "안녕히 가세요! (언니·누나께)" },
+        { id: "b_em",   label: "Tạm biệt em",  vi: "Tạm biệt em!",   ko: "잘 가! (동생·직원에게)" },
+        { id: "b_ban",  label: "Tạm biệt bạn", vi: "Tạm biệt bạn!",  ko: "잘 가! (친구에게)" },
+      ],
+    },
+  ];
+
   const SUBJECT_SWAPS = [
-    { id: "orig",     vi: "",          viPron: "",       ko: "원래 문장", koSubj: "",       koShort: "원래" },
-    { id: "toi",      vi: "Tôi",       viPron: "또이",   ko: "저는",      koSubj: "저는",   koShort: "Tôi(저)" },
-    { id: "em",       vi: "Em",        viPron: "엠",     ko: "동생/저는", koSubj: "저는",   koShort: "Em(동생/저)" },
-    { id: "anh",      vi: "Anh",       viPron: "아잉",   ko: "오빠/형은", koSubj: "오빠는", koShort: "Anh(오빠/형)" },
-    { id: "chi",      vi: "Chị",       viPron: "찌",     ko: "언니/누나는", koSubj: "언니는", koShort: "Chị(언니/누나)" },
-    { id: "ban",      vi: "Bạn",       viPron: "반",     ko: "당신/너는", koSubj: "당신은", koShort: "Bạn(당신/너)" },
-    { id: "con",      vi: "Con",       viPron: "꼰",     ko: "아이는",    koSubj: "아이는", koShort: "Con(아이)" },
-    { id: "chungtoi", vi: "Chúng tôi", viPron: "쭝 또이", ko: "우리는",    koSubj: "우리는", koShort: "Chúng tôi(우리)" },
+    { id: "orig",     vi: "",          koSubj: "",       koShort: "원래 문장" },
+    { id: "toi",      vi: "Tôi",       koSubj: "저는",   koShort: "Tôi(저/나)" },
+    { id: "em",       vi: "Em",        koSubj: "동생은", koShort: "Em(동생/저)" },
+    { id: "anh",      vi: "Anh",       koSubj: "오빠는", koShort: "Anh(오빠/형)" },
+    { id: "chi",      vi: "Chị",       koSubj: "언니는", koShort: "Chị(언니/누나)" },
+    { id: "ban",      vi: "Bạn",       koSubj: "당신은", koShort: "Bạn(당신/너)" },
+    { id: "con",      vi: "Con",       koSubj: "아이는", koShort: "Con(아이)" },
+    { id: "chungtoi", vi: "Chúng tôi", koSubj: "우리는", koShort: "Chúng tôi(우리)" },
   ];
 
   const VI_SUBJ_REGEX = /(^|[\s,?!])(Chúng tôi|Chúng ta|Chúng mình|Tôi|Mình|Em|Anh chị|Anh|Chị|Bạn|Con|Bé|Bố|Mẹ|chúng tôi|chúng ta|chúng mình|tôi|mình|em|anh chị|anh|chị|bạn|con|bé|bố|mẹ)(?=$|[\s,?!.])/;
-  const KO_SUBJ_REGEX = /^(저는|나는|내가|제가|당신은|너는|네가|오빠는|형은|언니는|누나는|아이는|아기가|우리는|저희는|엄마는|아빠는)\s+/;
+  const KO_SUBJ_REGEX = /^(저는|나는|내가|제가|당신은|너는|네가|오빠는|형은|언니는|누나는|동생은|아이는|아기가|우리 아이가|우리는|저희는|엄마는|아빠는)\s+/;
 
-  function buildSwappedSentence(item, swapDef) {
+  function findGreetingPreset(viText) {
+    const clean = String(viText || "").split("/")[0].trim();
+    for (const preset of GREETING_SWAP_PRESETS) {
+      if (preset.test.test(clean)) return preset;
+    }
+    return null;
+  }
+
+  function buildSwappedSentence(item, swapDef, greetingPreset = null) {
     if (!swapDef || swapDef.id === "orig") return null;
-    const origVi = String(item.vi || "").split("/")[0].trim();
-    const origKo = String(item.ko || "").split("/")[0].trim();
+    const isKoToVi = state.direction === "ko_to_vi";
 
-    let newVi = "";
-    if (VI_SUBJ_REGEX.test(origVi)) {
-      newVi = origVi.replace(VI_SUBJ_REGEX, (m, lead, _subj, offset) => {
-        const rep = (offset === 0 && !lead) ? swapDef.vi : swapDef.vi.toLowerCase();
-        return (lead || "") + rep;
-      });
-    } else {
-      const lowerFirst = origVi.charAt(0).toLowerCase() + origVi.slice(1);
-      newVi = `${swapDef.vi} ${lowerFirst}`;
+    if (greetingPreset) {
+      const newVi = swapDef.vi;
+      const newKo = swapDef.ko;
+      const newViPron = viPhraseToHanoiHangul(newVi);
+      return {
+        swapId: swapDef.id,
+        vi: newVi,
+        ko: newKo,
+        viPron: newViPron,
+        sourceText: isKoToVi ? newKo : newVi,
+        targetText: isKoToVi ? newVi : newKo,
+        pronText: isKoToVi ? newViPron : "",
+      };
     }
 
+    const origVi = String(item.vi || "").split("/")[0].trim();
+    const origKo = String(item.ko || "").split("/")[0].trim();
+    if (!VI_SUBJ_REGEX.test(origVi)) return null;
+
+    const newVi = origVi.replace(VI_SUBJ_REGEX, (m, lead, _subj, offset) => {
+      const rep = (offset === 0 && !lead) ? swapDef.vi : swapDef.vi.toLowerCase();
+      return (lead || "") + rep;
+    });
+
+    // Preserve natural Korean phrasing (avoid awkward "저는 ..." when original Korean already has a subject or is 1st/2nd person)
     let newKo = "";
     if (KO_SUBJ_REGEX.test(origKo)) {
       newKo = origKo.replace(KO_SUBJ_REGEX, `${swapDef.koSubj} `);
@@ -6561,7 +6641,6 @@
     }
 
     const newViPron = viPhraseToHanoiHangul(newVi);
-    const isKoToVi = state.direction === "ko_to_vi";
     return {
       swapId: swapDef.id,
       vi: newVi,
@@ -6576,18 +6655,60 @@
   function renderSubjectSwapper(item) {
     const box = $("subjectSwapBox");
     const chips = $("subjectSwapChips");
+    const titleEl = $("labelSubjectSwap");
+    const hintEl = $("subjectSwapHint");
     if (!box || !chips || !item) return;
 
-    // Show subject swapper for phrases/sentences (skip single punctuation/numbers)
-    const origVi = String(item.vi || "").trim();
-    const words = origVi.split(/\s+/).filter(Boolean);
-    const showSwap = words.length >= 2 || VI_SUBJ_REGEX.test(origVi);
-    box.classList.toggle("hidden", !showSwap);
-    if (!showSwap) return;
+    const origVi = String(item.vi || "").split("/")[0].trim();
+    const greetingPreset = findGreetingPreset(origVi);
+    const hasRealSubject = !greetingPreset && VI_SUBJ_REGEX.test(origVi) && origVi.split(/\s+/).length >= 2;
 
+    if (!greetingPreset && !hasRealSubject) {
+      box.classList.add("hidden");
+      return;
+    }
+
+    box.classList.remove("hidden");
     chips.innerHTML = "";
     const activeId = state.activeSwap ? state.activeSwap.swapId : "orig";
 
+    if (greetingPreset) {
+      if (titleEl) titleEl.textContent = greetingPreset.title;
+      if (hintEl) hintEl.textContent = greetingPreset.hint;
+      greetingPreset.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `ss-chip ${activeId === opt.id ? "active" : ""}`;
+        btn.textContent = opt.label;
+        btn.addEventListener("click", () => {
+          if (opt.id === "orig") {
+            state.activeSwap = null;
+            const f = getFields(item);
+            $("learnSource").textContent = f.source;
+            $("learnTarget").textContent = f.target;
+            $("learnPron").textContent = f.pron ? `${t("pronPrefix")}${f.pron}` : "";
+            renderWordBreakdownInto(item.vi, $("wordBreakdownChips"));
+            renderSubjectSwapper(item);
+            playItemAudio(item, getTargetLang(), false);
+          } else {
+            const swapped = buildSwappedSentence(item, opt, greetingPreset);
+            state.activeSwap = swapped;
+            $("learnSource").textContent = swapped.sourceText;
+            $("learnTarget").textContent = swapped.targetText;
+            $("learnPron").textContent = swapped.pronText ? `${t("pronPrefix")}${swapped.pronText}` : "";
+            $("learnPron").classList.toggle("hidden", !swapped.pronText);
+            renderWordBreakdownInto(swapped.vi, $("wordBreakdownChips"));
+            renderSubjectSwapper(item);
+            speakViaBrowserTTS(swapped.targetText, getTargetLang(), false);
+          }
+        });
+        chips.appendChild(btn);
+      });
+      return;
+    }
+
+    if (titleEl) titleEl.textContent = "🔄 주어 바꿔서 말해봐요!";
+    if (hintEl) hintEl.textContent = "문장 속 주어를 눌러 바로 바꿔 연습해 보세요";
     SUBJECT_SWAPS.forEach((sw) => {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -6604,7 +6725,8 @@
           renderSubjectSwapper(item);
           playItemAudio(item, getTargetLang(), false);
         } else {
-          const swapped = buildSwappedSentence(item, sw);
+          const swapped = buildSwappedSentence(item, sw, null);
+          if (!swapped) return;
           state.activeSwap = swapped;
           $("learnSource").textContent = swapped.sourceText;
           $("learnTarget").textContent = swapped.targetText;
