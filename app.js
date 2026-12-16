@@ -954,7 +954,7 @@
     // Android Chrome & iPhone Safari bulletproof playback with monotonic token cancellation!
     stopAllAudio();
     const myToken = ++audioToken;
-    const mp3Url = `./audio/${lang}/${audioId}.mp3?v=11.0`;
+    const mp3Url = `./audio/${lang}/${audioId}.mp3?v=11.2`;
 
     return new Promise((resolve) => {
       let settled = false;
