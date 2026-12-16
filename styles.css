@@ -5013,3 +5013,314 @@ button,
     white-space: nowrap;
   }
 }
+
+
+/* ============================================================================
+   v11.0: WORD-BY-WORD BREAKDOWN + 6-TONE COLOR SYSTEM + SUBJECT SWAPPER
+          + A<->B DIALOGUE STORIES (Authentic Hanoi Northern Standard!)
+   ============================================================================ */
+
+/* 6-Tone Color Tokens */
+.t-ngang { --tone-bg: #f1f5f9; --tone-bd: #cbd5e1; --tone-fg: #475569; }
+.t-huyen { --tone-bg: #eff6ff; --tone-bd: #93c5fd; --tone-fg: #1d4ed8; }
+.t-sac   { --tone-bg: #fef2f2; --tone-bd: #fca5a5; --tone-fg: #dc2626; }
+.t-hoi   { --tone-bg: #fffbeb; --tone-bd: #fcd34d; --tone-fg: #b45309; }
+.t-nga   { --tone-bg: #f5f3ff; --tone-bd: #c4b5fd; --tone-fg: #6d28d9; }
+.t-nang  { --tone-bg: #ecfdf5; --tone-bd: #6ee7b7; --tone-fg: #047857; }
+
+/* 1. Word-by-Word Breakdown Box */
+.word-breakdown-box {
+  margin: 12px 0 10px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  text-align: left;
+}
+
+.wb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.wb-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #334155;
+}
+
+.tone-legend-mini {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.tl-dot {
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--tone-bg);
+  border: 1px solid var(--tone-bd);
+  color: var(--tone-fg);
+}
+
+.wb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.wb-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 74px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 2px solid var(--tone-bd, #cbd5e1);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+.wb-chip:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(37, 99, 235, 0.12);
+}
+
+.wb-chip:active,
+.wb-chip.playing {
+  transform: scale(0.96);
+  background: var(--tone-bg, #eff6ff);
+  border-color: var(--tone-fg, #2563eb);
+}
+
+.wb-vi {
+  font-size: 15px;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1.15;
+}
+
+.wb-tones-row {
+  display: inline-flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.wb-tone-pill {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--tone-bg);
+  color: var(--tone-fg);
+  border: 1px solid var(--tone-bd);
+}
+
+.wb-pron {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.wb-mean {
+  font-size: 12px;
+  font-weight: 800;
+  color: #1e40af;
+  text-align: center;
+  line-height: 1.2;
+}
+
+/* 2. Subject / Pronoun Swapper Box */
+.subject-swap-box {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #eef2ff 0%, #f0f9ff 100%);
+  border: 1.5px solid #c7d2fe;
+  text-align: left;
+}
+
+.ss-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.ss-title {
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #3730a3;
+}
+
+.ss-hint {
+  font-size: 11px;
+  font-weight: 700;
+  color: #6366f1;
+}
+
+.ss-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 6px;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+}
+.ss-chips::-webkit-scrollbar { display: none; }
+
+.ss-chip {
+  flex: 0 0 auto;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  background: #ffffff;
+  color: #334155;
+  border: 1.5px solid #c7d2fe;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.1s, background 0.12s;
+}
+
+.ss-chip.active {
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+  color: #ffffff;
+  border-color: #2563eb;
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25);
+}
+
+/* 3. Mini A<->B Story Card inside Learn Panel */
+.mini-story-box {
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fffbeb 0%, #fff1f2 100%);
+  border: 1.5px solid #fde68a;
+  text-align: left;
+}
+
+.ms-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.ms-title {
+  font-size: 13px;
+  font-weight: 900;
+  color: #92400e;
+}
+
+.ms-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ms-line {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid #fed7aa;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ms-line.ms-b {
+  border-color: #bae6fd;
+  background: rgba(240, 249, 255, 0.92);
+}
+
+.ms-spk {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.ms-line.ms-b .ms-spk {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.ms-txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ms-txt strong {
+  font-size: 13.5px;
+  color: #0f172a;
+}
+
+.ms-txt small {
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.ms-play {
+  flex: 0 0 auto;
+  font-size: 15px;
+}
+
+/* 4. Dialogue Bubble Speaker Pill & Inline Word Breakdown */
+.spk-pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 900;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-right: 4px;
+}
+.spk-a { background: #fce7f3; color: #be185d; }
+.spk-b { background: #dbeafe; color: #1d4ed8; }
+
+.btn-wb-line.active {
+  background: #eff6ff;
+  border-color: #3b82f6;
+  color: #1d4ed8;
+}
+
+.chat-wb-wrap {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #cbd5e1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chat-wb-wrap .wb-chip {
+  min-width: 64px;
+  padding: 6px 8px;
+}
+
+.chat-wb-wrap .wb-vi { font-size: 13.5px; }
+.chat-wb-wrap .wb-mean { font-size: 11px; }

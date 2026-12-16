@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=10.5" />
+  <link rel="stylesheet" href="./styles.css?v=11.0" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -41,9 +41,9 @@
             <div>
               <div class="brand-title-row">
                 <h1 id="appTitle">한·베 무료 양방향 학습실</h1>
-                <span class="version-chip" id="badgeFree">v10.0 · 0원</span>
+                <span class="version-chip" id="badgeFree">v11.0 · 하노이 아나운서</span>
               </div>
-              <p id="appSubtitle" class="subtitle">2,000표현 · 파파고급 한·베 통번역 · 32역할극 · 하노이 표준</p>
+              <p id="appSubtitle" class="subtitle">2,150표현 · 단어분해/6성조 · 주어바꾸기 · 43개 A↔B 스토리 · 정통 하노이 성우</p>
             </div>
           </div>
           <button id="btnCloseMenu" class="drawer-close-btn" type="button" aria-label="메뉴 닫기">✕</button>
@@ -163,6 +163,31 @@
             <div class="target-text" id="learnTarget">Xin chào</div>
             <div class="pron-text" id="learnPron">발음: 신 짜오</div>
 
+            <!-- 🧩 v11.0 단어별 뜻 & 6성조 컬러 분해 (단어 톡 = 단독 발음!) -->
+            <div class="word-breakdown-box" id="wordBreakdownBox">
+              <div class="wb-head">
+                <span class="wb-title" id="labelWordBreakdown">🧩 단어별 뜻 & 6성조 (누르면 단어 발음!)</span>
+                <div class="tone-legend-mini">
+                  <span class="tl-dot t-ngang">평</span>
+                  <span class="tl-dot t-huyen">↘하강</span>
+                  <span class="tl-dot t-sac">↗상승</span>
+                  <span class="tl-dot t-hoi">↘↗물음</span>
+                  <span class="tl-dot t-nga">~↗물결</span>
+                  <span class="tl-dot t-nang">↓점</span>
+                </div>
+              </div>
+              <div class="wb-chips" id="wordBreakdownChips"></div>
+            </div>
+
+            <!-- 🔄 v11.0 주어·호칭 바꿔 말해보기 연습 -->
+            <div class="subject-swap-box" id="subjectSwapBox">
+              <div class="ss-head">
+                <span class="ss-title" id="labelSubjectSwap">🔄 주어 바꿔서 말해봐요!</span>
+                <span class="ss-hint" id="subjectSwapHint">주어를 눌러 문장을 바로 바꿔보세요</span>
+              </div>
+              <div class="ss-chips" id="subjectSwapChips"></div>
+            </div>
+
             <div class="audio-actions">
               <button id="btnPlayNormal" class="btn btn-primary btn-big" type="button">🔊 듣기</button>
               <button id="btnPlaySlow" class="btn btn-soft btn-big" type="button">🐢 천천히 듣기</button>
@@ -192,6 +217,15 @@
             <div class="tip-box" id="learnTipBox">
               <span class="tip-icon">💡</span>
               <span id="learnTip"></span>
+            </div>
+
+            <!-- 💬 v11.0 A↔B 대화식 스토리 바로 연결 -->
+            <div class="mini-story-box hidden" id="miniStoryBox">
+              <div class="ms-head">
+                <span class="ms-title" id="miniStoryTitle">💬 A↔B 대화식 스토리로 익히기</span>
+                <button id="btnOpenMiniStory" class="btn btn-mini btn-primary" type="button">🎭 전체 스토리 & 역할극 ▸</button>
+              </div>
+              <div class="ms-preview" id="miniStoryPreview"></div>
             </div>
 
             <div class="srs-actions">
@@ -880,8 +914,8 @@
 
   <audio id="audioPlayer" playsinline preload="auto" referrerpolicy="no-referrer"></audio>
   <audio id="myVoicePlayer" playsinline preload="auto"></audio>
-  <script src="./data.js?v=10.5"></script>
+  <script src="./data.js?v=11.0"></script>
   <script src="./visuals.js?v=8.1"></script>
-  <script src="./app.js?v=10.6"></script>
+  <script src="./app.js?v=11.0"></script>
 </body>
 </html>

@@ -810,7 +810,7 @@
   function buildOnlineTtsUrls(chunk, lang) {
     const clean = String(chunk || "").replace(/\s*\/\s*/g, ", ").replace(/\s+/g, " ").trim();
     const tl = lang === "vi" ? "vi" : "ko";
-    const ttsSpeed = lang === "vi" ? "0.24" : "1";
+    const ttsSpeed = "1"; // v11.0: Preserve authentic 6-tone Hanoi pitch contour (slow uses playbackRate=0.78 + preservesPitch)
     const q = encodeURIComponent(clean);
     return [
       `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&ttsspeed=${ttsSpeed}&q=${q}`,
@@ -954,7 +954,7 @@
     // Android Chrome & iPhone Safari bulletproof playback with monotonic token cancellation!
     stopAllAudio();
     const myToken = ++audioToken;
-    const mp3Url = `./audio/${lang}/${audioId}.mp3?v=9.7`;
+    const mp3Url = `./audio/${lang}/${audioId}.mp3?v=11.0`;
 
     return new Promise((resolve) => {
       let settled = false;
@@ -1418,6 +1418,11 @@
     $("speakTarget").textContent = f.target;
     $("speakPron").textContent = f.pron ? `${t("pronPrefix")}${f.pron}` : "";
     $("speakPron").classList.toggle("hidden", !f.pron);
+
+    state.activeSwap = null;
+    if (typeof renderLearnV11Enhancements === "function") {
+      renderLearnV11Enhancements(item);
+    }
 
     renderQuickList();
   }
@@ -2036,8 +2041,9 @@
       const sourceText = state.direction === "ko_to_vi" ? line.ko : line.vi;
       const pronText = state.direction === "ko_to_vi" ? line.vi_pron_ko : line.ko_rom;
 
+      const voiceTag = line.speaker === "A" ? "👩 A" : "👨 B";
       row.innerHTML = `
-        <div class="chat-speaker">${speakerName}</div>
+        <div class="chat-speaker"><span class="spk-pill spk-${line.speaker.toLowerCase()}">${voiceTag}</span> ${speakerName}</div>
         <div class="chat-bubble" data-line-id="${line.id}">
           <div class="chat-target">${targetText}</div>
           <div class="chat-pron">${pronText}</div>
@@ -2045,7 +2051,9 @@
           <div class="chat-actions">
             <button type="button" class="btn btn-mini btn-play-line">${t("dlgPlayLine")}</button>
             <button type="button" class="btn btn-mini btn-slow-line">${t("dlgSlowLine")}</button>
+            <button type="button" class="btn btn-mini btn-wb-line">🧩 단어·성조</button>
           </div>
+          <div class="chat-wb-wrap hidden"></div>
         </div>
       `;
 
@@ -2056,6 +2064,19 @@
       row.querySelector(".btn-slow-line").addEventListener("click", () => {
         stopSequence();
         playMp3ById(line.id, targetLang, targetText, true);
+      });
+      const wbBtn = row.querySelector(".btn-wb-line");
+      const wbWrap = row.querySelector(".chat-wb-wrap");
+      wbBtn.addEventListener("click", () => {
+        const isHidden = wbWrap.classList.contains("hidden");
+        wbWrap.classList.toggle("hidden", !isHidden);
+        wbBtn.classList.toggle("active", isHidden);
+        if (isHidden && !wbWrap.dataset.built) {
+          wbWrap.dataset.built = "1";
+          if (typeof renderWordBreakdownInto === "function") {
+            renderWordBreakdownInto(line.vi, wbWrap);
+          }
+        }
       });
       linesEl.appendChild(row);
     });
@@ -3835,7 +3856,12 @@
 
     const playCurrent = (slow) => {
       const item = state.items[state.currentIndex];
-      if (item) playItemAudio(item, getTargetLang(), slow);
+      if (!item) return;
+      if (state.activeSwap && state.activeSwap.targetText) {
+        speakViaBrowserTTS(state.activeSwap.targetText, getTargetLang(), slow);
+        return;
+      }
+      playItemAudio(item, getTargetLang(), slow);
     };
 
     $("btnPlayNormal").addEventListener("click", () => playCurrent(false));
@@ -6172,4 +6198,496 @@
   });
 
   document.addEventListener("DOMContentLoaded", init);
+
+  // ============================================================================
+  // v11.0: WORD-BY-WORD BREAKDOWN + 6-TONE COLOR ANALYZER + SUBJECT SWAPPER
+  //        + HANOI HANGUL PRONUNCIATION ENGINE + A<->B MINI STORY LINKER
+  // ============================================================================
+  const VI_TONE_META = {
+    ngang: { id: "ngang", labelKo: "평",     labelVi: "ngang", mark: "—",  cls: "t-ngang" },
+    huyen: { id: "huyen", labelKo: "↘하강",  labelVi: "huyền", mark: "↘",  cls: "t-huyen" },
+    sac:   { id: "sac",   labelKo: "↗상승",  labelVi: "sắc",   mark: "↗",  cls: "t-sac" },
+    hoi:   { id: "hoi",   labelKo: "↘↗물음", labelVi: "hỏi",   mark: "↘↗", cls: "t-hoi" },
+    nga:   { id: "nga",   labelKo: "~↗물결", labelVi: "ngã",   mark: "~↗", cls: "t-nga" },
+    nang:  { id: "nang",  labelKo: "↓점",    labelVi: "nặng",  mark: "↓.", cls: "t-nang" },
+  };
+
+  function detectViTone(word) {
+    const nfd = String(word || "").normalize("NFD");
+    if (/\u0300/.test(nfd)) return VI_TONE_META.huyen;
+    if (/\u0301/.test(nfd)) return VI_TONE_META.sac;
+    if (/\u0309/.test(nfd)) return VI_TONE_META.hoi;
+    if (/\u0303/.test(nfd)) return VI_TONE_META.nga;
+    if (/\u0323/.test(nfd)) return VI_TONE_META.nang;
+    return VI_TONE_META.ngang;
+  }
+
+  function stripToneOnly(word) {
+    return String(word || "")
+      .normalize("NFD")
+      .replace(/[\u0300\u0301\u0309\u0303\u0323]/g, "")
+      .normalize("NFC")
+      .toLowerCase();
+  }
+
+  // Authentic Northern Hanoi Syllable -> Hangul Pronunciation Engine (Fixes trên -> 첸!)
+  const HANOI_EXACT_SYL = {
+    "trên": "첸", "tren": "첸", "dưới": "즈어이", "duoi": "즈어이", "ở": "어",
+    "bạn": "반", "thật": "텃", "thông": "통", "minh": "밍", "tôi": "또이", "mình": "밍",
+    "anh": "아잉", "chị": "찌", "em": "엠", "con": "꼰", "bé": "베", "bố": "보", "mẹ": "메",
+    "chúng": "쭝", "xin": "신", "chào": "짜오", "cảm": "깜", "ơn": "언", "lỗi": "로이",
+    "không": "콩", "có": "꼬", "là": "라", "và": "바", "của": "꾸어", "cho": "쪼",
+    "rất": "젓", "quá": "꽈", "lắm": "람", "vui": "부이", "đẹp": "뎁", "ngon": "응온",
+    "tốt": "똣", "bụng": "붕", "giỏi": "조이", "thích": "틱", "muốn": "무온", "ăn": "안",
+    "uống": "우옹", "đi": "디", "về": "베", "đến": "덴", "lên": "렌", "xuống": "쑤옹",
+    "trong": "쫑", "ngoài": "응오아이", "trước": "츠억", "sau": "싸우", "trái": "짜이", "phải": "파이",
+    "giữa": "즈어", "cạnh": "까잉", "bên": "벤", "bàn": "반", "ghế": "게", "nhà": "냐",
+    "hôm": "홈", "nay": "나이", "mai": "마이", "qua": "꽈", "đây": "더이", "kia": "끼어",
+    "đâu": "더우", "gì": "지", "nào": "나오", "mấy": "머이", "bao": "바오", "nhiêu": "니에우",
+    "tiền": "띠엔", "vâng": "벙", "ạ": "아", "nhé": "녜", "được": "드억", "rồi": "조이",
+    "này": "나이", "đó": "도", "ấy": "어이", "cũng": "꿍", "đang": "당", "đã": "다", "sẽ": "세",
+    "người": "응으어이", "việt": "비엣", "nam": "남", "hàn": "한", "quốc": "꾸옥", "hà": "하", "nội": "노이",
+    "tên": "뗀", "tuổi": "뚜오이", "nước": "느억", "quả": "꽈", "bóng": "봉", "cốc": "꼭", "bát": "밧",
+    "phở": "퍼", "bò": "보", "cà": "까", "phê": "페", "trà": "짜", "đá": "다", "sữa": "쓰어",
+    "làm": "람", "học": "혹", "việc": "비엑", "chơi": "쩌이", "ngủ": "응우", "xem": "셈", "nghe": "응에", "nói": "노이",
+  };
+
+  function viSyllableToHanoiHangul(rawSyl) {
+    const clean = String(rawSyl || "").replace(/[.,!?;:"'()\[\]]/g, "").trim();
+    if (!clean) return "";
+    const low = clean.toLowerCase();
+    if (HANOI_EXACT_SYL[low]) return HANOI_EXACT_SYL[low];
+    const base = stripToneOnly(low);
+    if (HANOI_EXACT_SYL[base]) return HANOI_EXACT_SYL[base];
+
+    // Rule-based Northern Hanoi approximation for unknown syllables
+    let s = base;
+    let onset = "";
+    const onsetRules = [
+      ["ngh", "응"], ["ng", "응"], ["nh", "냐_"], ["tr", "ㅊ"], ["ch", "ㅉ"],
+      ["th", "ㅌ"], ["ph", "ㅍ"], ["kh", "ㅋ"], ["gh", "ㄱ"], ["gi", "ㅈ"],
+      ["qu", "꾸"], ["đ", "ㄷ"], ["d", "ㅈ"], ["r", "ㅈ"], ["v", "ㅂ"],
+      ["s", "ㅅ"], ["x", "ㅅ"], ["b", "ㅂ"], ["c", "ㄲ"], ["k", "ㄲ"],
+      ["g", "ㄱ"], ["h", "ㅎ"], ["l", "ㄹ"], ["m", "ㅁ"], ["n", "ㄴ"],
+      ["p", "ㅃ"], ["t", "ㄸ"],
+    ];
+    for (const [pat, rep] of onsetRules) {
+      if (s.startsWith(pat)) {
+        onset = rep;
+        s = s.slice(pat.length);
+        break;
+      }
+    }
+    const rimeMap = {
+      "ên": "엔", "êm": "엠", "ết": "엣", "ếp": "엡", "ênh": "에잉", "êch": "엑", "êu": "에우", "ê": "에",
+      "en": "엔", "em": "엠", "et": "엣", "ep": "엡", "eo": "에오", "e": "에",
+      "ân": "언", "âm": "엄", "ât": "엇", "âp": "업", "âng": "응", "ây": "어이", "âu": "어우", "â": "어",
+      "ăn": "안", "ăm": "암", "ăt": "앗", "ăp": "압", "ăng": "앙", "ăc": "악",
+      "an": "안", "am": "암", "at": "앗", "ap": "압", "ang": "앙", "ac": "악", "anh": "아잉", "ach": "아익", "ai": "아이", "ay": "아이", "ao": "아오", "au": "아우", "a": "아",
+      "ôn": "온", "ôm": "옴", "ôt": "옷", "ôp": "옵", "ông": "옹", "ôc": "옥", "ôi": "오이", "ô": "오",
+      "ơn": "언", "ơm": "엄", "ơt": "엇", "ơp": "업", "ơi": "어이", "ơ": "어",
+      "on": "온", "om": "옴", "ot": "옷", "op": "옵", "ong": "옹", "oc": "옥", "oi": "오이", "o": "오",
+      "ương": "으엉", "ươc": "으억", "ươn": "으언", "ươm": "으엄", "ươt": "으엇", "ươi": "으어이", "ươu": "으어우", "ưa": "으어",
+      "ưng": "응", "ưc": "윽", "ưn": "은", "ưt": "읏", "ưi": "으이", "ưu": "으우", "ư": "으",
+      "uông": "우옹", "uôc": "우옥", "uôn": "우온", "uôt": "우옷", "uôi": "우오이", "ua": "우어",
+      "ung": "웅", "uc": "욱", "un": "운", "um": "움", "ut": "웃", "up": "웁", "ui": "우이", "uy": "위", "u": "우",
+      "iên": "이엔", "iêm": "이엠", "iêt": "이엣", "iêp": "이엡", "iêng": "이엥", "iêc": "이엑", "iêu": "이에우", "ia": "이어",
+      "inh": "잉", "ich": "익", "in": "인", "im": "임", "it": "잇", "ip": "입", "iu": "이우", "i": "이", "y": "이",
+      "oa": "오아", "oan": "오안", "oat": "오앗", "oai": "오아이", "oang": "오앙", "oe": "오에", "uyên": "우옌", "uyêt": "우옛",
+    };
+    const rime = rimeMap[s];
+    if (!rime) return clean;
+    if (!onset) return rime;
+    if (onset === "응" || onset === "꾸") return onset + rime;
+    if (onset === "냐_") return "니" + rime;
+
+    // Combine single Korean Jamo initial + first Hangul syllable of rime when vowel starts with ㅇ
+    const CHO = ["ㄱ","ㄲ","ㄴ","ㄷ","ㄸ","ㄹ","ㅁ","ㅂ","ㅃ","ㅅ","ㅆ","ㅇ","ㅈ","ㅉ","ㅊ","ㅋ","ㅌ","ㅍ","ㅎ"];
+    const ci = CHO.indexOf(onset);
+    const firstCode = rime.charCodeAt(0);
+    if (ci !== -1 && firstCode >= 0xAC00 && firstCode <= 0xD7A3) {
+      const sylIdx = firstCode - 0xAC00;
+      const origCho = Math.floor(sylIdx / 588);
+      if (origCho === 11) { // 'ㅇ'
+        const merged = String.fromCharCode(0xAC00 + ci * 588 + (sylIdx % 588));
+        return merged + rime.slice(1);
+      }
+    }
+    return onset + rime;
+  }
+
+  function viPhraseToHanoiHangul(phrase) {
+    return String(phrase || "")
+      .split(/\s+/)
+      .map((w) => viSyllableToHanoiHangul(w))
+      .filter(Boolean)
+      .join(" ");
+  }
+
+  // Comprehensive Built-in Core Vietnamese -> Korean Word & Phrase Glossary
+  const VI_CORE_GLOSSARY = {
+    // Pronouns / Subjects
+    "tôi": "저 / 나", "mình": "나 / 우리", "em": "저 / 동생", "anh": "오빠 / 형 / 당신(남)",
+    "chị": "언니 / 누나 / 당신(여)", "bạn": "당신 / 너 / 친구", "con": "아이 / 저(부모께)",
+    "bé": "아기 / 아이", "chúng tôi": "저희(듣는이 제외)", "chúng ta": "우리(모두)", "chúng mình": "우리들",
+    "bố": "아빠", "mẹ": "엄마", "ông": "할아버지", "bà": "할머니", "cô": "선생님(여)/고모", "thầy": "선생님(남)",
+    "gia đình": "가족", "bạn bè": "친구들", "đồng nghiệp": "동료", "bác sĩ": "의사", "khách": "손님", "nhân viên": "직원",
+    // Greetings & Politeness
+    "xin chào": "안녕하세요", "chào": "안녕(인사)", "cảm ơn": "감사합니다", "xin lỗi": "죄송합니다",
+    "tạm biệt": "안녕히 가세요", "không có gì": "천만에요", "vâng": "네(정중)", "vâng ạ": "네(공손)",
+    "ạ": "(존댓말 어미)", "nhé": "~해요(부드럽게)", "ơi": "~야 / 저기요", "rất vui": "매우 기쁘다",
+    "được gặp": "만나게 되어", "gặp": "만나다", "gặp lại": "다시 만나다",
+    // Modifiers & Adjectives (including 형님's exact example!)
+    "thật": "정말 / 진짜", "rất": "매우 / 아주", "quá": "너무 / 정말", "lắm": "매우 / 많이",
+    "thông minh": "똑똑하다", "giỏi": "잘하다 / 훌륭하다", "tốt bụng": "친절하다 / 착하다",
+    "tốt": "좋다", "đẹp": "예쁘다 / 아름답다", "xinh": "귀엽다 / 예쁘다", "ngon": "맛있다",
+    "vui": "기쁘다 / 즐겁다", "buồn": "슬프다", "mệt": "피곤하다", "khỏe": "건강하다",
+    "nóng": "덥다 / 뜨겁다", "lạnh": "춥다 / 차갑다", "ấm": "따뜻하다", "mát": "시원하다",
+    "ngọt": "달콤하다", "cay": "맵다", "mặn": "짜다", "chua": "시다",
+    "lớn": "크다", "to": "크다", "nhỏ": "작다", "nhanh": "빠르다", "chậm": "느리다",
+    "mới": "새롭다", "cũ": "오래되다", "sạch": "깨끗하다", "bẩn": "더럽다",
+    "nặng": "무겁다", "nhẹ": "가볍다", "đúng": "맞다 / 정확하다", "sai": "틀리다",
+    "dễ": "쉽다", "khó": "어렵다", "rẻ": "싸다", "đắt": "비싸다", "tuyệt vời": "최고다 / 훌륭하다",
+    "hạnh phúc": "행복하다", "an toàn": "안전하다", "quan trọng": "중요하다", "cẩn thận": "조심하다",
+    "kỹ": "꼼꼼하다", "rõ ràng": "분명하다", "nổi tiếng": "유명하다", "thoải mái": "편안하다",
+    // Position & Direction (including 형님's exact 'ở trên' example!)
+    "ở": "~에 (있다)", "trên": "위", "dưới": "아래", "ở trên": "위에", "ở dưới": "아래에",
+    "trong": "안 / 속", "ngoài": "밖", "bên trong": "안쪽", "bên ngoài": "바깥쪽",
+    "trước": "앞 / 전", "sau": "뒤 / 후", "phía trước": "앞쪽", "phía sau": "뒤쪽",
+    "trái": "왼쪽", "phải": "오른쪽", "bên trái": "왼쪽", "bên phải": "오른쪽",
+    "giữa": "가운데", "ở giữa": "가운데에", "cạnh": "옆", "bên cạnh": "옆에",
+    "đây": "여기", "kia": "저기", "đó": "거기", "đâu": "어디", "ở đây": "여기에", "ở đâu": "어디에",
+    // Verbs
+    "là": "~이다", "có": "있다 / 가지다", "không": "아니다 / 안 / ~나요?", "không có": "없다",
+    "muốn": "원하다 / ~하고 싶다", "thích": "좋아하다", "yêu": "사랑하다", "cần": "필요하다",
+    "biết": "알다", "hiểu": "이해하다", "nhớ": "기억하다 / 그립다", "quên": "잊다",
+    "ăn": "먹다", "uống": "마시다", "ngủ": "자다", "dậy": "일어나다",
+    "đi": "가다", "đến": "오다 / 도착하다", "về": "돌아가다", "lên": "올라가다", "xuống": "내려가다",
+    "làm": "하다 / 일하다", "học": "배우다 / 공부하다", "chơi": "놀다", "đọc": "읽다", "viết": "쓰다",
+    "nói": "말하다", "nghe": "듣다", "xem": "보다", "nhìn": "바라보다", "thấy": "보이다 / 느끼다",
+    "mua": "사다", "bán": "팔다", "gọi": "부르다 / 주문하다", "đặt": "주문하다 / 놓다",
+    "cho": "주다 / ~을 위해", "giúp": "돕다", "mời": "권하다 / 초대하다", "hỏi": "묻다", "trả lời": "대답하다",
+    "chờ": "기다리다", "đợi": "기다리다", "tìm": "찾다", "mang": "가져오다 / 챙기다", "dùng": "사용하다",
+    "kiểm tra": "확인/검사하다", "sửa": "고치다 / 수정하다", "gửi": "보내다", "nhận": "받다",
+    "báo cáo": "보고하다", "chuẩn bị": "준비하다", "thanh toán": "결제하다", "rửa": "씻다",
+    "ngồi": "앉다", "đứng": "서다", "chạy": "달리다", "nhảy": "점프하다", "cười": "웃다", "khóc": "울다",
+    // Grammar & Connectors & Tense
+    "và": "그리고 / ~와", "nhưng": "하지만", "vì": "왜냐하면", "nên": "그래서", "nếu": "만약",
+    "cũng": "~도 / 역시", "vẫn": "여전히", "đang": "~하는 중(진행)", "đã": "이미(과거)", "sẽ": "~할 것이다(미래)",
+    "rồi": "이미 / ~했다", "chưa": "아직(안 함)", "được": "~할 수 있다 / 되다", "phải": "~해야 한다",
+    "của": "~의", "với": "~와 함께", "cho tôi": "저에게 주세요", "bằng": "~으로(수단)",
+    "từ": "~부터", "một": "하나(1)", "hai": "둘(2)", "ba": "셋(3)", "bốn": "넷(4)", "năm": "다섯(5)/년",
+    "nhiều": "많다", "ít": "적다", "một chút": "조금", "cùng": "함께", "ngay": "바로 / 즉시",
+    "gì": "무엇", "nào": "어느 / 어떤", "ai": "누구", "mấy": "몇", "bao nhiêu": "얼마 / 몇", "tại sao": "왜", "thế nào": "어떻게",
+    // Time & Everyday Nouns
+    "hôm nay": "오늘", "hôm qua": "어제", "ngày mai": "내일", "bây giờ": "지금",
+    "buổi sáng": "아침/오전", "buổi trưa": "점심", "buổi chiều": "오후", "buổi tối": "저녁/밤",
+    "ngày": "날 / 일", "tuần": "주", "tháng": "달 / 월", "giờ": "시 / 시간", "phút": "분",
+    "tên": "이름", "tuổi": "나이", "nhà": "집", "trường": "학교", "công ty": "회사", "bệnh viện": "병원",
+    "bàn": "책상 / 테이블", "ghế": "의자", "cửa": "문", "phòng": "방", "giường": "침대",
+    "sách": "책", "vở": "공책", "bút": "펜", "cặp": "가방", "điện thoại": "전화기", "máy tính": "컴퓨터",
+    "quả bóng": "공", "quả": "과일(분류사)", "táo": "사과", "xoài": "망고", "dâu tây": "딸기",
+    "cơm": "밥", "phở": "쌀국수", "bò": "소고기", "gà": "닭고기", "cá": "생선", "bánh": "빵/과자",
+    "nước": "물 / 나라", "cà phê": "커피", "trà": "차", "đá": "얼음", "sữa": "우유", "kem": "아이스크림",
+    "tiền": "돈", "cốc": "컵 / 잔", "bát": "그릇", "món": "요리 / 메뉴", "bữa ăn": "식사",
+    "thời tiết": "날씨", "trời": "하늘 / 날씨", "nắng": "맑음/햇볕", "mưa": "비", "ô": "우산",
+    "thuốc": "약", "sốt": "열(발열)", "ho": "기침", "đau": "아프다", "đau bụng": "배가 아프다",
+    "tài liệu": "자료", "họp": "회의", "hàng": "상품/물건", "lỗi": "오류/불량", "địa chỉ": "주소",
+    "hà nội": "하노이", "việt nam": "베트남", "hàn quốc": "한국", "tiếng việt": "베트남어", "tiếng hàn": "한국어",
+  };
+
+  let autoViGlossaryBuilt = false;
+  const AUTO_VI_GLOSSARY = Object.assign({}, VI_CORE_GLOSSARY);
+  const LIVE_WORD_MEANING_CACHE = {};
+
+  function buildAutoViGlossary() {
+    if (autoViGlossaryBuilt) return;
+    autoViGlossaryBuilt = true;
+    const all = (window.KR_VN_DATA && window.KR_VN_DATA.items) || [];
+    all.forEach((it) => {
+      if (!it || !it.vi || !it.ko) return;
+      const viClean = it.vi.split("/")[0].replace(/[.,!?;:()]/g, "").trim().toLowerCase();
+      const words = viClean.split(/\s+/).filter(Boolean);
+      if (words.length >= 1 && words.length <= 2 && !AUTO_VI_GLOSSARY[viClean]) {
+        const koClean = it.ko.split("/")[0].replace(/[.,!?]/g, "").trim();
+        if (koClean.length <= 16) AUTO_VI_GLOSSARY[viClean] = koClean;
+      }
+    });
+  }
+
+  function tokenizeViWithMeanings(viText) {
+    buildAutoViGlossary();
+    const cleaned = String(viText || "").replace(/\s*\/\s*/g, " / ").trim();
+    const rawTokens = cleaned.split(/\s+/).filter(Boolean);
+    const out = [];
+    let i = 0;
+
+    while (i < rawTokens.length) {
+      const tok = rawTokens[i];
+      if (tok === "/" || tok === "—" || tok === "-") {
+        i += 1;
+        continue;
+      }
+      const clean1 = tok.replace(/^[.,!?;:"'()\[\]]+|[.,!?;:"'()\[\]]+$/g, "");
+      if (!clean1) { i += 1; continue; }
+
+      // Try 2-word compound match first (e.g., "thông minh", "ở trên", "xin chào", "cảm ơn")
+      let matched = null;
+      if (i + 1 < rawTokens.length) {
+        const clean2 = rawTokens[i + 1].replace(/^[.,!?;:"'()\[\]]+|[.,!?;:"'()\[\]]+$/g, "");
+        if (clean2) {
+          const biKey = `${clean1} ${clean2}`.toLowerCase();
+          if (AUTO_VI_GLOSSARY[biKey]) {
+            matched = {
+              vi: `${clean1} ${clean2}`,
+              meaning: AUTO_VI_GLOSSARY[biKey],
+              tone: detectViTone(clean2),
+              tones: [detectViTone(clean1), detectViTone(clean2)],
+              pron: `${viSyllableToHanoiHangul(clean1)} ${viSyllableToHanoiHangul(clean2)}`,
+            };
+            i += 2;
+          }
+        }
+      }
+
+      if (!matched) {
+        const key1 = clean1.toLowerCase();
+        const mean1 = AUTO_VI_GLOSSARY[key1] || LIVE_WORD_MEANING_CACHE[key1] || "";
+        matched = {
+          vi: clean1,
+          meaning: mean1,
+          tone: detectViTone(clean1),
+          tones: [detectViTone(clean1)],
+          pron: viSyllableToHanoiHangul(clean1),
+        };
+        i += 1;
+      }
+      out.push(matched);
+    }
+    return out;
+  }
+
+  async function lookupSingleViWordMeaning(word) {
+    const key = String(word || "").trim().toLowerCase();
+    if (!key) return "";
+    if (AUTO_VI_GLOSSARY[key]) return AUTO_VI_GLOSSARY[key];
+    if (LIVE_WORD_MEANING_CACHE[key]) return LIVE_WORD_MEANING_CACHE[key];
+    try {
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=vi&tl=ko&dt=t&q=${encodeURIComponent(word)}`;
+      const resp = await fetch(url);
+      if (resp.ok) {
+        const data = await resp.json();
+        const tr = Array.isArray(data) && Array.isArray(data[0]) ? data[0].map((x) => x[0]).join("").trim() : "";
+        if (tr) {
+          LIVE_WORD_MEANING_CACHE[key] = tr;
+          return tr;
+        }
+      }
+    } catch (_e) { /* ignore offline */ }
+    return "";
+  }
+
+  function renderWordBreakdownInto(viText, containerEl) {
+    if (!containerEl) return;
+    containerEl.innerHTML = "";
+    const tokens = tokenizeViWithMeanings(viText);
+    if (!tokens.length) return;
+
+    tokens.forEach((tok) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = `wb-chip ${tok.tone.cls}`;
+      const toneBadges = tok.tones
+        .map((tm) => `<span class="wb-tone-pill ${tm.cls}">${tm.labelKo}</span>`)
+        .join("");
+      chip.innerHTML = `
+        <span class="wb-vi">${escapeHtmlDict(tok.vi)}</span>
+        <span class="wb-tones-row">${toneBadges}</span>
+        <span class="wb-pron">[${escapeHtmlDict(tok.pron)}]</span>
+        <span class="wb-mean">${escapeHtmlDict(tok.meaning || "톡! 뜻 보기")}</span>
+      `;
+      chip.addEventListener("click", async () => {
+        chip.classList.add("playing");
+        setTimeout(() => chip.classList.remove("playing"), 650);
+        speakViaBrowserTTS(tok.vi, "vi", false);
+        if (!tok.meaning) {
+          const meanEl = chip.querySelector(".wb-mean");
+          if (meanEl) meanEl.textContent = "뜻 찾는 중...";
+          const fetched = await lookupSingleViWordMeaning(tok.vi);
+          tok.meaning = fetched || "단어";
+          if (meanEl) meanEl.textContent = tok.meaning;
+        }
+      });
+      containerEl.appendChild(chip);
+    });
+  }
+
+  // ---- Subject / Pronoun Swapper Engine ----
+  const SUBJECT_SWAPS = [
+    { id: "orig",     vi: "",          viPron: "",       ko: "원래 문장", koSubj: "",       koShort: "원래" },
+    { id: "toi",      vi: "Tôi",       viPron: "또이",   ko: "저는",      koSubj: "저는",   koShort: "Tôi(저)" },
+    { id: "em",       vi: "Em",        viPron: "엠",     ko: "동생/저는", koSubj: "저는",   koShort: "Em(동생/저)" },
+    { id: "anh",      vi: "Anh",       viPron: "아잉",   ko: "오빠/형은", koSubj: "오빠는", koShort: "Anh(오빠/형)" },
+    { id: "chi",      vi: "Chị",       viPron: "찌",     ko: "언니/누나는", koSubj: "언니는", koShort: "Chị(언니/누나)" },
+    { id: "ban",      vi: "Bạn",       viPron: "반",     ko: "당신/너는", koSubj: "당신은", koShort: "Bạn(당신/너)" },
+    { id: "con",      vi: "Con",       viPron: "꼰",     ko: "아이는",    koSubj: "아이는", koShort: "Con(아이)" },
+    { id: "chungtoi", vi: "Chúng tôi", viPron: "쭝 또이", ko: "우리는",    koSubj: "우리는", koShort: "Chúng tôi(우리)" },
+  ];
+
+  const VI_SUBJ_REGEX = /(^|[\s,?!])(Chúng tôi|Chúng ta|Chúng mình|Tôi|Mình|Em|Anh chị|Anh|Chị|Bạn|Con|Bé|Bố|Mẹ|chúng tôi|chúng ta|chúng mình|tôi|mình|em|anh chị|anh|chị|bạn|con|bé|bố|mẹ)(?=$|[\s,?!.])/;
+  const KO_SUBJ_REGEX = /^(저는|나는|내가|제가|당신은|너는|네가|오빠는|형은|언니는|누나는|아이는|아기가|우리는|저희는|엄마는|아빠는)\s+/;
+
+  function buildSwappedSentence(item, swapDef) {
+    if (!swapDef || swapDef.id === "orig") return null;
+    const origVi = String(item.vi || "").split("/")[0].trim();
+    const origKo = String(item.ko || "").split("/")[0].trim();
+
+    let newVi = "";
+    if (VI_SUBJ_REGEX.test(origVi)) {
+      newVi = origVi.replace(VI_SUBJ_REGEX, (m, lead, _subj, offset) => {
+        const rep = (offset === 0 && !lead) ? swapDef.vi : swapDef.vi.toLowerCase();
+        return (lead || "") + rep;
+      });
+    } else {
+      const lowerFirst = origVi.charAt(0).toLowerCase() + origVi.slice(1);
+      newVi = `${swapDef.vi} ${lowerFirst}`;
+    }
+
+    let newKo = "";
+    if (KO_SUBJ_REGEX.test(origKo)) {
+      newKo = origKo.replace(KO_SUBJ_REGEX, `${swapDef.koSubj} `);
+    } else {
+      newKo = `${swapDef.koSubj} ${origKo}`;
+    }
+
+    const newViPron = viPhraseToHanoiHangul(newVi);
+    const isKoToVi = state.direction === "ko_to_vi";
+    return {
+      swapId: swapDef.id,
+      vi: newVi,
+      ko: newKo,
+      viPron: newViPron,
+      sourceText: isKoToVi ? newKo : newVi,
+      targetText: isKoToVi ? newVi : newKo,
+      pronText: isKoToVi ? newViPron : "",
+    };
+  }
+
+  function renderSubjectSwapper(item) {
+    const box = $("subjectSwapBox");
+    const chips = $("subjectSwapChips");
+    if (!box || !chips || !item) return;
+
+    // Show subject swapper for phrases/sentences (skip single punctuation/numbers)
+    const origVi = String(item.vi || "").trim();
+    const words = origVi.split(/\s+/).filter(Boolean);
+    const showSwap = words.length >= 2 || VI_SUBJ_REGEX.test(origVi);
+    box.classList.toggle("hidden", !showSwap);
+    if (!showSwap) return;
+
+    chips.innerHTML = "";
+    const activeId = state.activeSwap ? state.activeSwap.swapId : "orig";
+
+    SUBJECT_SWAPS.forEach((sw) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `ss-chip ${activeId === sw.id ? "active" : ""}`;
+      btn.textContent = sw.koShort;
+      btn.addEventListener("click", () => {
+        if (sw.id === "orig") {
+          state.activeSwap = null;
+          const f = getFields(item);
+          $("learnSource").textContent = f.source;
+          $("learnTarget").textContent = f.target;
+          $("learnPron").textContent = f.pron ? `${t("pronPrefix")}${f.pron}` : "";
+          renderWordBreakdownInto(item.vi, $("wordBreakdownChips"));
+          renderSubjectSwapper(item);
+          playItemAudio(item, getTargetLang(), false);
+        } else {
+          const swapped = buildSwappedSentence(item, sw);
+          state.activeSwap = swapped;
+          $("learnSource").textContent = swapped.sourceText;
+          $("learnTarget").textContent = swapped.targetText;
+          $("learnPron").textContent = swapped.pronText ? `${t("pronPrefix")}${swapped.pronText}` : "";
+          $("learnPron").classList.toggle("hidden", !swapped.pronText);
+          renderWordBreakdownInto(swapped.vi, $("wordBreakdownChips"));
+          renderSubjectSwapper(item);
+          speakViaBrowserTTS(swapped.targetText, getTargetLang(), false);
+        }
+      });
+      chips.appendChild(btn);
+    });
+  }
+
+  // ---- Mini A<->B Story Linker inside Learn Card ----
+  function findRelatedDialogue(item) {
+    const dlgs = state.dialogues || [];
+    if (!dlgs.length || !item) return null;
+    const viLow = String(item.vi || "").toLowerCase();
+    // Keyword priority matches (e.g., thông minh -> dlg_33, ở trên -> dlg_34)
+    if (/thông minh|giỏi|tốt bụng/.test(viLow)) {
+      const d = dlgs.find((x) => x.id === "dlg_33");
+      if (d) return d;
+    }
+    if (/ở trên|ở dưới|bên cạnh|bên trong/.test(viLow)) {
+      const d = dlgs.find((x) => x.id === "dlg_34");
+      if (d) return d;
+    }
+    const sameLevel = dlgs.filter((d) => d.level === item.level);
+    const pool = sameLevel.length ? sameLevel : dlgs;
+    return pool[state.currentIndex % pool.length];
+  }
+
+  function renderMiniStoryCard(item) {
+    const box = $("miniStoryBox");
+    const titleEl = $("miniStoryTitle");
+    const previewEl = $("miniStoryPreview");
+    const openBtn = $("btnOpenMiniStory");
+    if (!box || !titleEl || !previewEl || !openBtn) return;
+
+    const dlg = findRelatedDialogue(item);
+    if (!dlg || !dlg.lines || dlg.lines.length < 2) {
+      box.classList.add("hidden");
+      return;
+    }
+    box.classList.remove("hidden");
+    const dTitle = state.direction === "ko_to_vi" ? dlg.title_ko : dlg.title_vi;
+    titleEl.textContent = `💬 A↔B 대화 스토리: ${dlg.emoji} ${dTitle}`;
+
+    previewEl.innerHTML = "";
+    const targetLang = getTargetLang();
+    dlg.lines.slice(0, 2).forEach((ln) => {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = `ms-line ms-${ln.speaker.toLowerCase()}`;
+      const spk = ln.speaker === "A" ? `👩 A (${ln.name_ko})` : `👨 B (${ln.name_ko})`;
+      const tTxt = state.direction === "ko_to_vi" ? ln.vi : ln.ko;
+      const sTxt = state.direction === "ko_to_vi" ? ln.ko : ln.vi;
+      row.innerHTML = `
+        <span class="ms-spk">${escapeHtmlDict(spk)}</span>
+        <span class="ms-txt"><strong>${escapeHtmlDict(tTxt)}</strong> <small>${escapeHtmlDict(sTxt)}</small></span>
+        <span class="ms-play">🔊</span>
+      `;
+      row.addEventListener("click", () => {
+        playMp3ById(ln.id, targetLang, tTxt, false);
+      });
+      previewEl.appendChild(row);
+    });
+
+    openBtn.onclick = () => {
+      state.dialogueFilterLevel = "all";
+      state.activeDialogueId = dlg.id;
+      const tab = $("tabDialogue");
+      if (tab) tab.click();
+      renderDialogues();
+    };
+  }
+
+  function renderLearnV11Enhancements(item) {
+    if (!item) return;
+    renderWordBreakdownInto(item.vi, $("wordBreakdownChips"));
+    renderSubjectSwapper(item);
+    renderMiniStoryCard(item);
+  }
+
 })();
