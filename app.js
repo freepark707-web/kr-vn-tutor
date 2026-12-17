@@ -1001,22 +1001,42 @@
             return;
           }
           clearAudioHandlers();
-          if (fallbackText && !IS_IOS) {
+          if (fallbackText) {
             speakNativeSpeechSynth(fallbackText, lang, slow).then(() => done(false));
           } else {
             done(false);
           }
         };
 
-        // Fast instant replay if same MP3 is already buffered (especially snappy on iOS Safari!)
+        // v11.3b: Bulletproof iOS Safari + KakaoTalk WebView + Android Chrome playback!
+        audioPlayer.muted = false;
+        audioPlayer.volume = 1.0;
         if (lastLoadedMp3Url === mp3Url && audioPlayer.readyState >= 2) {
           try { audioPlayer.currentTime = 0; } catch (_e) { /* ignore */ }
+          enforceRate();
         } else {
           lastLoadedMp3Url = mp3Url;
           audioPlayer.src = mp3Url;
+          try { audioPlayer.load(); } catch (_e) { /* ignore */ }
+          if (!IS_IOS) enforceRate();
         }
-        enforceRate();
         setAudioStopUi(true);
+
+        const showAudioBlockedHint = () => {
+          let tip = document.getElementById("audioHelpToast");
+          if (!tip) {
+            tip = document.createElement("div");
+            tip.id = "audioHelpToast";
+            tip.style.cssText = "position:fixed;left:50%;bottom:82px;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#1e293b;color:#fff;padding:11px 16px;border-radius:14px;font-size:13px;font-weight:800;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,0.35);line-height:1.4;";
+            document.body.appendChild(tip);
+          }
+          tip.textContent = isKoUi()
+            ? "🔇 소리가 안 나오면 ① 폰 볼륨·무음 해제 ② 카톡에서는 우측 하단 ⋮ → '크롬/사파리로 열기'를 눌러주세요!"
+            : "🔇 Nếu không nghe thấy tiếng: ① Bật âm lượng máy ② Mở bằng Chrome/Safari nếu đang ở trong KakaoTalk/Zalo!";
+          tip.style.display = "block";
+          clearTimeout(tip._t);
+          tip._t = setTimeout(() => { tip.style.display = "none"; }, 4500);
+        };
 
         const p = audioPlayer.play();
         if (p && typeof p.catch === "function") {
@@ -1025,21 +1045,25 @@
               done(false);
               return;
             }
-            if (err && err.name === "AbortError") {
-              done(false);
-              return;
-            }
-            // Retry once on Android/iOS if interrupted during metadata load
+            // Retry once even on AbortError (common on iOS Safari / KakaoTalk WebView after pause+src swap!)
             if (err && err.name !== "NotAllowedError") {
               setTimeout(() => {
                 if (myToken !== audioToken) { done(false); return; }
                 const p2 = audioPlayer.play();
                 if (p2 && typeof p2.catch === "function") {
-                  p2.catch(() => done(false));
+                  p2.catch(() => {
+                    if (myToken === audioToken && fallbackText) {
+                      speakNativeSpeechSynth(fallbackText, lang, slow).then(() => done(false));
+                    } else {
+                      showAudioBlockedHint();
+                      done(false);
+                    }
+                  });
                 }
-              }, 80);
+              }, 110);
               return;
             }
+            showAudioBlockedHint();
             done(false);
           });
         }
@@ -6806,5 +6830,22 @@
     renderSubjectSwapper(item);
     renderMiniStoryCard(item);
   }
+
+  // v11.3b: Detect KakaoTalk / Zalo / Facebook / Instagram In-App Browser (where audio/mic is often muted!)
+  (function initInAppAudioBanner() {
+    const ua = navigator.userAgent || "";
+    const isInApp = /KAKAOTALK|Zalo|FBAN|FBAV|Instagram|Line\/|NAVER/i.test(ua);
+    if (!isInApp || document.getElementById("inAppAudioBanner")) return;
+    const isAndroid = /Android/i.test(ua);
+    const bar = document.createElement("div");
+    bar.id = "inAppAudioBanner";
+    bar.style.cssText = "position:sticky;top:0;z-index:9990;background:linear-gradient(90deg,#dc2626,#ea580c);color:#fff;padding:9px 12px;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:8px;box-shadow:0 4px 12px rgba(0,0,0,0.2);";
+    const openUrl = location.href.replace(/^https?:\/\//, "");
+    const intentHref = `intent://${openUrl}#Intent;scheme=https;package=com.android.chrome;end`;
+    bar.innerHTML = isAndroid
+      ? `<span>🔊 카톡/인앱에서는 소리가 안 나올 수 있어요!</span><a href="${intentHref}" style="background:#fff;color:#b91c1c;padding:5px 10px;border-radius:999px;text-decoration:none;font-weight:900;white-space:nowrap;">크롬으로 열기</a>`
+      : `<span>🔊 소리가 안 나오면 우측 하단 [⋯] → 'Safari로 열기'를 눌러주세요!</span><button type="button" onclick="this.parentElement.remove()" style="background:rgba(255,255,255,0.22);border:none;color:#fff;padding:4px 8px;border-radius:8px;font-weight:900;cursor:pointer;">닫기</button>`;
+    document.body.insertBefore(bar, document.body.firstChild);
+  })();
 
 })();
