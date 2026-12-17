@@ -3093,6 +3093,70 @@ body.kids-mode .btn-big {
   margin-top: 2px;
 }
 
+.wb-loop-mode-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 12px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+}
+
+.wb-loop-mode-label {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #92400e;
+  white-space: nowrap;
+}
+
+.wb-loop-mode-btns {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.wb-loop-mode-btn {
+  border: 1px solid #fcd34d;
+  background: #ffffff;
+  color: #78350f;
+  border-radius: 999px;
+  padding: 4px 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.wb-loop-mode-btn.active {
+  background: #f97316;
+  border-color: #ea580c;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(249, 115, 22, 0.25);
+}
+
+.wb-loop-status {
+  grid-column: 1 / -1;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.wb-speaking-now {
+  outline: 2.5px solid #f97316;
+  background: #fff7ed !important;
+  border-radius: 14px;
+  transition: background 0.18s ease, outline 0.18s ease;
+}
+
 .wb-topbar .btn-mini {
   padding: 7px 4px;
   font-size: 0.77rem;

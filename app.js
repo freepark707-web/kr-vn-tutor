@@ -463,6 +463,7 @@
       hideTarget: false,
       index: 0,
       playing: false,
+      loopMode: "ko_vi", // "ko_vi" | "vi_ko" | "target"
     },
     commute: {
       playing: false,
@@ -545,6 +546,9 @@
       state.playbackRateVi = savedRate;
       state.playbackRateKo = savedRate;
     }
+    if (["ko_vi", "vi_ko", "target"].includes(prefs.wbLoopMode)) {
+      state.wb.loopMode = prefs.wbLoopMode;
+    }
     state.basicsSubtab = state.direction === "ko_to_vi" ? "vi" : "ko";
   }
 
@@ -555,6 +559,7 @@
       globalPlaybackRateV11: state.globalPlaybackRate,
       playbackRateViV7: state.globalPlaybackRate,
       playbackRateKo: state.globalPlaybackRate,
+      wbLoopMode: state.wb.loopMode || "ko_vi",
     });
   }
 
@@ -989,6 +994,9 @@
     if ($("btnDlgPlayAll")) $("btnDlgPlayAll").classList.remove("hidden");
     if ($("btnWbStopLoop")) $("btnWbStopLoop").classList.add("hidden");
     if ($("btnWbPlayLoop")) $("btnWbPlayLoop").classList.remove("hidden");
+    if ($("wbLoopStatus")) $("wbLoopStatus").classList.add("hidden");
+    if ($("wbCardTargetWrap")) $("wbCardTargetWrap").classList.remove("wb-speaking-now");
+    if ($("wbCardSourceWrap")) $("wbCardSourceWrap").classList.remove("wb-speaking-now");
     if ($("btnCommuteStop")) $("btnCommuteStop").classList.add("hidden");
     if ($("btnCommuteStart")) $("btnCommuteStart").classList.remove("hidden");
     if ($("commuteStatus")) $("commuteStatus").classList.add("hidden");
@@ -1180,6 +1188,9 @@
       if ($("btnDlgPlayAll")) $("btnDlgPlayAll").classList.remove("hidden");
       if ($("btnWbStopLoop")) $("btnWbStopLoop").classList.add("hidden");
       if ($("btnWbPlayLoop")) $("btnWbPlayLoop").classList.remove("hidden");
+      if ($("wbLoopStatus")) $("wbLoopStatus").classList.add("hidden");
+      if ($("wbCardTargetWrap")) $("wbCardTargetWrap").classList.remove("wb-speaking-now");
+      if ($("wbCardSourceWrap")) $("wbCardSourceWrap").classList.remove("wb-speaking-now");
       if ($("btnCommuteStop")) $("btnCommuteStop").classList.add("hidden");
       if ($("btnCommuteStart")) $("btnCommuteStart").classList.remove("hidden");
       if ($("commuteStatus")) $("commuteStatus").classList.add("hidden");
@@ -2808,6 +2819,7 @@
       starBtn.textContent = starred ? t("starSaved") : t("starSave");
       starBtn.classList.toggle("active", starred);
     }
+    renderWbLoopModeUi();
   }
 
   function stepWordbookCard(delta) {
@@ -2828,6 +2840,49 @@
     renderWordbook();
   }
 
+  function renderWbLoopModeUi() {
+    const mode = state.wb.loopMode || "ko_vi";
+    const ko = isKoUi();
+    if ($("labelWbLoopMode")) $("labelWbLoopMode").textContent = ko ? "🎧 자동듣기" : "🎧 Nghe liên tiếp";
+    if ($("btnWbModeKoVi")) $("btnWbModeKoVi").textContent = ko ? "🇰🇷→🇻🇳 한·베" : "🇰🇷→🇻🇳 Hàn·Việt";
+    if ($("btnWbModeViKo")) $("btnWbModeViKo").textContent = ko ? "🇻🇳→🇰🇷 베·한" : "🇻🇳→🇰🇷 Việt·Hàn";
+    if ($("btnWbModeTarget")) $("btnWbModeTarget").textContent = ko ? "🔊 외국어만" : "🔊 1 ngôn ngữ";
+    document.querySelectorAll(".wb-loop-mode-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.wbloop === mode);
+    });
+  }
+
+  function setWbLoopMode(mode) {
+    if (!["ko_vi", "vi_ko", "target"].includes(mode)) return;
+    state.wb.loopMode = mode;
+    savePrefs();
+    renderWbLoopModeUi();
+  }
+
+  function setWbSpeakingHighlight(lang) {
+    const tWrap = $("wbCardTargetWrap");
+    const sWrap = $("wbCardSourceWrap");
+    if (!tWrap || !sWrap) return;
+    tWrap.classList.remove("wb-speaking-now");
+    sWrap.classList.remove("wb-speaking-now");
+    if (!lang) return;
+    const tgtLang = getTargetLang();
+    if (lang === tgtLang) tWrap.classList.add("wb-speaking-now");
+    else sWrap.classList.add("wb-speaking-now");
+  }
+
+  function setWbLoopStatus(msg) {
+    const el = $("wbLoopStatus");
+    if (!el) return;
+    if (!msg) {
+      el.classList.add("hidden");
+      el.textContent = "";
+      return;
+    }
+    el.textContent = msg;
+    el.classList.remove("hidden");
+  }
+
   async function playWordbookLoop() {
     const filtered = getWordbookFilteredItems();
     if (!filtered.length) return;
@@ -2842,29 +2897,60 @@
     state.wb.playing = true;
     if ($("btnWbPlayLoop")) $("btnWbPlayLoop").classList.add("hidden");
     if ($("btnWbStopLoop")) $("btnWbStopLoop").classList.remove("hidden");
+    requestCommuteWakeLock();
 
-    const targetLang = getTargetLang();
+    const playLangForItem = (item, lang) => {
+      const text = lang === "vi" ? item.vi : item.ko;
+      return !item.is_custom
+        ? playMp3ById(item.id, lang, text, false)
+        : speakViaBrowserTTS(text, lang, false);
+    };
+
     let isFirstTick = true;
-    while (mySeq === activeSeqToken && !state.sequenceAbort && state.wb.index < filtered.length) {
+    while (mySeq === activeSeqToken && !state.sequenceAbort && state.wb.playing && state.wb.index < filtered.length) {
       const item = filtered[state.wb.index];
-      const text = targetLang === "vi" ? item.vi : item.ko;
-      // On tick #1, start audio SYNCHRONOUSLY inside user click gesture BEFORE heavy DOM rebuild (iOS Safari rule!)
-      const playPromise = !item.is_custom
-        ? playMp3ById(item.id, targetLang, text, false)
-        : speakViaBrowserTTS(text, targetLang, false);
-      if (!isFirstTick) {
-        renderWordbook();
+      const mode = state.wb.loopMode || "ko_vi";
+      const langs = mode === "ko_vi" ? ["ko", "vi"] : (mode === "vi_ko" ? ["vi", "ko"] : [getTargetLang()]);
+      const spdLbl = `${getActiveSpeedRate()}x`;
+      const posLbl = `${(state.wb.index + 1).toLocaleString()}/${filtered.length.toLocaleString()}`;
+      const koUi = isKoUi();
+
+      for (let stepIdx = 0; stepIdx < langs.length; stepIdx += 1) {
+        if (mySeq !== activeSeqToken || state.sequenceAbort || !state.wb.playing) break;
+        const lang = langs[stepIdx];
+        const langTag = lang === "ko"
+          ? (koUi ? "🇰🇷 한국어" : "🇰🇷 Tiếng Hàn")
+          : (koUi ? "🇻🇳 베트남어" : "🇻🇳 Tiếng Việt");
+
+        // On very first audio call, start SYNCHRONOUSLY inside user click gesture BEFORE heavy DOM rebuild (iOS Safari rule!)
+        const playPromise = playLangForItem(item, lang);
+        if (!isFirstTick && stepIdx === 0) {
+          renderWordbook();
+        }
+        isFirstTick = false;
+        setWbSpeakingHighlight(lang);
+        setWbLoopStatus(`🎧 [${posLbl}] ${langTag} (${spdLbl})`);
+
+        await playPromise;
+        if (mySeq !== activeSeqToken || state.sequenceAbort || !state.wb.playing) break;
+
+        if (stepIdx < langs.length - 1) {
+          if (!(await waitAbortable(380, mySeq))) break;
+        }
       }
-      isFirstTick = false;
-      await playPromise;
-      if (mySeq !== activeSeqToken || state.sequenceAbort) break;
-      await new Promise((r) => setTimeout(r, 650));
-      if (mySeq !== activeSeqToken || state.sequenceAbort) break;
+
+      if (mySeq !== activeSeqToken || state.sequenceAbort || !state.wb.playing) break;
+      setWbSpeakingHighlight(null);
+      if (!(await waitAbortable(650, mySeq))) break;
+      if (mySeq !== activeSeqToken || state.sequenceAbort || !state.wb.playing) break;
       state.wb.index = (state.wb.index + 1) % filtered.length;
     }
 
     if (mySeq === activeSeqToken) {
       state.wb.playing = false;
+      releaseCommuteWakeLock();
+      setWbSpeakingHighlight(null);
+      setWbLoopStatus("");
       if ($("btnWbStopLoop")) $("btnWbStopLoop").classList.add("hidden");
       if ($("btnWbPlayLoop")) $("btnWbPlayLoop").classList.remove("hidden");
     }
@@ -4179,9 +4265,21 @@
     }
     if ($("wbCardSourceWrap")) {
       $("wbCardSourceWrap").addEventListener("click", () => {
-        if (state.wb.hideSource) $("wbCardSourceWrap").classList.toggle("wb-revealed");
+        if (state.wb.hideSource && !$("wbCardSourceWrap").classList.contains("wb-revealed")) {
+          $("wbCardSourceWrap").classList.add("wb-revealed");
+        }
+        const item = getCurWbItem();
+        if (item) {
+          const srcLang = state.direction === "ko_to_vi" ? "ko" : "vi";
+          playItemAudio(item, srcLang, false);
+        }
       });
     }
+    document.querySelectorAll(".wb-loop-mode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setWbLoopMode(btn.dataset.wbloop || "ko_vi");
+      });
+    });
     if ($("btnWbCardPlay")) {
       $("btnWbCardPlay").addEventListener("click", () => {
         const item = getCurWbItem();

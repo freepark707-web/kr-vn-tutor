@@ -13,7 +13,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css?v=11.3c" />
+  <link rel="stylesheet" href="./styles.css?v=11.3d" />
 </head>
 <body>
   <div class="app-shell" id="appShell">
@@ -756,6 +756,15 @@
             <button type="button" id="btnWbStopLoop" class="btn btn-warn btn-mini hidden">⏹ 멈춤</button>
             <button type="button" id="btnWbToggleFilter" class="btn btn-mini wb-filter-toggle">🔍 필터</button>
             <div class="speed-pill" style="width:100%;justify-content:space-between;margin-top:4px;"><span class="speed-label">🔊 전체 속도</span><div class="speed-btns speed-btns-sync"></div></div>
+            <div class="wb-loop-mode-bar" role="group" aria-label="Wordbook Bilingual Auto Play">
+              <span id="labelWbLoopMode" class="wb-loop-mode-label">🎧 자동듣기</span>
+              <div class="wb-loop-mode-btns">
+                <button type="button" class="wb-loop-mode-btn active" data-wbloop="ko_vi" id="btnWbModeKoVi">🇰🇷→🇻🇳 한·베</button>
+                <button type="button" class="wb-loop-mode-btn" data-wbloop="vi_ko" id="btnWbModeViKo">🇻🇳→🇰🇷 베·한</button>
+                <button type="button" class="wb-loop-mode-btn" data-wbloop="target" id="btnWbModeTarget">🔊 외국어만</button>
+              </div>
+            </div>
+            <div id="wbLoopStatus" class="wb-loop-status hidden" aria-live="polite"></div>
           </div>
 
           <div id="wbFilterBox" class="subcard wb-filter-box hidden">
@@ -923,6 +932,6 @@
   <audio id="myVoicePlayer" playsinline preload="auto"></audio>
   <script src="./data.js?v=11.0"></script>
   <script src="./visuals.js?v=8.1"></script>
-  <script src="./app.js?v=11.3c"></script>
+  <script src="./app.js?v=11.3d"></script>
 </body>
 </html>
