@@ -697,9 +697,9 @@
     if (!("speechSynthesis" in window)) return null;
     const voices = window.speechSynthesis.getVoices() || [];
     const prefix = lang === "vi" ? "vi" : "ko";
-    // Northern Hanoi voices only (exclude Southern iOS 'linh')
+    // STRICT Northern Hanoi voices ONLY (ban Southern Ho Chi Minh 'linh', 'hoaimy', 'namminh'!)
     const preferred = lang === "vi"
-      ? ["google", "hoaimy", "namminh", "an"]
+      ? ["google", "an", "hanoi", "north"]
       : ["sunhi", "injoon", "yuna", "sora", "google"];
     const matching = voices.filter((v) => (v.lang || "").toLowerCase().startsWith(prefix));
     if (!matching.length) return null;
@@ -1011,7 +1011,7 @@
     // v11.3c: Bulletproof iPhone Safari / PWA / KakaoTalk WebView / Android Chrome playback!
     stopAllAudio(true);
     const myToken = ++audioToken;
-    const mp3Url = `./audio/${lang}/${audioId}.mp3?v=11.3`;
+    const mp3Url = `./audio/${lang}/${audioId}.mp3?v=11.4`;
 
     return new Promise((resolve) => {
       let settled = false;
