@@ -446,6 +446,7 @@
       scores: [],
     },
     sequenceAbort: false,
+    globalPlaybackRate: 1.0,
     playbackRateVi: 1.0,
     playbackRateKo: 1.0,
     builtinItems: rawData.items.map((x) => Object.assign({}, x, { is_custom: false })),
@@ -536,11 +537,13 @@
     if (["kinder", "elementary", "teen", "adult"].includes(prefs.level)) {
       state.level = prefs.level;
     }
-    if (typeof prefs.playbackRateViV7 === "number" && prefs.playbackRateViV7 >= 0.75 && prefs.playbackRateViV7 <= 1.3) {
-      state.playbackRateVi = prefs.playbackRateViV7;
-    }
-    if (typeof prefs.playbackRateKo === "number" && prefs.playbackRateKo >= 0.85 && prefs.playbackRateKo <= 1.2) {
-      state.playbackRateKo = prefs.playbackRateKo;
+    const savedRate = typeof prefs.globalPlaybackRateV11 === "number"
+      ? prefs.globalPlaybackRateV11
+      : (typeof prefs.playbackRateViV7 === "number" ? prefs.playbackRateViV7 : 1.0);
+    if (savedRate >= 0.65 && savedRate <= 1.3) {
+      state.globalPlaybackRate = savedRate;
+      state.playbackRateVi = savedRate;
+      state.playbackRateKo = savedRate;
     }
     state.basicsSubtab = state.direction === "ko_to_vi" ? "vi" : "ko";
   }
@@ -549,8 +552,9 @@
     writeJson(STORAGE_KEYS.PREFS, {
       direction: state.direction,
       level: state.level,
-      playbackRateViV7: state.playbackRateVi,
-      playbackRateKo: state.playbackRateKo,
+      globalPlaybackRateV11: state.globalPlaybackRate,
+      playbackRateViV7: state.globalPlaybackRate,
+      playbackRateKo: state.globalPlaybackRate,
     });
   }
 
@@ -561,62 +565,52 @@
     (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
   );
 
-  const SPEED_PRESETS = {
-    // Vietnamese MP3s are pre-baked at native slow beginner Hanoi speed (ttsspeed=0.24)!
-    vi: [0.85, 1.0, 1.2],
-    // Korean MP3s stay crisp & natural (never slurred)
-    ko: [0.9, 1.0, 1.1],
-  };
+  // v11.3: ONE Unified Global Speed Preset synced identically across ALL modes (Learn, Dialogue Loop, Wordbook Auto, Commute Loop, Quiz, Translator!)
+  const GLOBAL_SPEED_PRESETS = [0.7, 0.85, 1.0, 1.15];
 
-  function getActiveSpeedRate(lang) {
-    const l = lang || getTargetLang();
-    return l === "ko" ? (state.playbackRateKo || 1.0) : (state.playbackRateVi || 1.0);
+  function getActiveSpeedRate(_lang) {
+    return Number(state.globalPlaybackRate || 1.0);
   }
 
-  function getEffectiveRate(slow = false, lang = null) {
-    const l = lang || getTargetLang();
-    const base = getActiveSpeedRate(l);
-    if (l === "ko") {
-      return slow ? Math.max(0.85, Number((base * 0.88).toFixed(2))) : Math.max(0.85, base);
+  function setGlobalSpeedRate(rate) {
+    const clean = Math.max(0.65, Math.min(1.3, Number(rate) || 1.0));
+    state.globalPlaybackRate = clean;
+    state.playbackRateVi = clean;
+    state.playbackRateKo = clean;
+    savePrefs();
+    renderSpeedButtons();
+    if (audioPlayer && !audioPlayer.paused) {
+      try {
+        audioPlayer.defaultPlaybackRate = clean;
+        audioPlayer.playbackRate = clean;
+      } catch (_e) { /* ignore */ }
     }
-    return slow ? Math.max(0.75, Number((base * 0.85).toFixed(2))) : base;
   }
 
-  function getTtsRate(slow = false, lang = null) {
-    const l = lang || getTargetLang();
-    const base = getEffectiveRate(slow, l);
-    if (l === "ko") {
-      return IS_IOS ? Math.max(0.8, Number((base * 0.9).toFixed(2))) : base;
-    }
-    return IS_IOS ? Math.max(0.42, Number((base * 0.65).toFixed(2))) : base;
+  function getEffectiveRate(slow = false, _lang = null) {
+    const base = getActiveSpeedRate();
+    return slow ? Math.max(0.6, Number((base * 0.82).toFixed(2))) : base;
+  }
+
+  function getTtsRate(slow = false, _lang = null) {
+    const base = getEffectiveRate(slow);
+    return IS_IOS ? Math.max(0.55, Number((base * 0.92).toFixed(2))) : base;
   }
 
   function renderSpeedButtons() {
-    const wrap = $("speedBtns");
-    if (!wrap) return;
-    const lang = getTargetLang();
-    const presets = SPEED_PRESETS[lang] || SPEED_PRESETS.vi;
-    const current = getActiveSpeedRate(lang);
-    wrap.innerHTML = "";
-    presets.forEach((rate) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = `speed-btn ${Math.abs(rate - current) < 0.01 ? "active" : ""}`;
-      btn.dataset.rate = String(rate);
-      btn.textContent = `${rate}x`;
-      btn.addEventListener("click", () => {
-        if (lang === "ko") {
-          state.playbackRateKo = rate;
-        } else {
-          state.playbackRateVi = rate;
-        }
-        savePrefs();
-        renderSpeedButtons();
-        if (!audioPlayer.paused) {
-          audioPlayer.playbackRate = rate;
-        }
+    const current = getActiveSpeedRate();
+    const containers = document.querySelectorAll("#speedBtns, .speed-btns-sync");
+    containers.forEach((wrap) => {
+      wrap.innerHTML = "";
+      GLOBAL_SPEED_PRESETS.forEach((rate) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `speed-btn ${Math.abs(rate - current) < 0.01 ? "active" : ""}`;
+        btn.dataset.rate = String(rate);
+        btn.textContent = `${rate}x`;
+        btn.addEventListener("click", () => setGlobalSpeedRate(rate));
+        wrap.appendChild(btn);
       });
-      wrap.appendChild(btn);
     });
   }
 
@@ -954,7 +948,7 @@
     // Android Chrome & iPhone Safari bulletproof playback with monotonic token cancellation!
     stopAllAudio();
     const myToken = ++audioToken;
-    const mp3Url = `./audio/${lang}/${audioId}.mp3?v=11.2`;
+    const mp3Url = `./audio/${lang}/${audioId}.mp3?v=11.3`;
 
     return new Promise((resolve) => {
       let settled = false;
@@ -5017,29 +5011,30 @@
       if (!item) break;
       renderCommuteCardPreview(item, idx, list.length);
 
+      const spdLbl = `${getActiveSpeedRate()}x`;
       const prefix = note ? `${note} · ` : "";
       setCommuteStatusText(
         ko
-          ? `🎧 ${prefix}[${idx + 1}/${list.length}] ① 뜻 듣기 (한→베→천천히)`
-          : `🎧 ${prefix}[${idx + 1}/${list.length}] ① Nghe nghĩa (Việt→Hàn→Chậm)`
+          ? `🎧 ${prefix}[${idx + 1}/${list.length}] ① 뜻 듣기 (${spdLbl} 고정)`
+          : `🎧 ${prefix}[${idx + 1}/${list.length}] ① Nghe nghĩa (${spdLbl})`
       );
       await playItemAudio(item, srcLang, false, true);
       if (!(await waitAbortable(450, mySeq))) break;
 
       setCommuteStatusText(
         ko
-          ? `🎧 [${idx + 1}/${list.length}] ② 원어민 발음 듣기`
-          : `🎧 [${idx + 1}/${list.length}] ② Nghe phát âm bản xứ`
+          ? `🎧 [${idx + 1}/${list.length}] ② 원어민 발음 1회 (${spdLbl})`
+          : `🎧 [${idx + 1}/${list.length}] ② Nghe phát âm lần 1 (${spdLbl})`
       );
       await playItemAudio(item, tgtLang, false, true);
       if (!(await waitAbortable(450, mySeq))) break;
 
       setCommuteStatusText(
         ko
-          ? `🐢 [${idx + 1}/${list.length}] ③ 천천히 따라 듣기`
-          : `🐢 [${idx + 1}/${list.length}] ③ Nghe chậm để nhại theo`
+          ? `🔁 [${idx + 1}/${list.length}] ③ 한 번 더 따라 듣기 (${spdLbl})`
+          : `🔁 [${idx + 1}/${list.length}] ③ Nghe lại lần 2 (${spdLbl})`
       );
-      await playItemAudio(item, tgtLang, true, true);
+      await playItemAudio(item, tgtLang, false, true);
       if (mySeq !== activeSeqToken || state.sequenceAbort) break;
 
       recordDailyActivity(1);

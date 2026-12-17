@@ -63,9 +63,10 @@
             <div class="speed-pill" role="group" aria-label="Audio Playback Speed">
               <span id="labelAudioSpeed" class="speed-label">🔊 속도</span>
               <div class="speed-btns" id="speedBtns">
+                <button type="button" class="speed-btn" data-rate="0.7">0.7x</button>
                 <button type="button" class="speed-btn" data-rate="0.85">0.85x</button>
                 <button type="button" class="speed-btn active" data-rate="1">1x</button>
-                <button type="button" class="speed-btn" data-rate="1.2">1.2x</button>
+                <button type="button" class="speed-btn" data-rate="1.15">1.15x</button>
               </div>
             </div>
             <button id="btnToggleBackup" class="dash-util-btn" type="button" aria-expanded="false" title="데이터 백업/복원">
@@ -202,6 +203,10 @@
               </select>
               <button id="btnCommuteStart" class="btn commute-btn" type="button">🎧 이어폰 자동 듣기</button>
               <button id="btnCommuteStop" class="btn commute-stop-btn hidden" type="button">⏹ 자동 듣기 멈춤</button>
+            </div>
+            <div class="speed-pill" id="learnGlobalSpeedRow" style="margin-top:8px;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+              <span class="speed-label">🔊 전체 속도 (연속·이어듣기 동일)</span>
+              <div class="speed-btns speed-btns-sync"></div>
             </div>
             <div id="commuteStatus" class="commute-status hidden" aria-live="polite"></div>
 
@@ -518,6 +523,7 @@
               <button id="btnDlgPlayAll" class="btn btn-primary" type="button">▶ 전체 연속 듣기</button>
               <button id="btnDlgStop" class="btn btn-soft hidden" type="button">⏹ 멈추기</button>
               <button id="btnDlgToggleTrans" class="btn btn-soft" type="button">🙈 번역 가리기</button>
+              <div class="speed-pill" style="width:100%;justify-content:space-between;margin-top:6px;"><span class="speed-label">🔊 전체 속도</span><div class="speed-btns speed-btns-sync"></div></div>
             </div>
             <div id="dlgLines" class="chat-stream"></div>
           </div>
@@ -749,6 +755,7 @@
             <button type="button" id="btnWbPlayLoop" class="btn btn-primary btn-mini">▶ 자동</button>
             <button type="button" id="btnWbStopLoop" class="btn btn-warn btn-mini hidden">⏹ 멈춤</button>
             <button type="button" id="btnWbToggleFilter" class="btn btn-mini wb-filter-toggle">🔍 필터</button>
+            <div class="speed-pill" style="width:100%;justify-content:space-between;margin-top:4px;"><span class="speed-label">🔊 전체 속도</span><div class="speed-btns speed-btns-sync"></div></div>
           </div>
 
           <div id="wbFilterBox" class="subcard wb-filter-box hidden">
@@ -916,6 +923,6 @@
   <audio id="myVoicePlayer" playsinline preload="auto"></audio>
   <script src="./data.js?v=11.0"></script>
   <script src="./visuals.js?v=8.1"></script>
-  <script src="./app.js?v=11.2"></script>
+  <script src="./app.js?v=11.3"></script>
 </body>
 </html>
