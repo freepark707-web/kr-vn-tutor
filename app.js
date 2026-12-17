@@ -653,25 +653,40 @@
   // Tiny 44-byte silent WAV to unlock iOS Safari <audio> autoplay synchronously on user tap
   const SILENT_WAV_URI = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 
-  function unlockSpeechSynthesis() {
-    if (!ttsUnlocked) {
+  let speechSynthUnlocked = false;
+  let audioElementUnlocked = false;
+
+  function unlockSpeechSynthesis(skipAudioEl = false) {
+    if (!speechSynthUnlocked && "speechSynthesis" in window) {
+      speechSynthUnlocked = true;
+      try {
+        const silent = new SpeechSynthesisUtterance("");
+        silent.volume = 0;
+        window.speechSynthesis.speak(silent);
+      } catch (_e) { /* ignore */ }
+    }
+    if (!skipAudioEl && !audioElementUnlocked && audioPlayer && audioPlayer.paused && !audioPlayer.src) {
+      audioElementUnlocked = true;
       ttsUnlocked = true;
       try {
-        if (audioPlayer && audioPlayer.paused) {
-          audioPlayer.src = SILENT_WAV_URI;
-          const p = audioPlayer.play();
-          if (p && typeof p.catch === "function") p.catch(() => {});
-        }
+        audioPlayer.muted = false;
+        audioPlayer.src = SILENT_WAV_URI;
+        const p = audioPlayer.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
       } catch (_e) { /* ignore */ }
-      if ("speechSynthesis" in window) {
-        try {
-          const silent = new SpeechSynthesisUtterance("");
-          silent.volume = 0;
-          window.speechSynthesis.speak(silent);
-        } catch (_e) { /* ignore */ }
-      }
     }
   }
+
+  // Unlock iOS Safari WebKit speechSynthesis on very first user gesture (without touching audioPlayer.src!)
+  (function bindIosGestureUnlock() {
+    const onFirstGesture = () => {
+      unlockSpeechSynthesis(true);
+      document.removeEventListener("touchstart", onFirstGesture, true);
+      document.removeEventListener("pointerdown", onFirstGesture, true);
+    };
+    document.addEventListener("touchstart", onFirstGesture, { capture: true, passive: true });
+    document.addEventListener("pointerdown", onFirstGesture, { capture: true, passive: true });
+  })();
 
   function pickBestVoice(lang) {
     if (!("speechSynthesis" in window)) return null;
@@ -731,7 +746,9 @@
     audioPlayer.onerror = null;
   }
 
-  function stopAllAudio() {
+  let fallbackAudioEl = null;
+
+  function stopAllAudio(forNextTrack = false) {
     audioToken += 1;
     dynamicSpeakToken += 1;
     if (pendingAudioDone) {
@@ -741,16 +758,29 @@
     }
     try {
       clearAudioHandlers();
-      audioPlayer.pause();
-      try { audioPlayer.currentTime = 0; } catch (_e) { /* ignore */ }
+      if (fallbackAudioEl) {
+        try { fallbackAudioEl.onended = null; fallbackAudioEl.onerror = null; fallbackAudioEl.pause(); } catch (_e) { /* ignore */ }
+        fallbackAudioEl = null;
+      }
+      // On iOS Safari, avoid redundant pause()+currentTime=0 on an already-paused/ended element right before swapping src!
+      if (audioPlayer && !audioPlayer.paused && !audioPlayer.ended) {
+        audioPlayer.pause();
+      }
+      if (!forNextTrack && audioPlayer && audioPlayer.readyState >= 2) {
+        try { audioPlayer.currentTime = 0; } catch (_e) { /* ignore */ }
+      }
       const mv = $("myVoicePlayer");
-      if (mv) {
+      if (mv && !mv.paused) {
         mv.pause();
         try { mv.currentTime = 0; } catch (_e) { /* ignore */ }
       }
     } catch (_e) { /* ignore */ }
     if ("speechSynthesis" in window) {
-      try { window.speechSynthesis.cancel(); } catch (_e) { /* ignore */ }
+      try {
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (_e) { /* ignore */ }
     }
     setAudioStopUi(false);
   }
@@ -786,8 +816,8 @@
       utter.onend = () => done(true);
       utter.onerror = () => done(false);
       setAudioStopUi(true);
-      // Android Chrome drops utterances queued synchronously right after cancel(); 40ms delay prevents silent drop
-      setTimeout(() => {
+      // iOS Safari REQUIRES synchronous speak() inside user gesture; Android Chrome needs 40ms after cancel()
+      const doSpeak = () => {
         if (myToken !== audioToken || settled) {
           done(false);
           return;
@@ -797,7 +827,12 @@
         } catch (_e) {
           done(false);
         }
-      }, 40);
+      };
+      if (IS_IOS) {
+        doSpeak();
+      } else {
+        setTimeout(doSpeak, 40);
+      }
     });
   }
 
@@ -893,13 +928,33 @@
     });
   }
 
+  function findBuiltinAudioIdByText(cleanText, lang) {
+    const norm = String(cleanText || "").trim().toLowerCase();
+    if (!norm || !state.builtinItems || !state.builtinItems.length) return null;
+    for (let i = 0; i < state.builtinItems.length; i += 1) {
+      const it = state.builtinItems[i];
+      const val = (lang === "vi" ? it.vi : it.ko) || "";
+      if (val.trim().toLowerCase() === norm) return it.id;
+    }
+    return null;
+  }
+
   async function speakViaBrowserTTS(text, lang, slow = false) {
     const clean = String(text || "").replace(/\s*\/\s*/g, ", ").replace(/\s+/g, " ").trim();
     if (!clean) return false;
 
+    // If this custom/dictionary phrase matches one of our 2,150 local Azure Neural MP3s, play the 100% local MP3!
+    const matchedBuiltinId = findBuiltinAudioIdByText(clean, lang);
+    if (matchedBuiltinId) {
+      return await playMp3ById(matchedBuiltinId, lang, clean, slow);
+    }
+
+    // Warm up iOS speechSynthesis synchronously during tap so fallback still speaks if Google TTS returns 403!
+    if (IS_IOS) unlockSpeechSynthesis(true);
+
     // 1st choice: Real <audio> MP3 stream (100% works on Korean Android phones even without vi-VN TTS voice pack!)
     // Started synchronously inside click handler to preserve Android Chrome / iOS Safari user gesture!
-    stopAllAudio();
+    stopAllAudio(true);
     const myToken = ++audioToken;
     const chunks = splitTtsChunks(clean, 150);
     let anyPlayed = false;
@@ -944,9 +999,9 @@
   let lastLoadedMp3Url = "";
 
   function playMp3ById(audioId, lang, fallbackText, slow = false) {
-    // 100% static local MP3 (Vietnamese pre-baked slow Hanoi ttsspeed=0.24, Korean Seoul Neural)
-    // Android Chrome & iPhone Safari bulletproof playback with monotonic token cancellation!
-    stopAllAudio();
+    // 100% static local MP3 (Azure Neural Northern Hanoi VI & Seoul Neural KO)
+    // v11.3c: Bulletproof iPhone Safari / PWA / KakaoTalk WebView / Android Chrome playback!
+    stopAllAudio(true);
     const myToken = ++audioToken;
     const mp3Url = `./audio/${lang}/${audioId}.mp3?v=11.3`;
 
@@ -966,8 +1021,76 @@
       pendingAudioDone = done;
       const safetyTimer = setTimeout(() => done(false), 15000);
 
+      const showAudioBlockedHint = () => {
+        let tip = document.getElementById("audioHelpToast");
+        if (!tip) {
+          tip = document.createElement("div");
+          tip.id = "audioHelpToast";
+          tip.style.cssText = "position:fixed;left:50%;bottom:82px;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#1e293b;color:#fff;padding:11px 16px;border-radius:14px;font-size:13px;font-weight:800;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,0.35);line-height:1.4;";
+          document.body.appendChild(tip);
+        }
+        tip.textContent = isKoUi()
+          ? "🔇 아이폰 소리가 안 나오면 ① 측면 무음 스위치(주황색) 해제·볼륨 ↑ ② 카톡에서는 우측 하단 ⋮ → 'Safari로 열기'를 눌러주세요!"
+          : "🔇 Nếu iPhone không có tiếng: ① Tắt công tắc im lặng bên hông & tăng âm lượng ② Mở bằng Safari nếu đang ở KakaoTalk/Zalo!";
+        tip.style.display = "block";
+        clearTimeout(tip._t);
+        tip._t = setTimeout(() => { tip.style.display = "none"; }, 5000);
+      };
+
+      const rate = getEffectiveRate(slow, lang);
+      const tryFreshAudioFallback = () => {
+        if (myToken !== audioToken) { done(false); return; }
+        try {
+          const fresh = new Audio(mp3Url);
+          fresh.playsInline = true;
+          fresh.setAttribute("playsinline", "");
+          fresh.muted = false;
+          fresh.volume = 1.0;
+          fresh.preservesPitch = true;
+          fresh.webkitPreservesPitch = true;
+          fallbackAudioEl = fresh;
+          const applyFreshRate = () => {
+            try {
+              fresh.defaultPlaybackRate = rate;
+              fresh.playbackRate = rate;
+            } catch (_e) { /* ignore */ }
+          };
+          fresh.onloadedmetadata = applyFreshRate;
+          fresh.onplay = applyFreshRate;
+          fresh.onended = () => {
+            if (fallbackAudioEl === fresh) fallbackAudioEl = null;
+            done(myToken === audioToken);
+          };
+          fresh.onerror = () => {
+            if (fallbackAudioEl === fresh) fallbackAudioEl = null;
+            if (myToken === audioToken && fallbackText) {
+              speakNativeSpeechSynth(fallbackText, lang, slow).then(() => done(false));
+            } else {
+              done(false);
+            }
+          };
+          const fp = fresh.play();
+          if (fp && typeof fp.catch === "function") {
+            fp.catch(() => {
+              if (fallbackAudioEl === fresh) fallbackAudioEl = null;
+              if (myToken === audioToken && fallbackText) {
+                speakNativeSpeechSynth(fallbackText, lang, slow).then(() => done(false));
+              } else {
+                showAudioBlockedHint();
+                done(false);
+              }
+            });
+          }
+        } catch (_e) {
+          if (myToken === audioToken && fallbackText) {
+            speakNativeSpeechSynth(fallbackText, lang, slow).then(() => done(false));
+          } else {
+            done(false);
+          }
+        }
+      };
+
       try {
-        const rate = getEffectiveRate(slow, lang);
         const enforceRate = () => {
           if (myToken !== audioToken) return;
           try {
@@ -982,6 +1105,7 @@
         audioPlayer.oncanplay = enforceRate;
         audioPlayer.onplay = enforceRate;
         audioPlayer.onplaying = () => {
+          audioElementUnlocked = true;
           enforceRate();
           setTimeout(() => {
             if (myToken === audioToken && !audioPlayer.paused) enforceRate();
@@ -1001,42 +1125,23 @@
             return;
           }
           clearAudioHandlers();
-          if (fallbackText) {
-            speakNativeSpeechSynth(fallbackText, lang, slow).then(() => done(false));
-          } else {
-            done(false);
-          }
+          lastLoadedMp3Url = "";
+          tryFreshAudioFallback();
         };
 
-        // v11.3b: Bulletproof iOS Safari + KakaoTalk WebView + Android Chrome playback!
+        // v11.3c: NEVER call audioPlayer.load() right before play() (known iOS Safari WebKit AbortError/stall bug!)
         audioPlayer.muted = false;
         audioPlayer.volume = 1.0;
-        if (lastLoadedMp3Url === mp3Url && audioPlayer.readyState >= 2) {
+        const canReuse = lastLoadedMp3Url === mp3Url && !audioPlayer.error && audioPlayer.readyState >= 2;
+        if (canReuse) {
           try { audioPlayer.currentTime = 0; } catch (_e) { /* ignore */ }
           enforceRate();
         } else {
           lastLoadedMp3Url = mp3Url;
           audioPlayer.src = mp3Url;
-          try { audioPlayer.load(); } catch (_e) { /* ignore */ }
           if (!IS_IOS) enforceRate();
         }
         setAudioStopUi(true);
-
-        const showAudioBlockedHint = () => {
-          let tip = document.getElementById("audioHelpToast");
-          if (!tip) {
-            tip = document.createElement("div");
-            tip.id = "audioHelpToast";
-            tip.style.cssText = "position:fixed;left:50%;bottom:82px;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#1e293b;color:#fff;padding:11px 16px;border-radius:14px;font-size:13px;font-weight:800;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,0.35);line-height:1.4;";
-            document.body.appendChild(tip);
-          }
-          tip.textContent = isKoUi()
-            ? "🔇 소리가 안 나오면 ① 폰 볼륨·무음 해제 ② 카톡에서는 우측 하단 ⋮ → '크롬/사파리로 열기'를 눌러주세요!"
-            : "🔇 Nếu không nghe thấy tiếng: ① Bật âm lượng máy ② Mở bằng Chrome/Safari nếu đang ở trong KakaoTalk/Zalo!";
-          tip.style.display = "block";
-          clearTimeout(tip._t);
-          tip._t = setTimeout(() => { tip.style.display = "none"; }, 4500);
-        };
 
         const p = audioPlayer.play();
         if (p && typeof p.catch === "function") {
@@ -1045,30 +1150,19 @@
               done(false);
               return;
             }
-            // Retry once even on AbortError (common on iOS Safari / KakaoTalk WebView after pause+src swap!)
-            if (err && err.name !== "NotAllowedError") {
-              setTimeout(() => {
-                if (myToken !== audioToken) { done(false); return; }
-                const p2 = audioPlayer.play();
-                if (p2 && typeof p2.catch === "function") {
-                  p2.catch(() => {
-                    if (myToken === audioToken && fallbackText) {
-                      speakNativeSpeechSynth(fallbackText, lang, slow).then(() => done(false));
-                    } else {
-                      showAudioBlockedHint();
-                      done(false);
-                    }
-                  });
-                }
-              }, 110);
+            if (err && err.name === "NotAllowedError") {
+              // If user-gesture blocked, still try fresh Audio / show clear iPhone hint
+              showAudioBlockedHint();
+              done(false);
               return;
             }
-            showAudioBlockedHint();
-            done(false);
+            // AbortError or wedged singleton <audio> on iOS Safari -> recover immediately with fresh Audio()!
+            lastLoadedMp3Url = "";
+            tryFreshAudioFallback();
           });
         }
       } catch (_e) {
-        done(false);
+        tryFreshAudioFallback();
       }
     });
   }
@@ -2692,7 +2786,6 @@
         badgeRight: `${mastered ? "✅ " : ""}${counterStr}`,
         compact: true,
         onClick: () => {
-          stopSequence();
           playItemAudio(item, getTargetLang(), false);
         },
       });
@@ -2738,25 +2831,34 @@
   async function playWordbookLoop() {
     const filtered = getWordbookFilteredItems();
     if (!filtered.length) return;
-    stopSequence();
-    const mySeq = ++activeSeqToken;
+    if (state.wb.index >= filtered.length || state.wb.index < 0) state.wb.index = 0;
+
+    // Cancel any previous loop WITHOUT double-pausing audioPlayer before synchronous iOS play()!
+    activeSeqToken += 1;
+    const mySeq = activeSeqToken;
     state.sequenceAbort = false;
+    state.rp.running = false;
+    state.commute.playing = false;
     state.wb.playing = true;
     if ($("btnWbPlayLoop")) $("btnWbPlayLoop").classList.add("hidden");
     if ($("btnWbStopLoop")) $("btnWbStopLoop").classList.remove("hidden");
 
     const targetLang = getTargetLang();
+    let isFirstTick = true;
     while (mySeq === activeSeqToken && !state.sequenceAbort && state.wb.index < filtered.length) {
       const item = filtered[state.wb.index];
-      renderWordbook();
       const text = targetLang === "vi" ? item.vi : item.ko;
-      if (!item.is_custom) {
-        await playMp3ById(item.id, targetLang, text, false);
-      } else {
-        await speakViaBrowserTTS(text, targetLang, false);
+      // On tick #1, start audio SYNCHRONOUSLY inside user click gesture BEFORE heavy DOM rebuild (iOS Safari rule!)
+      const playPromise = !item.is_custom
+        ? playMp3ById(item.id, targetLang, text, false)
+        : speakViaBrowserTTS(text, targetLang, false);
+      if (!isFirstTick) {
+        renderWordbook();
       }
+      isFirstTick = false;
+      await playPromise;
       if (mySeq !== activeSeqToken || state.sequenceAbort) break;
-      await new Promise((r) => setTimeout(r, 700));
+      await new Promise((r) => setTimeout(r, 650));
       if (mySeq !== activeSeqToken || state.sequenceAbort) break;
       state.wb.index = (state.wb.index + 1) % filtered.length;
     }
@@ -4060,9 +4162,19 @@
         renderWordbook();
       });
     }
+    const getCurWbItem = () => {
+      const f = getWordbookFilteredItems();
+      if (!f.length) return null;
+      const idx = Math.max(0, Math.min(state.wb.index, f.length - 1));
+      return f[idx] || null;
+    };
     if ($("wbCardTargetWrap")) {
       $("wbCardTargetWrap").addEventListener("click", () => {
-        if (state.wb.hideTarget) $("wbCardTargetWrap").classList.toggle("wb-revealed");
+        if (state.wb.hideTarget && !$("wbCardTargetWrap").classList.contains("wb-revealed")) {
+          $("wbCardTargetWrap").classList.add("wb-revealed");
+        }
+        const item = getCurWbItem();
+        if (item) playItemAudio(item, getTargetLang(), false);
       });
     }
     if ($("wbCardSourceWrap")) {
@@ -4070,20 +4182,14 @@
         if (state.wb.hideSource) $("wbCardSourceWrap").classList.toggle("wb-revealed");
       });
     }
-    const getCurWbItem = () => {
-      const f = getWordbookFilteredItems();
-      return f[state.wb.index] || null;
-    };
     if ($("btnWbCardPlay")) {
       $("btnWbCardPlay").addEventListener("click", () => {
-        stopSequence();
         const item = getCurWbItem();
         if (item) playItemAudio(item, getTargetLang(), false);
       });
     }
     if ($("btnWbCardSlow")) {
       $("btnWbCardSlow").addEventListener("click", () => {
-        stopSequence();
         const item = getCurWbItem();
         if (item) playItemAudio(item, getTargetLang(), true);
       });
